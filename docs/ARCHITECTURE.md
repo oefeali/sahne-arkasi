@@ -1,0 +1,130 @@
+# Architecture / Mimari
+
+Sahne Arkası is a conventional, server-rendered Django application. The interesting parts are how it keeps tenants
+apart, how it treats uploaded files, and a few small domain engines (diff, line parser, iCal, conflicts).
+
+## Domain glossary (Turkish → English)
+
+The code base uses the domain's own (Turkish) vocabulary. This table is the key.
+
+| Code name | Meaning | Code name | Meaning |
+|-----------|---------|-----------|---------|
+| `Topluluk` | Troupe / company (the **tenant**) | `Yoklama` | RSVP / attendance answer |
+| `Uyelik` | Membership (user ↔ troupe + role) | `Hatirlatma` | Sent-reminder record |
+| `Yonetmen` / `Oyuncu` / `Teknik` | Director / Actor / Crew | `Karakter` | Character |
+| `Senaryo` | Script | `KarakterNotu` | Character note (shared or private) |
+| `SenaryoSurum` | Script version (snapshot) | `Duyuru` | Announcement |
+| `Prova` | Rehearsal | `Gorev` | Crew task |
+| `Profil` | Display profile (+ calendar token) | `Sahne Arkası` | "Backstage" — the product name |
+
+## Data model
+
+```mermaid
+erDiagram
+    USER ||--|| PROFIL : has
+    USER ||--o{ UYELIK : "member of"
+    TOPLULUK ||--o{ UYELIK : has
+    TOPLULUK ||--o{ SENARYO : owns
+    TOPLULUK ||--o{ PROVA : owns
+    TOPLULUK ||--o{ DUYURU : owns
+    TOPLULUK ||--o{ GOREV : owns
+    SENARYO ||--o{ SENARYO_SURUM : "snapshots (text + file)"
+    SENARYO ||--o{ KARAKTER : has
+    KARAKTER }o--o| USER : "played by"
+    KARAKTER ||--o{ KARAKTER_NOTU : has
+    PROVA }o--o{ USER : "cast (M2M)"
+    PROVA }o--o| SENARYO : rehearses
+    PROVA ||--o{ YOKLAMA : "RSVP per member"
+    PROVA ||--o{ HATIRLATMA : "reminder sent to"
+    GOREV }o--o| USER : "assigned to"
+```
+
+Constraints worth knowing: `Uyelik(kullanici, topluluk)`, `Yoklama(prova, kullanici)`, `Hatirlatma(prova, kullanici)` and
+`Karakter(senaryo, ad)` are unique.
+
+## Multi-tenancy & authorization
+
+```
+request → SessionMiddleware → AuthenticationMiddleware → AktifToplulukMiddleware
+        → view decorator (@topluluk_gerekli / @yonetmen_gerekli) → queryset derived from request.topluluk
+```
+
+1. **`AktifToplulukMiddleware`** loads the user's memberships (one query) and resolves the *active* troupe from the session,
+   falling back to the first membership. A session value pointing at a troupe the user does not belong to is ignored.
+   It sets `request.topluluk`, `request.uyelik` (carries the **role**) and `request.uyelikler`.
+2. **Decorators** in `views/_yetki.py` enforce *logged in + has a troupe* and *is director*.
+3. **Every queryset is scoped** (`request.topluluk.senaryolar…`, `gorunen_provalar(request)`, `topluluk_karakterleri(request)`).
+   Objects of another troupe simply do not exist for the request → **404**, never 403, so their existence isn't disclosed.
+   Actors additionally only see rehearsals they are cast in.
+4. **Forms are scoped too**: choice fields (script, cast, assignee, character owner) are limited to the troupe's data, so a forged
+   POST cannot reference another tenant's rows.
+5. `tests/test_yetki.py` parametrises this across all detail/edit/delete/download endpoints.
+
+Roles live on `Uyelik`, not on the user: one person can direct one troupe and act in another. Directors change roles and remove
+members. The **last director can never be demoted**, and cannot leave (or delete their account) while other members remain, so a troupe
+is never left without a director.
+
+## Files: private by construction
+
+`MEDIA_URL` is deliberately **not routed**. A script file is validated (`validators.py`: extension allow-list, size cap,
+magic-byte check), stored as `senaryolar/<uuid>.<ext>` and streamed by an authenticated view with
+`Content-Disposition: attachment` (+ `nosniff`), so uploaded HTML/SVG can never execute in the site's origin.
+Each `SenaryoSurum` keeps a reference to *its* file, so replacing a PDF never orphans history; a `post_delete` signal removes a file from
+disk only when no other row still references it.
+
+## Versioning & diff
+
+Saving a script snapshots `(text, file, note, author)`. The version label is free text but is **auto-bumped** (`2.1 → 2.2`) when
+content changes and the label wasn't edited. **Restore** copies an old snapshot back and records a *new* version, so history is
+append-only. `diff.py` uses `difflib.SequenceMatcher` on lines (fast on multi-thousand-line plays), collapses long unchanged
+stretches, and adds word-level `<mark>` highlighting on replaced lines — all HTML built with escaping (covered by an XSS test).
+
+## "My lines"
+
+`replikler.py` splits the text into blocks and recognises a speaker as a line consisting only of an upper-case name
+(optionally `(direction)` or a trailing colon). A leading cover page is detected when scene/act headings follow it. Speakers are
+matched to characters by normalised tokens (`LYUBOV` ↔ `Lyubov Ranevskaya`, `BOTTOM` ↔ `Bottom (Dokumacı)`); Turkish
+upper-casing (`i → İ`, `ı → I`) is handled explicitly.
+
+## Rehearsals
+
+- **Conflicts** (`cakisma.py`): overlapping `[start, end)` on the same date inside the same troupe, sharing a venue (case-insensitive)
+  or cast members. Missing end times default to two hours. Blocking by default; directors may override.
+- **Weekly repeat** creates independent rehearsals (each editable) inside one transaction; the whole series is conflict-checked first.
+- **RSVP** is one row per (rehearsal, member); only cast members can answer, and only before the rehearsal starts.
+- **Calendar** guards against absurd `?yil=` values (a former 500 error) and collapses to an agenda on phones.
+
+## Reminders & calendar feed
+
+`manage.py prova_hatirlat` sends **one e-mail per recipient** and records it in `Hatirlatma`, so re-runs and overlapping windows never
+duplicate; a failing recipient doesn't stop the others and is retried next run. The iCal feed (`ical.py`, no dependencies, RFC 5545
+line folding and escaping) is authenticated by an unguessable per-user token that can be rotated from the profile page.
+
+## Settings
+
+`settings/base.py` is env-driven; `dev`, `prod`, `test` specialise it. `prod` **fails closed** (missing `DJANGO_SECRET_KEY` or hosts
+→ `ImproperlyConfigured`), enables HTTPS redirect/HSTS/secure cookies, WhiteNoise with hashed static files, and exempts only `/saglik/`
+from the redirect. HSTS subdomains/preload are opt-in because they are hard to undo.
+
+## Brute-force protection
+
+`throttle.py` is a small cache-based fixed-window counter keyed by `(client IP, username)` for login, per-user for invite codes and per
+IP for password-reset requests. The default in-process cache is per worker; for multi-worker deployments configure a shared cache
+(Redis/DB) to make limits global. `SA_PROXY_ARKASINDA` controls whether `X-Forwarded-For` is trusted (only behind a trusted proxy).
+
+## Testing strategy
+
+- **Authorization matrix & isolation** (`test_yetki`, `test_topluluk`): who may do what, and that tenants never see each other.
+- **Feature behaviour** (`test_prova`, `test_senaryo`, `test_karakter_gorev`, `test_hatirlat`).
+- **Pure units** (`test_birim`): diff, parser, iCal, validators, throttle.
+- **Migrations** (`test_migrasyon`): an old single-troupe schema is migrated with data intact (also verified against a real legacy DB).
+- **Smoke** (`test_sayfalar`): every screen renders for each role; error pages; security headers.
+
+## Trade-offs
+
+| Decision | Why | Cost |
+|----------|-----|------|
+| Active troupe in the **session**, not in the URL | Keeps URLs short; one switcher in the navbar | A link opened in a different active troupe is a 404 until switched |
+| Server-rendered, no SPA | Small surface, no build chain, accessible by default | Less "app-like" interactivity (kept to focused vanilla JS) |
+| Cache-based throttling | No extra dependency | Per-process counters unless a shared cache is configured |
+| Local (filesystem) file storage | Simple, private by design | Needs a persistent volume or an S3-compatible backend in production |
