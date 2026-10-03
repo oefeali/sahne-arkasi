@@ -14,6 +14,8 @@ TOPLULUK_ACIKLAMA = (
 
 # (kullanıcı adı, ad, soyad)
 YONETMENLER = [('deniz', 'Deniz', 'Arıkan'), ('selim', 'Selim', 'Toprak')]
+# Parolasız, salt okunur ziyaretçi hesabı (bkz. SA_ZIYARETCI_MODU)
+ZIYARETCI = ('ziyaretci', 'Ziyaretçi', 'Hesabı')
 TEKNIK_EKIP = [('tuna', 'Tuna', 'Yaşar'), ('ilayda', 'İlayda', 'Çınar')]
 OYUNCULAR = [
     ('aylin', 'Aylin', 'Kaya'), ('bora', 'Bora', 'Sezer'), ('cansu', 'Cansu', 'Eren'),

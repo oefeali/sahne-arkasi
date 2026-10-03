@@ -40,6 +40,7 @@ Slack, Trello, Notion gibi genel araçlar *tiyatro dilini* konuşmaz.
 | 🌳 **Karakter ağacı** | Oyun → küme → karakter hiyerarşisi; oyuncu ataması, paylaşımlı veya **özel** notlar. Canlı arama, "yalnızca benimkiler" filtresi, daraltılabilir dallar. |
 | 🛠️ **Teknik ekip panosu** | Kanban tarzı görev panosu (kostüm, dekor, ışık, ses, aksesuar…); sorumlu, son tarih ve gecikme vurgusu. |
 | 🔔 **Hatırlatmalar** | Uygulama içi uyarılar, tarayıcı bildirimleri, **kişi başına ayrı ve asla tekrarlanmayan e-posta hatırlatmaları** ve Google/Apple/Outlook takvimine abone olunabilen gizli **iCal** adresi. |
+| 👀 **Ziyaretçi modu** | Herkese açık demo sitelerinde tek tıkla, parola paylaşmadan **salt okunur ziyaretçi girişi**. Ziyaretçi tüm ekranları gezebilir; yazma işlemleri, hesap sayfaları ve davet kodu **sunucu tarafında** engellenir. |
 | 🔐 **Hesap** | Kayıt, **kaba kuvvet kilidiyle** giriş, e-postayla parola sıfırlama, profil ve kendi kendine **hesap silme** (KVKK). |
 
 ## Ekran görüntüleri
@@ -59,7 +60,7 @@ Slack, Trello, Notion gibi genel araçlar *tiyatro dilini* konuşmaz.
 - **Veritabanı:** Yerelde SQLite, üretimde `DATABASE_URL` ile PostgreSQL
 - **Ön yüz:** Bootstrap 5 + özel "tiyatro afişi" tasarım sistemi, saf JavaScript — tüm varlıklar **kendi sunucumuzdan** (CDN çağrısı yok)
 - **Operasyon:** Gunicorn, WhiteNoise, Docker + Compose, Render blueprint, GitHub Actions CI
-- **Kalite:** pytest (348 test, ~%98 kapsama), ruff; CI'da migrasyon tutarlılığı ve `check --deploy` kapıları
+- **Kalite:** pytest (377 test, ~%98 kapsama), ruff; CI'da migrasyon tutarlılığı ve `check --deploy` kapıları
 
 ## Hızlı başlangıç
 
@@ -118,6 +119,7 @@ Her şey ortam değişkenleriyle ayarlanır (yerelde `.env` dosyası okunur). Ay
 | `DATABASE_URL` | PostgreSQL vb.; yoksa yerel SQLite |
 | `SA_MEDIA_YOLU`, `SA_MAKS_DOSYA_MB` | Yüklenen senaryo dosyalarının yeri; azami boyut |
 | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | Parola sıfırlama ve hatırlatmalar için SMTP (varsayılan: konsol) |
+| `SA_ZIYARETCI_MODU` | Parolasız, salt okunur ziyaretçi girişini açar (`SA_DEMO_YUKLE=1` ise varsayılan açık) |
 | `SITE_*` | Site adı/URL'si ve gizlilik (KVKK) sayfasında görünen veri sorumlusu bilgileri |
 
 ## Mimari özeti

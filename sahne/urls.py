@@ -19,6 +19,7 @@ urlpatterns = [
     path('giris/', hesap.GirisGorunumu.as_view(), name='giris'),
     path('cikis/', auth_views.LogoutView.as_view(), name='cikis'),  # yalnızca POST
     path('kayit/', hesap.kayit, name='kayit'),
+    path('ziyaretci/', hesap.ziyaretci_girisi, name='ziyaretci_girisi'),
     path('profil/', hesap.profil, name='profil'),
     path('profil/takvim-anahtari/', hesap.takvim_anahtari_yenile, name='takvim_anahtari_yenile'),
     path('profil/sil/', hesap.hesap_sil, name='hesap_sil'),

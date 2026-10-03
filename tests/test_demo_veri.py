@@ -70,12 +70,18 @@ def demo(db, settings):
 class TestIcerik:
     def test_beklenen_sayilar(self, demo):
         assert Topluluk.objects.count() == 1
-        assert User.objects.count() == len(veri.YONETMENLER) + len(veri.TEKNIK_EKIP) + len(veri.OYUNCULAR)
+        assert User.objects.count() == len(veri.YONETMENLER) + len(veri.TEKNIK_EKIP) + len(veri.OYUNCULAR) + 1  # +ziyaretçi
         assert Senaryo.objects.count() == 3
         assert Karakter.objects.count() == sum(len(s['karakterler']) for s in veri.SENARYOLAR)
         assert Prova.objects.count() == 7 and Duyuru.objects.count() == 3
         assert Gorev.objects.count() == len(veri.GOREVLER) and KarakterNotu.objects.count() == len(veri.KARAKTER_NOTLARI)
         assert Yoklama.objects.exists()
+
+    def test_ziyaretci_hesabi_parolasiz_ve_yetkisiz(self, demo):
+        z = User.objects.get(username='ziyaretci')
+        assert not z.has_usable_password()
+        assert not z.is_staff and not z.is_superuser
+        assert z.uyelikler.get().rol == 'yonetmen'
 
     def test_roller(self, demo):
         roller = dict(Uyelik.objects.values_list('kullanici__username', 'rol'))

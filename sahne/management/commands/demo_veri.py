@@ -65,6 +65,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             topluluk = self._topluluk()
             kullanicilar = self._kullanicilar(topluluk, parola, opts['yonetici'])
+            self._ziyaretci(topluluk)
             senaryolar = self._senaryolar(topluluk, kullanicilar)
             karakterler = self._karakterler(senaryolar, kullanicilar)
             self._notlar(karakterler, kullanicilar)
@@ -113,6 +114,20 @@ class Command(BaseCommand):
                 )
                 sonuc[kadi] = kullanici
         return sonuc
+
+    def _ziyaretci(self, topluluk):
+        """Parolasız ziyaretçi hesabı: yalnızca ziyaretçi düğmesiyle girilebilir, salt okunurdur."""
+        kadi, ad, soyad = veri.ZIYARETCI
+        kullanici, _ = User.objects.get_or_create(username=kadi)
+        kullanici.first_name, kullanici.last_name = ad, soyad
+        kullanici.email = f'{kadi}@ornek.test'
+        kullanici.is_staff = kullanici.is_superuser = False
+        kullanici.set_unusable_password()
+        kullanici.save()
+        kullanici.profil.sahne_adi = f'{ad} {soyad}'
+        kullanici.profil.save()
+        # Yönetmen görünümünü gezebilsin; yazma işlemleri ara katmanda engellenir
+        Uyelik.objects.update_or_create(kullanici=kullanici, topluluk=topluluk, defaults={'rol': Uyelik.YONETMEN})
 
     def _senaryolar(self, topluluk, kullanicilar):
         deniz = kullanicilar['deniz']

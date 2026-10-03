@@ -10,6 +10,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.utils import timezone
 
+from .middleware import ziyaretci_mi
 from .models import Prova
 
 HATIRLATMA_GUN = 3
@@ -60,6 +61,8 @@ def bildirimler(request):
 
 def site(request):
     return {
+        'ZIYARETCI_MODU': settings.SA_ZIYARETCI_MODU,
+        'ziyaretci': ziyaretci_mi(getattr(request, 'user', None)),
         'SITE_ADI': settings.SITE_ADI,
         'SITE_ILETISIM_EPOSTA': settings.SITE_ILETISIM_EPOSTA,
         'SITE_SORUMLU': settings.SITE_SORUMLU,

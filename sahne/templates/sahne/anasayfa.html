@@ -18,7 +18,12 @@
             <div class="d-flex flex-wrap gap-3">
                 <a href="{% url 'sahne:kayit' %}" class="btn btn-gold btn-lg"><i class="bi bi-stars" aria-hidden="true"></i> Topluluğunu Kur</a>
                 <a href="{% url 'sahne:giris' %}" class="btn btn-outline-gold btn-lg">Giriş Yap</a>
-            </div>
+                {% if ZIYARETCI_MODU %}
+                <form method="post" action="{% url 'sahne:ziyaretci_girisi' %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-lg"><i class="bi bi-eye" aria-hidden="true"></i> Ziyaretçi olarak gez</button>
+                </form>
+                {% endif %}            </div>
         </div>
         <div class="col-lg-5">
             <div class="card sa-hover p-2" aria-label="Örnek prova kartı">

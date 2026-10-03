@@ -25,6 +25,7 @@ First public release. It is a ground-up rework of the original single-troupe cou
 - **File-aware script versioning**, version **restore**, fast **word-level diff** with collapsed unchanged sections.
 - **"My lines"** line-learning view with cues; character CRUD, editable/deletable notes, announcements list/edit/delete.
 - **Crew task board**; password reset, profile page, account deletion; **iCal** subscription; idempotent reminder tracking (`Hatirlatma`).
+- **Guest mode:** one-click read-only login for public demos (passwordless account, enforced server-side by middleware).
 - Search and pagination; health endpoint `/saglik/`; custom 404/500; KVKK privacy page; SVG logo and favicon.
 - Docker, Docker Compose, Render blueprint, GitHub Actions CI, Dependabot, issue/PR templates, English & Turkish documentation.
 

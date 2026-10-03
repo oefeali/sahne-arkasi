@@ -72,6 +72,8 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     # Oturumdaki kullanıcının etkin topluluğunu ve rolünü belirler
     'sahne.middleware.AktifToplulukMiddleware',
+    # Ziyaretçi hesabını salt okunur tutar (kimlik doğrulamadan sonra gelmelidir)
+    'sahne.middleware.ZiyaretciKorumaMiddleware',
 ]
 
 ROOT_URLCONF = 'sahne_arkasi.urls'
@@ -139,6 +141,11 @@ LOGOUT_REDIRECT_URL = 'sahne:anasayfa'
 # Kaba kuvvet koruması (bkz. sahne/throttle.py)
 SA_GIRIS_MAKS_DENEME = int(env('SA_GIRIS_MAKS_DENEME', '5'))
 SA_GIRIS_KILIT_SANIYE = int(env('SA_GIRIS_KILIT_SANIYE', '900'))
+# Ziyaretçi modu: parolasız, salt okunur gezinme hesabı (herkese açık demo siteleri için).
+# Demo verisi yükleniyorsa (SA_DEMO_YUKLE=1) varsayılan olarak açılır.
+SA_ZIYARETCI_KULLANICI = 'ziyaretci'
+SA_ZIYARETCI_MODU = env_bool('SA_ZIYARETCI_MODU', env_bool('SA_DEMO_YUKLE', False))
+
 # Ters vekil (reverse proxy) arkasındaysa istemci IP'si X-Forwarded-For'dan alınır
 SA_PROXY_ARKASINDA = env_bool('SA_PROXY_ARKASINDA', False)
 

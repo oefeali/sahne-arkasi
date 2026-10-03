@@ -170,6 +170,14 @@
 {% endblock %}
 {% endif %}
 
+{% if ziyaretci %}
+<div class="sa-ziyaretci-bar" role="status">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span><i class="bi bi-eye" aria-hidden="true"></i> <strong>Ziyaretçi modu:</strong> sitenin tamamını gezebilirsiniz, değişiklik yapılamaz.</span>
+        <a href="{% url 'sahne:kayit' %}" class="small fw-semibold">Kendi hesabını oluştur</a>
+    </div>
+</div>
+{% endif %}
 <main id="icerik" class="{% block ana_sinif %}container py-4 py-lg-5{% endblock %}">
     {% block icerik %}{% endblock %}
 </main>

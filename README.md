@@ -40,6 +40,7 @@ changes**, **characters**, and a **crew**.
 | 🌳 **Character tree** | Script → cluster → character, with actor assignment and shared or **private** notes. Live search, "only mine" filter, collapsible branches. |
 | 🛠️ **Crew board** | Kanban-style task board (costume, set, lights, sound, props…) with owners, due dates and overdue highlighting. |
 | 🔔 **Reminders** | In-app alerts, browser notifications, **per-recipient e-mail reminders that never duplicate**, and a private **iCal subscription** URL for Google/Apple/Outlook calendars. |
+| 👀 **Guest mode** | Public demo sites can offer a one-click **read-only guest login** (no password to share). The guest can browse every screen, while all writes, account pages and the invite code are blocked **server-side**. |
 | 🔐 **Accounts** | Registration, login with **brute-force lockout**, password reset by e-mail, profile, and self-service **account deletion** (KVKK/GDPR-style). |
 
 ## Screens
@@ -59,7 +60,7 @@ changes**, **characters**, and a **crew**.
 - **Database:** SQLite for local use, PostgreSQL via `DATABASE_URL` in production
 - **Frontend:** Bootstrap 5 + a custom "theatre playbill" design system, vanilla JavaScript — all assets **self-hosted** (no CDN calls)
 - **Ops:** Gunicorn, WhiteNoise, Docker + Compose, Render blueprint, GitHub Actions CI
-- **Quality:** pytest (348 tests, ~98 % coverage), ruff, migration-consistency and `check --deploy` gates in CI
+- **Quality:** pytest (377 tests, ~98 % coverage), ruff, migration-consistency and `check --deploy` gates in CI
 
 ## Quick start
 
@@ -118,6 +119,7 @@ Everything is configured through environment variables (a `.env` file is read lo
 | `DATABASE_URL` | PostgreSQL etc. Falls back to local SQLite |
 | `SA_MEDIA_YOLU`, `SA_MAKS_DOSYA_MB` | Where uploaded script files live; max size |
 | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | SMTP for password resets and reminders (console backend by default) |
+| `SA_ZIYARETCI_MODU` | Enables the passwordless read-only guest login (defaults to on when `SA_DEMO_YUKLE=1`) |
 | `SITE_*` | Site name/URL and the controller details shown on the privacy (KVKK) page |
 
 ## Architecture at a glance
@@ -185,7 +187,7 @@ sahne/
   diff.py replikler.py   word-level diff engine · script speech parser
   ical.py cakisma.py     RFC 5545 feed · rehearsal conflict detection
   management/commands/   demo_veri · prova_hatirlat
-tests/                   348 tests: authorization matrix, isolation, migrations, features
+tests/                   377 tests: authorization matrix, isolation, migrations, features
 docs/                    architecture, deployment, roadmap, screenshots
 ```
 

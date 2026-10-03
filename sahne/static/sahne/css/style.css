@@ -665,6 +665,12 @@ a.sa-chip-aktif:hover { color: var(--sa-ink); }
     .sa-cal-event { white-space: normal; font-size: 0.9rem; padding: 0.45rem 0.6rem; }
 }
 
+/* Ziyaretçi modu şeridi */
+.sa-ziyaretci-bar {
+    background: rgba(201, 162, 75, 0.12); border-bottom: 1px solid var(--sa-gold-dim);
+    color: var(--sa-text); font-size: 0.9rem; padding: 0.5rem 0;
+}
+
 /* Tablo başlık satırı (etiket biçimi satıra değil hücrelere uygulanır) */
 .sa-thead th {
     font-family: var(--sa-engraved); text-transform: uppercase; letter-spacing: 0.2em;

@@ -9,7 +9,7 @@ The original prototype (single global troupe, self-selectable director role, no 
 - **Product:** troupes + invite codes + per-troupe roles; RSVP; rehearsal conflicts, end times, weekly series; file-aware versioning with
   restore and a word-level diff; "my lines"; character/announcement/note CRUD; crew task board; password reset, profile, account deletion;
   iCal subscription; idempotent per-recipient reminders.
-- **Engineering:** 348 tests (~98 % coverage), ruff, CI (lint, migration check, tests, deploy check, Docker smoke test), Dockerfile + Compose,
+- **Engineering:** 377 tests (~98 % coverage), ruff, CI (lint, migration check, tests, deploy check, Docker smoke test), Dockerfile + Compose,
   Render blueprint, env-driven settings, self-hosted assets, Turkish/English documentation.
 - **UX & accessibility:** equal-width calendar and mobile agenda, visible keyboard focus on all buttons, skip link, semantic landmarks,
   custom 404/500, KVKK privacy page, no CDN calls.

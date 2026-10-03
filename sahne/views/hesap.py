@@ -1,8 +1,11 @@
 """Kimlik doğrulama, profil ve hesap yönetimi görünümleri."""
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_POST
@@ -50,6 +53,21 @@ def kayit(request):
     else:
         form = KayitFormu()
     return render(request, 'sahne/kayit.html', {'form': form, 'next': sonraki})
+
+
+@require_POST
+def ziyaretci_girisi(request):
+    """Parolasız, salt okunur ziyaretçi hesabıyla giriş (yalnızca ziyaretçi modu açıkken)."""
+    if not settings.SA_ZIYARETCI_MODU:
+        raise Http404
+    kullanici = User.objects.filter(
+        username=settings.SA_ZIYARETCI_KULLANICI, is_active=True, is_staff=False, is_superuser=False,
+    ).first()
+    if kullanici is None:
+        raise Http404
+    login(request, kullanici, backend='django.contrib.auth.backends.ModelBackend')
+    messages.info(request, 'Ziyaretçi olarak giriş yaptınız: sitenin tamamını gezebilirsiniz, değişiklik yapılamaz.')
+    return redirect('sahne:dashboard')
 
 
 class ParolaSifirlaGorunumu(auth_views.PasswordResetView):

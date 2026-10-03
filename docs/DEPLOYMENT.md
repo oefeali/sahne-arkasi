@@ -10,6 +10,7 @@ The app is a standard WSGI service. Three supported paths: **Render** (one-click
 3. After the first deploy open `/saglik/` — it should answer `{"durum": "ok"}`.
 4. Optional **public demo data**: add the env vars `SA_DEMO_YUKLE=1` and `DEMO_PAROLA=<a demo password>` and redeploy. The entrypoint runs
    `demo_veri --zorla`, creating the fictional troupe (idempotent). Publish the password wherever you advertise the demo, and never reuse it.
+   With demo data on, a one-click **guest login** is enabled automatically (read-only, no password; override with `SA_ZIYARETCI_MODU=0`).
 5. Set `SITE_URL`, `SITE_SORUMLU`, `SITE_ILETISIM_EPOSTA` (shown on the privacy/KVKK page and in e-mails) and `SITE_GITHUB_URL`.
 
 > **Free-tier caveats:** the filesystem is ephemeral (uploaded script files disappear on redeploy) and the free PostgreSQL instance expires.

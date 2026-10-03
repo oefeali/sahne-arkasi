@@ -44,6 +44,13 @@
                     <input type="hidden" name="next" value="{{ next }}">
                 </form>
 
+                {% if ZIYARETCI_MODU %}
+                <form method="post" action="{% url 'sahne:ziyaretci_girisi' %}" class="mt-3">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-gold w-100"><i class="bi bi-eye" aria-hidden="true"></i> Ziyaretçi olarak gir</button>
+                    <p class="small text-muted text-center mt-2 mb-0">Hesap açmadan sitenin tamamını gez. Değişiklik yapılamaz.</p>
+                </form>
+                {% endif %}
                 <div class="sa-divider"></div>
                 <p class="text-center text-muted mb-0">
                     Henüz ekipte değil misin?

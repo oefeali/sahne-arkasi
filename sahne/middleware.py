@@ -1,4 +1,10 @@
-"""Etkin topluluk / rol belirleme ara katmanı."""
+"""Etkin topluluk / rol belirleme ve ziyaretçi koruma ara katmanları."""
+from django.conf import settings
+from django.contrib import messages
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+
 from .models import Profil
 
 OTURUM_ANAHTARI = 'aktif_topluluk_id'
@@ -49,4 +55,49 @@ class AktifToplulukMiddleware:
                 request.uyelik = secili
                 request.topluluk = secili.topluluk
 
+        return self.get_response(request)
+
+
+def ziyaretci_mi(kullanici):
+    """Verilen kullanıcı salt okunur ziyaretçi hesabı mı?"""
+    return (
+        kullanici is not None
+        and kullanici.is_authenticated
+        and kullanici.username == settings.SA_ZIYARETCI_KULLANICI
+    )
+
+
+class ZiyaretciKorumaMiddleware:
+    """
+    Ziyaretçi hesabını SUNUCU tarafında salt okunur yapar: değiştirici (POST vb.)
+    istekler ve hesap/parola/yönetim sayfaları engellenir. Yalnızca çıkış serbesttir.
+    Arayüzde düğmelerin gizlenmesine güvenilmez; asıl koruma burasıdır.
+    """
+
+    GUVENLI_YONTEMLER = {'GET', 'HEAD', 'OPTIONS'}
+    YASAK_ONEKLER = ('/profil/', '/parola/', '/yonetim/')
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        if ziyaretci_mi(getattr(request, 'user', None)):
+            yol = request.path
+            cikis = reverse('sahne:cikis')
+            yasak = yol.startswith(self.YASAK_ONEKLER)
+            degistirici = request.method not in self.GUVENLI_YONTEMLER and yol != cikis
+            if yasak or degistirici:
+                messages.info(
+                    request,
+                    'Ziyaretçi modunda değişiklik yapılamaz. Sitenin tamamını gezebilirsiniz; '
+                    'denemek için kendi hesabınızı oluşturun.',
+                )
+                geri = request.META.get('HTTP_REFERER', '')
+                if (
+                    not yasak and geri and url_has_allowed_host_and_scheme(
+                        geri, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+                    )
+                ):
+                    return redirect(geri)
+                return redirect('sahne:dashboard')
         return self.get_response(request)
