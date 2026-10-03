@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint & test (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Migrations are up to date
+        run: python manage.py makemigrations --check --dry-run
+        env:
+          DJANGO_SETTINGS_MODULE: sahne_arkasi.settings.test
+
+      - name: Tests (with coverage)
+        run: pytest --cov-report=xml --cov-report=term-missing:skip-covered
+
+      - name: Production configuration checks
+        run: |
+          python manage.py check --deploy --fail-level WARNING
+          python manage.py collectstatic --noinput
+        env:
+          DJANGO_SETTINGS_MODULE: sahne_arkasi.settings.prod
+          DJANGO_SECRET_KEY: ci-only-not-a-real-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz
+          DJANGO_ALLOWED_HOSTS: example.com
+
+      - name: Upload coverage report
+        if: matrix.python == '3.12'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-xml
+          path: coverage.xml
+
+  docker:
+    name: Docker image builds and serves
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t sahne-arkasi:ci .
+
+      - name: Smoke test (/saglik/)
+        run: |
+          docker run -d --name sa -p 8000:8000 \
+            -e DJANGO_SECRET_KEY=ci-only-not-a-real-secret-key-0123456789-abcdefghijklmnopqrstuvwxyz \
+            -e DJANGO_ALLOWED_HOSTS=localhost \
+            -e DJANGO_SSL_REDIRECT=0 \
+            sahne-arkasi:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/saglik/; then echo; exit 0; fi
+            sleep 2
+          done
+          docker logs sa
+          exit 1

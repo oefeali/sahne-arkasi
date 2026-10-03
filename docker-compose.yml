@@ -1,0 +1,39 @@
+# Üretime yakın yerel ortam: Gunicorn + PostgreSQL.
+#   docker compose up --build      →  http://localhost:8000
+# Demo verisini yüklemek için (isteğe bağlı):
+#   docker compose run --rm web python manage.py demo_veri --zorla --parola sahne-demo-2026
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DJANGO_SECRET_KEY: "yerel-docker-anahtari-uretimde-degistirin"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+      DJANGO_CSRF_TRUSTED_ORIGINS: "http://localhost:8000"
+      DJANGO_SSL_REDIRECT: "0"        # yerelde HTTPS yok
+      DATABASE_URL: "postgres://sahne:sahne@db:5432/sahne_arkasi"
+      SITE_URL: "http://localhost:8000"
+    volumes:
+      - media:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sahne_arkasi
+      POSTGRES_USER: sahne
+      POSTGRES_PASSWORD: sahne
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sahne -d sahne_arkasi"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  media:

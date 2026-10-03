@@ -1,0 +1,38 @@
+# Render Blueprint — tek tıkla ücretsiz demo dağıtımı.
+# Kullanım: Render panelinde "New → Blueprint" ile bu depoyu seçin (bkz. docs/DEPLOYMENT.md).
+# NOT: Ücretsiz planda disk kalıcı değildir; yüklenen dosyalar yeniden dağıtımda silinir
+# ve ücretsiz PostgreSQL örneği süre sınırlıdır. Gerçek kullanım için ücretli plan/nesne depolama önerilir.
+databases:
+  - name: sahne-arkasi-db
+    databaseName: sahne_arkasi
+    user: sahne_arkasi
+    plan: free
+
+services:
+  - type: web
+    name: sahne-arkasi
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && DJANGO_ALLOWED_HOSTS=localhost python manage.py collectstatic --noinput
+    startCommand: sh docker/entrypoint.sh
+    healthCheckPath: /saglik/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: DJANGO_SETTINGS_MODULE
+        value: sahne_arkasi.settings.prod
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sahne-arkasi-db
+          property: connectionString
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: SA_MEDIA_YOLU
+        value: /tmp/sahne-arkasi-media
+      # Herkese açık DEMO için aşağıdakileri açın (parolayı panelden girin):
+      # - key: SA_DEMO_YUKLE
+      #   value: "1"
+      # - key: DEMO_PAROLA
+      #   sync: false
