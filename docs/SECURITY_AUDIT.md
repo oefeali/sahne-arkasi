@@ -56,14 +56,30 @@ site ever holds real personal data.
 - **E-mail is not delivered on the free demo** (console backend), so password reset and reminders only work after configuring SMTP.
 - **Per-account lockout** means someone who knows a user name can lock that account for 15 minutes (20 failures). This is the usual
   trade-off versus unlimited guessing; tune `SA_GIRIS_KULLANICI_MAKS` / `SA_GIRIS_KILIT_SANIYE`.
-- **`SA_VEKIL_SAYISI` defaults to 1.** If the hosting platform puts two proxies in front, users behind the same edge address share the
-  per-IP sign-up/reset limits (never a bypass). Set it to the real number if you notice that.
+- **Per-IP limits are coarse on Render.** `SA_VEKIL_SAYISI` defaults to 1 (the right-most `X-Forwarded-For` address, which only the nearest
+  proxy can write). Measured on the live demo: that address varies between requests (a lockout that should engage on the 6th failure
+  engaged on the 6th–8th), so per-IP limits are shared among a few proxy addresses. Trying `2` made things *worse* (the second address
+  from the right is not reliable there), so it was reverted. The account-level ceiling is what actually protects logins: with a header
+  rotated on every request, only ~10 guesses per account per 15 minutes got through, versus unlimited before the fix. If you host behind
+  a proxy chain you can document precisely, set `SA_VEKIL_SAYISI` and re-measure with the "Live lockout experiment" below.
 - **Dependencies are version ranges**, kept current by Dependabot and CI. For stricter supply-chain control use a hashed lock file and
   pin GitHub Actions by commit SHA.
 - **Office documents** (`.docx`, `.odt`, …) are only ever downloaded, never rendered, but may carry macros; add antivirus scanning if the
   site will accept uploads from untrusted users.
 - **`/yonetim/` is internet-reachable** (now throttled; no superuser exists on the demo). In production consider an IP allow-list at the proxy.
 - `docker-compose.yml` ships a placeholder `DJANGO_SECRET_KEY` for **local** use only — never deploy it unchanged.
+
+## Live lockout experiment
+
+Safe to run against your own deployment (it only fails logins for made-up user names). Use a **fresh user name** for each run.
+
+- **A — fixed header:** POST wrong passwords for a made-up user with the same `X-Forwarded-For` every time; note the attempt number at
+  which the "too many attempts" message first appears. Expected: the 6th (`SA_GIRIS_MAKS_DENEME` + 1).
+- **B — rotating header:** same, but a different `X-Forwarded-For` on every request; count how many attempts get through before the lock.
+  Expected: at most `SA_GIRIS_MAKS_DENEME` per distinct trusted-proxy address, and never more than `SA_GIRIS_KULLANICI_MAKS` per account.
+
+Results on the demo (Render): before the fix B was **unlimited** (25 of 25 passed); after it, A engaged at the 6th–8th attempt and B let
+~10 through. With `SA_VEKIL_SAYISI=2`, A engaged at the 8th–13th and B let 15 through, so it was reverted to 1.
 
 ## Re-running the checks
 
