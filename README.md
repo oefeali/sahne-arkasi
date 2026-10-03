@@ -14,6 +14,12 @@ Plan rehearsals, collect RSVPs, share versioned scripts, drill your own lines, a
 
 🇹🇷 [Türkçe README](README.tr.md)
 
+### 🎭 [**Live demo → sahne-arkasi.onrender.com**](https://sahne-arkasi.onrender.com)
+
+Press **“Ziyaretçi olarak gez”** (browse as guest) — no sign-up, no password, read-only.
+<sub>Free hosting: after a quiet period the first load can take about a minute while the server wakes up.
+Typing the address on a phone? Use a plain `i`: `sahne-arkasi`, not `sahne-arkası` — a wrong address shows a bare “Not Found”.</sub>
+
 <img src="docs/img/02-panel-yonetmen.png" alt="Director dashboard" width="860">
 
 </div>

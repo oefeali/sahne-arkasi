@@ -14,6 +14,12 @@ Provaları planlayın, kimin geleceğini öğrenin, sürümlü senaryoyu paylaş
 
 🇬🇧 [English README](README.md)
 
+### 🎭 [**Canlı demo → sahne-arkasi.onrender.com**](https://sahne-arkasi.onrender.com)
+
+**“Ziyaretçi olarak gez”** düğmesine basın — kayıt yok, parola yok, salt okunur.
+<sub>Ücretsiz barındırma: bir süre kullanılmayınca ilk açılış sunucu uyandığı için yaklaşık bir dakika sürebilir.
+Adresi telefonda elle mi yazıyorsunuz? Noktasız `i` kullanın: `sahne-arkasi` (`sahne-arkası` değil) — yanlış adres, yalnızca “Not Found” yazan bir sayfa açar.</sub>
+
 <img src="docs/img/02-panel-yonetmen.png" alt="Yönetmen paneli" width="860">
 
 </div>

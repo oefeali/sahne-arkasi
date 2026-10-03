@@ -613,6 +613,19 @@ footer.sa-footer {
 
 .navbar-brand .sa-mark { filter: drop-shadow(0 0 8px rgba(201, 162, 75, 0.45)); }
 .sa-publicbar { border-bottom: 1px solid var(--sa-line); background: rgba(12, 10, 13, 0.9); padding: 0.7rem 0; }
+.sa-publicbar .btn { white-space: nowrap; }
+.sa-publicbar > .container { gap: 0.75rem; }
+.sa-publicbar .navbar-brand { min-width: 0; margin-right: 0; }
+/* Dar telefonlarda (≤ 400px) logo + iki düğme sığsın; sayfa yatayda taşmasın */
+@media (max-width: 400px) {
+    .sa-publicbar .navbar-brand { font-size: 0.92rem; letter-spacing: 0.1em; gap: 0.4rem; }
+    .sa-publicbar .navbar-brand .sa-mark { width: 26px; height: 26px; }
+    .sa-publicbar .btn { padding-left: 0.65rem; padding-right: 0.65rem; letter-spacing: 0.06em; }
+}
+@media (max-width: 350px) {
+    .sa-publicbar .navbar-brand { font-size: 0.8rem; letter-spacing: 0.06em; }
+    .sa-publicbar .navbar-brand .sa-mark { display: none; }
+}
 
 /* Avatar varyantları */
 .sa-avatar-xl { width: 80px; height: 80px; font-size: 1.8rem; }

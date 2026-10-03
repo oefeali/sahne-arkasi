@@ -37,6 +37,8 @@ First public release. It is a ground-up rework of the original single-troupe cou
 - Reminder modal, calendar, forms and navigation refined; equal-width calendar columns; mobile agenda; visible focus on chamfered buttons.
 
 ### Fixed
+- On narrow phones (≤ 375 px) the logged-out header (logo + *Giriş* + *Kayıt Ol*) was wider than the screen, making the page
+  scroll sideways; it now fits down to 320 px.
 - Calendar returned **500** for out-of-range `?yil=` values (e.g. `99999` or `0`).
 - The notification processor loaded *all* future rehearsals on every page view; it now queries only the 3-day window.
 - Private note counts leaked through the character tree.
