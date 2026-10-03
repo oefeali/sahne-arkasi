@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as VarsayilanUserAdmin
 from django.contrib.auth.models import User
 
+from .forms import YonetimGirisFormu
 from .models import (
     Duyuru,
     Gorev,
@@ -138,6 +139,9 @@ class HatirlatmaAdmin(admin.ModelAdmin):
 # Varsayılan User admin'i profil ve üyelik destekli sürümle değiştir
 admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
+
+# Yönetim paneli girişi de site girişiyle aynı kaba kuvvet kilidini kullanır
+admin.site.login_form = YonetimGirisFormu
 
 admin.site.site_header = 'SAHNE ARKASI Yönetim'
 admin.site.site_title = 'Sahne Arkası'

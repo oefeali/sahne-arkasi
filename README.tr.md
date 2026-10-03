@@ -142,7 +142,11 @@ Veri modeli için İngilizce README'deki ER diyagramına bakın.
 - Her nesnede, yüklemede, indirmede, iCal akışında ve form seçeneğinde kiracı yalıtımı; regresyon testleriyle korunur.
 - Yüklemeler doğrulanır (uzantı, boyut, **dosya imzası**), tahmin edilemez adlarla saklanır ve yalnızca
   **yetkili görünümlerden indirme olarak** sunulur; herkese açık `/media/` yolu yoktur.
-- Giriş kilidi, davet kodu tahmin sınırı, parola sıfırlama sınırı; yalnızca POST ile çıkış; her yerde CSRF; güvenli `next` yönlendirmeleri.
+- Sahte `X-Forwarded-For` ile **aşılamayan** giriş kilidi (ek olarak hesap başına üst sınır), yönetim paneli girişinde de aynı kilit, işçi
+  süreçler arasında paylaşılan sayaçlar, kayıt ve ziyaretçi girişi hız sınırları; yalnızca POST ile çıkış; her yerde CSRF; güvenli `next` yönlendirmeleri.
+- Katı **İçerik Güvenliği Politikası** (satır içi betik yok), oturumlu sayfalarda `no-store`, girdi uzunluk sınırları ve **maliyeti sınırlı senaryo karşılaştırması**.
+- Saldırgan gözüyle yazılmış testlerle denetlendi (her girdide XSS taraması, CSRF taraması, yükleme saldırıları, açık yönlendirme, DoS) —
+  bkz. [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).
 - Üretim ayarları güvenli başarısız olur (`SECRET_KEY` yoksa açılmaz), HTTPS/HSTS/güvenli çerezler açık, `check --deploy` CI kapısıdır.
 - Hatırlatma e-postaları **tek tek** gönderilir (adresler birbirine görünmez) ve tekrarı önlemek için kaydedilir.
 
@@ -171,7 +175,7 @@ python manage.py prova_hatirlat --saat 24        # önizleme için --dry-run
 
 ## Belgeler
 
-[Mimari](docs/ARCHITECTURE.md) · [Yayına alma](docs/DEPLOYMENT.md) · [Yol haritası](docs/ROADMAP.md) ·
+[Mimari](docs/ARCHITECTURE.md) · [Yayına alma](docs/DEPLOYMENT.md) · [Güvenlik denetimi](docs/SECURITY_AUDIT.md) · [Yol haritası](docs/ROADMAP.md) ·
 [Katkı](CONTRIBUTING.md) · [Değişiklik günlüğü](CHANGELOG.md) · [Üçüncü taraf bildirimleri](THIRD_PARTY_NOTICES.md)
 
 ## Lisans

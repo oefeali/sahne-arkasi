@@ -108,9 +108,20 @@ from the redirect. HSTS subdomains/preload are opt-in because they are hard to u
 
 ## Brute-force protection
 
-`throttle.py` is a small cache-based fixed-window counter keyed by `(client IP, username)` for login, per-user for invite codes and per
-IP for password-reset requests. The default in-process cache is per worker; for multi-worker deployments configure a shared cache
-(Redis/DB) to make limits global. `SA_PROXY_ARKASINDA` controls whether `X-Forwarded-For` is trusted (only behind a trusted proxy).
+`throttle.py` is a small cache-based fixed-window counter. Login is limited **twice**: per `(client IP, username)` and per username alone
+(an IP-independent ceiling that stops distributed or header-spoofing attacks); the Django admin login uses the same form logic. Invite
+codes are limited per user; password-reset, sign-up and guest-login requests per IP.
+
+- **Client IP** is read from the *right* side of `X-Forwarded-For` (`SA_VEKIL_SAYISI` trusted proxies), never the left: the left side is
+  client-controlled, and trusting it let anyone rotate "IPs" to bypass every per-IP limit (found in the 2026-10 audit).
+- **Shared counters:** production uses a database cache table (`createcachetable`, run by `docker/entrypoint.sh`) so all workers share
+  the counters and restarts don't reset them; the in-process default would multiply every limit by the number of workers.
+
+## Hardening layers
+
+`GuvenlikBasliklariMiddleware` adds a strict **Content-Security-Policy** (no inline script, same-origin only), `Permissions-Policy` and
+`no-store` for authenticated HTML. User-supplied text fields have length caps, and the script diff is bounded in work (see
+`diff.py`) so a crafted text can't pin a worker. The full audit, with evidence and residual risks, is in [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
 
 ## Testing strategy
 

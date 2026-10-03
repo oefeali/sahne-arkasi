@@ -83,7 +83,8 @@ class Command(BaseCommand):
         gonderilen = atlanan = hatali = 0
         for prova in provalar:
             zaten = {h.kullanici_id for h in prova.hatirlatmalar.all()}
-            konu = f'[{settings.SITE_ADI}] Yaklaşan prova: {prova.baslik}'
+            # Başlıktaki satır sonu karakterleri e-posta başlığını bozar (ve enjekte edilebilir)
+            konu = ' '.join(f'[{settings.SITE_ADI}] Yaklaşan prova: {prova.baslik}'.split())
             metin = eposta_metni(prova)
             for kisi in prova.katilimcilar.all():
                 if not kisi.email or kisi.pk in zaten:

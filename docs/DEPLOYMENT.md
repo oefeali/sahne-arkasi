@@ -38,11 +38,21 @@ Mount a persistent volume at `/data/media`. The container runs as a non-root use
 ```bash
 pip install -r requirements.txt
 export DJANGO_SETTINGS_MODULE=sahne_arkasi.settings.prod DJANGO_SECRET_KEY=... DJANGO_ALLOWED_HOSTS=... DATABASE_URL=...
-python manage.py migrate && python manage.py collectstatic --noinput
+python manage.py migrate && python manage.py createcachetable && python manage.py collectstatic --noinput
 gunicorn sahne_arkasi.wsgi:application --bind 0.0.0.0:8000 --workers 2
 ```
 
+`createcachetable` creates the table that holds the brute-force counters shared by all workers (the production settings use a database
+cache; idempotent). Run `python manage.py clearsessions` now and then (the Docker/Render entrypoint does it on every start).
+
 Terminate TLS at your proxy and forward `X-Forwarded-Proto`. Keep `DJANGO_SSL_REDIRECT` on (default) unless the proxy already redirects.
+
+### Client IP behind a proxy
+
+Rate limits need the real client IP. Set `SA_PROXY_ARKASINDA=1` (the default in production) and `SA_VEKIL_SAYISI` to the number of
+trusted proxies that **append** to `X-Forwarded-For` (default `1`). The client is the Nth address **from the right** — the left side can
+be forged by anyone. Too small a number only makes users behind one proxy address share limits; too large a number lets attackers
+choose their own "IP". If unsure, keep `1`: the per-account login ceiling (`SA_GIRIS_KULLANICI_MAKS`) holds either way.
 
 ## E-mail
 

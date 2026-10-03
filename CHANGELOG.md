@@ -3,6 +3,35 @@
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] — 2026-10-03
+
+Security audit and mobile polish. Details, evidence and residual risks: [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).
+
+### Security
+- **Login/password-reset lockouts could be bypassed** by sending a different `X-Forwarded-For` on every request (the client controls the
+  left side of that header). The client IP is now taken from the right (`SA_VEKIL_SAYISI` trusted proxies), and login is additionally
+  limited per account regardless of IP (`SA_GIRIS_KULLANICI_MAKS`). Confirmed exploitable on the live demo before the fix.
+- **Denial of service in the script diff:** an 83 KB single-line text took 22 s of CPU and 12,000 repeated lines took 12 s (quadratic),
+  so any registered user could pin the workers. Word-level highlighting now has a work budget, repeated lines no longer anchor the
+  match on large inputs, and diffs over 20,000 lines are refused; hostile inputs now finish in under a second.
+- Brute-force counters are **shared by all workers** (database cache) and survive restarts; before, each of the 2 workers counted separately.
+- The **Django admin login** (`/yonetim/`) now has the same brute-force lockout as the site login.
+- Added a strict **Content-Security-Policy** (`script-src 'self'`, no inline script), `Permissions-Policy`, `Cross-Origin-Resource-Policy`, and
+  `no-store` for signed-in HTML pages (the "Back" button no longer reveals private pages after sign-out on a shared computer).
+- Rate limits for **sign-ups** (spam accounts) and **guest logins** (each creates a session row); expired sessions are cleared on start.
+- Length caps on free-text fields and on script text (500,000 characters by default) against storage abuse.
+- The guest account's user name (`ziyaretci`, any case) can no longer be registered by someone else.
+- A newline in a rehearsal title no longer silently drops its reminder e-mail (and can't inject e-mail headers).
+- ~110 attacker-style regression tests (`tests/test_guvenlik.py`): XSS sweep over every input on 27 screens, CSRF sweep, upload attacks,
+  open redirects, guest-mode bypass attempts, session/reset-token handling, mass assignment, DoS timing.
+
+### Fixed (mobile)
+- Phones ≤ 375 px: the signed-out header was wider than the screen; the open mobile menu was wider than the screen (user name + role badge).
+- Script **version history**, **community members** and **past rehearsals** tables hid their action columns off-screen; they now turn into
+  cards on small screens.
+- Back button and section label overlapped on three pages; the rehearsal date stub was empty and stretched; the invite code wrapped onto two lines.
+- Tiny text (down to 9.6 px) and tap targets (17 px footer links, 28 px buttons, 18 px checkbox rows) enlarged on phones.
+
 ## [1.0.0] — 2026-09-29
 
 First public release. It is a ground-up rework of the original single-troupe course prototype into a multi-troupe, tested, deployable product.

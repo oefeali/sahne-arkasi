@@ -3,11 +3,46 @@ from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import redirect
 from django.urls import reverse
+from django.utils.cache import patch_cache_control
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .models import Profil
 
 OTURUM_ANAHTARI = 'aktif_topluluk_id'
+
+IZIN_POLITIKASI = 'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
+
+
+class GuvenlikBasliklariMiddleware:
+    """
+    Her yanıta savunma derinliği başlıkları ekler:
+
+    - ``Content-Security-Policy``: olası bir XSS açığının etkisini sınırlar (satır içi betik yok).
+    - ``Permissions-Policy`` / ``Cross-Origin-Resource-Policy``: gereksiz tarayıcı yeteneklerini
+      ve çapraz-site gömmeyi kapatır.
+    - Oturum açmış kullanıcıya giden HTML sayfalar ``no-store`` olur; böylece çıkıştan sonra
+      "geri" tuşu (paylaşılan bilgisayarda) özel sayfaları göstermez.
+    Görünümlerin kendi ayarladığı başlıklar ezilmez.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        yanit = self.get_response(request)
+        if settings.SA_CSP:
+            yanit.setdefault('Content-Security-Policy', settings.SA_CSP)
+        yanit.setdefault('Permissions-Policy', IZIN_POLITIKASI)
+        yanit.setdefault('Cross-Origin-Resource-Policy', 'same-origin')
+
+        kullanici = getattr(request, 'user', None)
+        if (
+            kullanici is not None and kullanici.is_authenticated
+            and 'Cache-Control' not in yanit
+            and yanit.get('Content-Type', '').startswith('text/html')
+        ):
+            patch_cache_control(yanit, private=True, no_store=True)
+        return yanit
 
 
 class AktifToplulukMiddleware:

@@ -155,7 +155,11 @@ parametrised tests. Details, decisions and a Turkish→English domain glossary a
 - Tenant isolation on every object, upload, download, iCal feed and form choice; guarded by regression tests.
 - Uploads are validated (extension, size, **magic-bytes**), stored under unguessable names and served **only through
   authenticated views** as attachments — there is no public `/media/` route.
-- Login lockout, invite-code guessing limits, password-reset throttling; POST-only logout; CSRF everywhere; safe `next` redirects.
+- Login lockout that **can't be bypassed with a spoofed `X-Forwarded-For`** (plus a per-account ceiling), the same lockout on the admin
+  login, shared counters across workers, sign-up and guest-login rate limits; POST-only logout; CSRF everywhere; safe `next` redirects.
+- Strict **Content-Security-Policy** (no inline script), `no-store` for signed-in pages, input length caps and a **bounded-cost script diff**.
+- Security-audited with attacker-style tests (XSS sweep over every input, CSRF sweep, upload attacks, open redirects, DoS) —
+  findings, evidence and fixes in [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).
 - Production settings fail closed (no `SECRET_KEY` → no boot), HTTPS/HSTS/secure cookies on, `check --deploy` is a CI gate.
 - Reminder e-mails are sent **one recipient at a time** (no address leakage) and tracked to prevent duplicates.
 
@@ -199,7 +203,7 @@ docs/                    architecture, deployment, roadmap, screenshots
 
 ## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) · [Roadmap](docs/ROADMAP.md) ·
+[Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) · [Security audit](docs/SECURITY_AUDIT.md) · [Roadmap](docs/ROADMAP.md) ·
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## License

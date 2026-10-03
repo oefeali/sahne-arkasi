@@ -7,6 +7,7 @@ vurgu üretir.
 """
 import difflib
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 
 from django.utils.html import conditional_escape, format_html
@@ -14,6 +15,14 @@ from django.utils.safestring import mark_safe
 
 BAGLAM_SATIRI = 2  # Değişikliğin çevresinde gösterilecek aynı satır sayısı
 _KELIME = re.compile(r'\s+|\w+|[^\w\s]', re.UNICODE)
+
+# --- Hizmet reddi (DoS) sınırları -------------------------------------------------------
+# SequenceMatcher en kötü durumda karesel çalışır; kötü niyetli ya da çok büyük bir metin
+# (ör. tek satırda 80 KB) sunucu işçisini dakikalarca kilitleyebilir. Bu yüzden:
+MAKS_SATIR = 20_000                   # bundan uzun metinlerde fark hesaplanmaz
+TAM_ESLESME_MALIYET_SINIRI = 4_000_000  # bunun altında satır eşleme tam doğrulukla (~0,35 sn en kötü)
+KELIME_CIFT_SINIRI = 2_000_000        # tek satır çifti için: belirteç sayıları çarpımı
+KELIME_TOPLAM_BUTCE = 8_000_000       # tüm fark için toplam kelime düzeyi iş bütçesi
 
 
 @dataclass
@@ -36,9 +45,18 @@ class FarkSonucu:
         return bool(self.eklenen or self.silinen)
 
 
-def _kelime_vurgusu(eski, yeni):
-    """İki satır arasındaki kelime farklarını <mark> ile işaretler."""
+def _kelime_vurgusu(eski, yeni, butce):
+    """
+    İki satır arasındaki kelime farklarını <mark> ile işaretler.
+
+    Satırlar çok uzunsa ya da toplam bütçe bittiyse ``None`` döner (çağıran satırı bütün
+    olarak değişmiş gösterir). ``butce`` tek elemanlı, değiştirilebilir bir listedir.
+    """
     a, b = _KELIME.findall(eski), _KELIME.findall(yeni)
+    maliyet = len(a) * len(b)
+    if maliyet > KELIME_CIFT_SINIRI or maliyet > butce[0]:
+        return None
+    butce[0] -= maliyet
     esleyici = difflib.SequenceMatcher(None, a, b, autojunk=False)
     eski_html, yeni_html = [], []
     for islem, i1, i2, j1, j2 in esleyici.get_opcodes():
@@ -55,11 +73,37 @@ def _kelime_vurgusu(eski, yeni):
     return mark_safe(''.join(eski_html)), mark_safe(''.join(yeni_html))
 
 
+def _satir_esleyici(eski, yeni):
+    """
+    Satır eşleyicisi. En kötü durum maliyeti (aynı satırların çiftleri) küçükse tam doğruluk
+    için `autojunk` kapalı çalışır; büyükse sık geçen satırlar (boş satır, tekrar eden replik
+    adı) eşleşme çapası sayılmaz (`autojunk`): karesel süre önlenir, özgün satırlar yine
+    doğru eşleşir (bitişik tekrar eden satırlar eşleşmeye yine dahil edilir).
+    """
+    sayim_eski, sayim_yeni = Counter(eski), Counter(yeni)
+    maliyet = sum(n * sayim_yeni[satir] for satir, n in sayim_eski.items() if satir in sayim_yeni)
+    return difflib.SequenceMatcher(None, eski, yeni, autojunk=maliyet > TAM_ESLESME_MALIYET_SINIRI)
+
+
 def satir_farki(eski_metin, yeni_metin, baglam=BAGLAM_SATIRI):
     eski = (eski_metin or '').splitlines()
     yeni = (yeni_metin or '').splitlines()
-    esleyici = difflib.SequenceMatcher(None, eski, yeni, autojunk=False)
     sonuc = FarkSonucu()
+
+    if len(eski) > MAKS_SATIR or len(yeni) > MAKS_SATIR:
+        if eski == yeni:
+            sonuc.satirlar.append(FarkSatiri('gap', '…', 'Metinler aynı.'))
+            return sonuc
+        sonuc.eklenen, sonuc.silinen = len(yeni), len(eski)
+        sonuc.satirlar.append(FarkSatiri(
+            'gap', '…',
+            f'Metin satır satır karşılaştırılamayacak kadar uzun (en fazla {MAKS_SATIR} satır). '
+            'Sürüm dosyalarını indirerek karşılaştırabilirsiniz.',
+        ))
+        return sonuc
+
+    esleyici = _satir_esleyici(eski, yeni)
+    butce = [KELIME_TOPLAM_BUTCE]
 
     for islem, i1, i2, j1, j2 in esleyici.get_opcodes():
         if islem == 'equal':
@@ -93,7 +137,9 @@ def satir_farki(eski_metin, yeni_metin, baglam=BAGLAM_SATIRI):
         eski_gosterim = [conditional_escape(s) for s in eski_blok]
         yeni_gosterim = [conditional_escape(s) for s in yeni_blok]
         for k in range(ortak):
-            eski_gosterim[k], yeni_gosterim[k] = _kelime_vurgusu(eski_blok[k], yeni_blok[k])
+            vurgulu = _kelime_vurgusu(eski_blok[k], yeni_blok[k], butce)
+            if vurgulu is not None:
+                eski_gosterim[k], yeni_gosterim[k] = vurgulu
 
         for k, metin in enumerate(eski_gosterim):
             sonuc.satirlar.append(FarkSatiri('del', '−', metin, i1 + k + 1, None))

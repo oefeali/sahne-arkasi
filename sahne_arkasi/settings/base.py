@@ -64,6 +64,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # CSP, Permissions-Policy ve oturumlu sayfalar için önbellek yasağı (bkz. middleware.py)
+    'sahne.middleware.GuvenlikBasliklariMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -139,15 +141,24 @@ LOGIN_REDIRECT_URL = 'sahne:dashboard'
 LOGOUT_REDIRECT_URL = 'sahne:anasayfa'
 
 # Kaba kuvvet koruması (bkz. sahne/throttle.py)
-SA_GIRIS_MAKS_DENEME = int(env('SA_GIRIS_MAKS_DENEME', '5'))
+SA_GIRIS_MAKS_DENEME = int(env('SA_GIRIS_MAKS_DENEME', '5'))          # IP + kullanıcı adı başına
+SA_GIRIS_KULLANICI_MAKS = int(env('SA_GIRIS_KULLANICI_MAKS', '20'))   # yalnızca kullanıcı adı başına (IP'den bağımsız)
 SA_GIRIS_KILIT_SANIYE = int(env('SA_GIRIS_KILIT_SANIYE', '900'))
+SA_KAYIT_MAKS_SAATTE = int(env('SA_KAYIT_MAKS_SAATTE', '20'))         # IP başına saatlik yeni hesap
+SA_ZIYARETCI_MAKS_SAATTE = int(env('SA_ZIYARETCI_MAKS_SAATTE', '60'))  # IP başına saatlik ziyaretçi girişi
+# Kullanıcı girdisi boyut sınırları (depolama ve CPU kötüye kullanımına karşı)
+SA_MAKS_METIN_KARAKTER = int(env('SA_MAKS_METIN_KARAKTER', '500000'))  # senaryo metni
 # Ziyaretçi modu: parolasız, salt okunur gezinme hesabı (herkese açık demo siteleri için).
 # Demo verisi yükleniyorsa (SA_DEMO_YUKLE=1) varsayılan olarak açılır.
 SA_ZIYARETCI_KULLANICI = 'ziyaretci'
 SA_ZIYARETCI_MODU = env_bool('SA_ZIYARETCI_MODU', env_bool('SA_DEMO_YUKLE', False))
 
-# Ters vekil (reverse proxy) arkasındaysa istemci IP'si X-Forwarded-For'dan alınır
+# Ters vekil (reverse proxy) arkasındaysa istemci IP'si X-Forwarded-For'dan alınır.
+# Başlığın SOL tarafını istemci istediği gibi yazabilir; yalnızca güvenilir vekillerin
+# eklediği SAĞ taraf güvenilirdir. SA_VEKIL_SAYISI: sizinle istemci arasındaki, başlığa
+# adres ekleyen güvenilir vekil sayısı (sağdan o kadarıncı adres istemci sayılır).
 SA_PROXY_ARKASINDA = env_bool('SA_PROXY_ARKASINDA', False)
+SA_VEKIL_SAYISI = max(1, int(env('SA_VEKIL_SAYISI', '1')))
 
 
 # ---------------------------------------------------------------------------
@@ -202,6 +213,11 @@ SITE_GITHUB_URL = env('SITE_GITHUB_URL', '')
 # Güvenlik başlıkları ve oturum
 # ---------------------------------------------------------------------------
 X_FRAME_OPTIONS = 'DENY'
+# İçerik Güvenliği Politikası: yalnızca kendi kaynağımızdan betik/yazı tipi/görsel; satır içi
+# betik yok (XSS'in etkisini sınırlar). Boş bırakılırsa CSP gönderilmez.
+SA_CSP = env('SA_CSP', "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+                       "img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; "
+                       "base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = 'same-origin'
 SESSION_COOKIE_SAMESITE = 'Lax'

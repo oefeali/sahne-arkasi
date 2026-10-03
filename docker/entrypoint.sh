@@ -3,6 +3,10 @@
 set -e
 
 python manage.py migrate --noinput
+# Kaba kuvvet sayaçları için paylaşımlı önbellek tablosu (var olan tabloya dokunmaz)
+python manage.py createcachetable
+# Süresi dolmuş oturum satırlarını temizle (veritabanı şişmesin)
+python manage.py clearsessions
 
 # Yalnızca herkese açık DEMO siteleri için: SA_DEMO_YUKLE=1 ve DEMO_PAROLA tanımlıysa
 # örnek topluluk yüklenir (komut yeniden çalıştırılabilir; kopya üretmez).

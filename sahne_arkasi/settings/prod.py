@@ -33,6 +33,18 @@ STORAGES = {
 # Barındırıcı/konteyner sağlık denetimleri yerel adrese ve düz HTTP ile gelir
 ALLOWED_HOSTS = [*ALLOWED_HOSTS, 'localhost', '127.0.0.1']
 
+# Kaba kuvvet sayaçları (sahne/throttle.py) TÜM işçi süreçlerce paylaşılmalı ve yeniden
+# başlatmada sıfırlanmamalı: yerel bellek önbelleği süreç başınadır (2 işçi = 2 kat deneme hakkı).
+# Tablo `python manage.py createcachetable` ile oluşturulur (docker/entrypoint.sh bunu yapar).
+# MAX_ENTRIES yüksek tutulur: düşük sınırda saldırgan sayaçları önbellekten taşırabilir.
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'sa_onbellek',
+        'OPTIONS': {'MAX_ENTRIES': 200_000, 'CULL_FREQUENCY': 10},
+    }
+}
+
 # HTTPS ve çerez güvenliği
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = env_bool('DJANGO_SSL_REDIRECT', True)

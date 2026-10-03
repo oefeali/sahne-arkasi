@@ -42,8 +42,16 @@ def kayit(request):
     sonraki = request.POST.get('next') or request.GET.get('next', '')
     if request.method == 'POST':
         form = KayitFormu(request.POST)
-        if form.is_valid():
+        ip = throttle.istemci_ip(request)
+        if throttle.kilitli_mi('kayit', ip, maks=settings.SA_KAYIT_MAKS_SAATTE):
+            # Toplu sahte hesap açmayı (spam) yavaşlatır
+            form.full_clean()
+            form.add_error(
+                None, 'Bu ağdan kısa sürede çok fazla hesap oluşturuldu. Lütfen daha sonra tekrar deneyin.'
+            )
+        elif form.is_valid():
             user = form.save()
+            throttle.hata_kaydet('kayit', ip, sure=3600)
             login(request, user)
             messages.success(
                 request,
@@ -65,6 +73,12 @@ def ziyaretci_girisi(request):
     ).first()
     if kullanici is None:
         raise Http404
+    # Her giriş bir oturum satırı yazar; botların veritabanını şişirmesini önlemek için sınırlı
+    ip = throttle.istemci_ip(request)
+    if throttle.kilitli_mi('ziyaretci', ip, maks=settings.SA_ZIYARETCI_MAKS_SAATTE):
+        messages.error(request, 'Çok fazla ziyaretçi girişi yapıldı. Lütfen biraz sonra tekrar deneyin.')
+        return redirect('sahne:giris')
+    throttle.hata_kaydet('ziyaretci', ip, sure=3600)
     login(request, kullanici, backend='django.contrib.auth.backends.ModelBackend')
     messages.info(request, 'Ziyaretçi olarak giriş yaptınız: sitenin tamamını gezebilirsiniz, değişiklik yapılamaz.')
     return redirect('sahne:dashboard')

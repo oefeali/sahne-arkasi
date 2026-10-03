@@ -1,9 +1,9 @@
 """
 Basit, bağımlılıksız kaba kuvvet (brute-force) koruması.
 
-Önbellek (cache) tabanlı sabit pencere sayacı kullanır. Yerel bellek önbelleği
-süreç başınadır; çok işçili dağıtımlarda paylaşımlı bir önbellek (Redis/DB)
-tanımlamak korumayı güçlendirir.
+Önbellek (cache) tabanlı sabit pencere sayacı kullanır. Üretimde sayaçlar tüm işçi
+süreçlerce paylaşılsın diye veritabanı önbelleği kullanılır (bkz. settings/prod.py);
+yerel bellek önbelleği süreç başınadır ve her işçi kendi sayacını tutar.
 """
 import hashlib
 
@@ -12,11 +12,21 @@ from django.core.cache import cache
 
 
 def istemci_ip(request):
-    """İstemci IP'si; yalnızca güvenilen ters vekil arkasında X-Forwarded-For okunur."""
+    """
+    İstemci IP'si.
+
+    Ters vekil arkasında X-Forwarded-For okunur; fakat başlığın SOL tarafını istemci
+    kendisi yazabilir (sahte `X-Forwarded-For: 1.2.3.4` ile her istekte "yeni IP" olunabilir
+    ve IP başına sınırlar etkisiz kalır). Bu yüzden güvenilir vekillerin eklediği SAĞDAKİ
+    değer kullanılır: `SA_VEKIL_SAYISI` vekil varsa sağdan o kadarıncı adres istemcidir.
+    """
     if settings.SA_PROXY_ARKASINDA:
-        yonlendirilen = request.META.get('HTTP_X_FORWARDED_FOR', '')
-        if yonlendirilen:
-            return yonlendirilen.split(',')[0].strip()
+        parcalar = [
+            p.strip() for p in request.META.get('HTTP_X_FORWARDED_FOR', '').split(',') if p.strip()
+        ]
+        sayi = settings.SA_VEKIL_SAYISI
+        if len(parcalar) >= sayi:
+            return parcalar[-sayi]
     return request.META.get('REMOTE_ADDR', '')
 
 

@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django import forms
 from django.conf import settings
+from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.forms import (
     AuthenticationForm,
     PasswordChangeForm,
@@ -11,6 +12,7 @@ from django.contrib.auth.forms import (
     UserCreationForm,
 )
 from django.contrib.auth.models import User
+from django.core.validators import MaxLengthValidator
 from django.db import transaction
 from django.utils import timezone
 
@@ -52,6 +54,15 @@ class BootstrapFormMixin:
                 widget.attrs['class'] = (mevcut + ' form-control').strip()
 
 
+def _metin_siniri(form, **sinirlar):
+    """Sınırsız metin alanlarına üst sınır koyar (depolama ve CPU kötüye kullanımına karşı)."""
+    for ad, sinir in sinirlar.items():
+        alan = form.fields.get(ad)
+        if alan is not None:
+            alan.validators.append(MaxLengthValidator(sinir))
+            alan.widget.attrs['maxlength'] = str(sinir)
+
+
 def _uyeler(topluluk, roller=None):
     """Bir topluluğun (isteğe bağlı olarak belirli rollerdeki) kullanıcıları."""
     sorgu = User.objects.filter(uyelikler__topluluk=topluluk)
@@ -85,6 +96,13 @@ class KayitFormu(BootstrapFormMixin, UserCreationForm):
         super().__init__(*args, **kwargs)
         self._bootstrap_uygula()
 
+    def clean_username(self):
+        kadi = super().clean_username()
+        # Salt okunur ziyaretçi hesabının adı (büyük/küçük harf farkı dahil) kapılamaz
+        if kadi and kadi.casefold() == settings.SA_ZIYARETCI_KULLANICI.casefold():
+            raise forms.ValidationError('Bu kullanıcı adı ayrılmıştır; lütfen başka bir ad seçin.')
+        return kadi
+
     def clean_email(self):
         email = self.cleaned_data['email'].strip()
         if User.objects.filter(email__iexact=email).exists():
@@ -109,19 +127,24 @@ class KayitFormu(BootstrapFormMixin, UserCreationForm):
         return user
 
 
-class GirisFormu(BootstrapFormMixin, AuthenticationForm):
-    """Giriş formu + kaba kuvvet koruması (IP + kullanıcı adı başına kilit)."""
+class KabaKuvvetKorumasi:
+    """
+    Giriş formlarına kaba kuvvet kilidi ekler (site girişi ve yönetim paneli ortak kullanır).
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._bootstrap_uygula()
-        self.fields['username'].label = 'Kullanıcı Adı'
-        self.fields['password'].label = 'Parola'
+    İki bağımsız sınır vardır:
+    - IP + kullanıcı adı başına ``SA_GIRIS_MAKS_DENEME`` hata → o IP'den o hesaba kilit.
+    - Yalnızca kullanıcı adı başına ``SA_GIRIS_KULLANICI_MAKS`` hata → IP'den bağımsız kilit;
+      her istekte farklı IP kullanan (sahte başlık, botnet) saldırganı durdurur.
+    Kilitliyken doğru parola bile kabul edilmez.
+    """
 
     def clean(self):
         kadi = self.data.get('username', '')
         ip = throttle.istemci_ip(self.request) if self.request else ''
-        if throttle.kilitli_mi('giris', ip, kadi):
+        if (
+            throttle.kilitli_mi('giris', ip, kadi)
+            or throttle.kilitli_mi('giris-kullanici', kadi, maks=settings.SA_GIRIS_KULLANICI_MAKS)
+        ):
             raise forms.ValidationError(
                 'Çok fazla hatalı deneme yaptınız. Lütfen biraz bekleyip tekrar deneyin.',
                 code='kilitli',
@@ -130,9 +153,25 @@ class GirisFormu(BootstrapFormMixin, AuthenticationForm):
             temiz = super().clean()
         except forms.ValidationError:
             throttle.hata_kaydet('giris', ip, kadi)
+            throttle.hata_kaydet('giris-kullanici', kadi)
             raise
         throttle.sifirla('giris', ip, kadi)
+        throttle.sifirla('giris-kullanici', kadi)
         return temiz
+
+
+class GirisFormu(BootstrapFormMixin, KabaKuvvetKorumasi, AuthenticationForm):
+    """Giriş formu + kaba kuvvet koruması."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._bootstrap_uygula()
+        self.fields['username'].label = 'Kullanıcı Adı'
+        self.fields['password'].label = 'Parola'
+
+
+class YonetimGirisFormu(KabaKuvvetKorumasi, AdminAuthenticationForm):
+    """Django yönetim paneli girişi: site girişiyle aynı kaba kuvvet koruması."""
 
 
 class ParolaSifirlaFormu(BootstrapFormMixin, PasswordResetForm):
@@ -180,6 +219,7 @@ class ProfilFormu(BootstrapFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        _metin_siniri(self, biyografi=5000)
         self._bootstrap_uygula()
 
 
@@ -213,6 +253,7 @@ class ToplulukFormu(BootstrapFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        _metin_siniri(self, aciklama=2000)
         self._bootstrap_uygula()
 
 
@@ -260,6 +301,8 @@ class SenaryoFormu(BootstrapFormMixin, forms.ModelForm):
             f'en fazla {settings.SA_MAKS_DOSYA_MB} MB.'
         )
         self.fields['dosya'].widget.attrs['accept'] = '.pdf,.doc,.docx,.odt,.rtf,.txt'
+        # Metin sınırı: çok büyük metinler diff/replik işlemlerini ve depolamayı kötüye kullandırır
+        _metin_siniri(self, icerik=settings.SA_MAKS_METIN_KARAKTER, ozet=5000)
         self._bootstrap_uygula()
 
 
@@ -306,6 +349,7 @@ class ProvaFormu(BootstrapFormMixin, forms.ModelForm):
         self.fields['senaryo'].required = False
         if not self.yeni:
             del self.fields['tekrar_hafta']
+        _metin_siniri(self, aciklama=5000)
         self._bootstrap_uygula()
 
     def clean(self):
@@ -382,6 +426,7 @@ class KarakterFormu(BootstrapFormMixin, forms.ModelForm):
         self.fields['oyuncu'].queryset = _uyeler(topluluk, [Uyelik.OYUNCU])
         self.fields['oyuncu'].label_from_instance = uye_etiketi
         self.fields['oyuncu'].required = False
+        _metin_siniri(self, aciklama=5000)
         self._bootstrap_uygula()
 
     def clean(self):
@@ -409,6 +454,7 @@ class KarakterNotuFormu(BootstrapFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        _metin_siniri(self, icerik=10000)
         self._bootstrap_uygula()
 
 
@@ -420,6 +466,7 @@ class DuyuruFormu(BootstrapFormMixin, forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        _metin_siniri(self, icerik=10000)
         self._bootstrap_uygula()
 
 
@@ -440,4 +487,5 @@ class GorevFormu(BootstrapFormMixin, forms.ModelForm):
         self.fields['atanan'].required = False
         self.fields['senaryo'].queryset = topluluk.senaryolar.all()
         self.fields['senaryo'].required = False
+        _metin_siniri(self, aciklama=5000)
         self._bootstrap_uygula()

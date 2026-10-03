@@ -221,8 +221,26 @@ class TestThrottle:
         assert not throttle.kilitli_mi('baska', 'a')
 
     def test_istemci_ip_proxy_arkasinda(self, settings, rf):
-        istek = rf.get('/', HTTP_X_FORWARDED_FOR='9.9.9.9, 10.0.0.1', REMOTE_ADDR='10.0.0.1')
+        # İstemci "1.2.3.4" yazdı; güvenilir vekil gerçek istemciyi (9.9.9.9) sağa ekledi
+        istek = rf.get('/', HTTP_X_FORWARDED_FOR='1.2.3.4, 9.9.9.9', REMOTE_ADDR='10.0.0.1')
         settings.SA_PROXY_ARKASINDA = False
-        assert throttle.istemci_ip(istek) == '10.0.0.1'      # başlığa güvenilmez (sahtecilik)
+        assert throttle.istemci_ip(istek) == '10.0.0.1'      # vekil yokken başlığa güvenilmez
         settings.SA_PROXY_ARKASINDA = True
+        settings.SA_VEKIL_SAYISI = 1
+        assert throttle.istemci_ip(istek) == '9.9.9.9'       # sahte sol değer değil, vekilin eklediği
+
+    def test_istemci_ip_birden_cok_vekil(self, settings, rf):
+        # istemci → CDN → yük dengeleyici → uygulama: başlık "<sahte>, <istemci>, <CDN>"
+        istek = rf.get('/', HTTP_X_FORWARDED_FOR='6.6.6.6, 9.9.9.9, 172.16.0.5', REMOTE_ADDR='10.0.0.1')
+        settings.SA_PROXY_ARKASINDA = True
+        settings.SA_VEKIL_SAYISI = 2
         assert throttle.istemci_ip(istek) == '9.9.9.9'
+
+    def test_istemci_ip_baslik_beklenenden_kisaysa_dogrudan_adres(self, settings, rf):
+        """Vekilsiz (ör. sağlık denetimi) gelen istek: başlık yoksa/kısaysa gerçek adres."""
+        settings.SA_PROXY_ARKASINDA = True
+        settings.SA_VEKIL_SAYISI = 2
+        assert throttle.istemci_ip(rf.get('/', REMOTE_ADDR='10.0.0.1')) == '10.0.0.1'
+        assert throttle.istemci_ip(
+            rf.get('/', HTTP_X_FORWARDED_FOR='6.6.6.6', REMOTE_ADDR='10.0.0.1')
+        ) == '10.0.0.1'
