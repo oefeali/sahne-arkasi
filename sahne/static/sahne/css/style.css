@@ -655,8 +655,9 @@ a.sa-chip-aktif:hover { color: var(--sa-ink); }
     background: rgba(201, 162, 75, 0.06);
 }
 .sa-kod {
-    font-family: var(--sa-engraved); font-weight: 700; font-size: 1.7rem; letter-spacing: 0.32em;
-    text-align: center; color: var(--sa-gold); padding: 0.9rem 0.5rem 0.9rem 1.1rem;
+    /* 8 karakterlik kod dar kartta (lg sütunu) tek satırda kalsın: ekrana göre ölçeklenir */
+    font-family: var(--sa-engraved); font-weight: 700; font-size: clamp(1.15rem, 3.3vw, 1.6rem); letter-spacing: 0.2em;
+    text-align: center; color: var(--sa-gold); padding: 0.9rem 0.5rem 0.9rem 0.9rem;
     border: 1px dashed var(--sa-gold-dim); background: rgba(201, 162, 75, 0.05); user-select: all;
 }
 .sa-hata-kod { font-family: var(--sa-display); font-size: clamp(4rem, 12vw, 7rem); font-weight: 700; color: var(--sa-gold); line-height: 1; }
@@ -751,3 +752,63 @@ details.sa-dal:not([open]) > summary::after { transform: rotate(-90deg); }
 .sa-diff-gap .sa-diff-no, .sa-diff-gap .sa-diff-sign { display: none; }
 .sa-diff-add mark { background: rgba(120, 200, 120, 0.38); color: #f0fbe9; padding: 0 0.1em; border-radius: 2px; }
 .sa-diff-del mark { background: rgba(230, 90, 105, 0.4); color: #ffe6e9; padding: 0 0.1em; border-radius: 2px; }
+
+/* ===========================================================================
+   Mobil iyileştirmeler (arayüz denetimi, 2026-10-03)
+   =========================================================================== */
+/* Geri düğmesinden hemen sonra gelen üst etiket, düğmenin yanına değil altına geçsin */
+a.btn.mb-3 + .sa-overline { display: block; }
+
+/* Bilet tarih rozeti: kart uzasa bile (başlık birkaç satıra sarınca) tarih dikeyde ortalı kalsın */
+.sa-date-badge { display: flex; flex-direction: column; justify-content: center; }
+
+/* Alt bilgi bağlantıları parmakla kolay basılabilsin */
+footer.sa-footer a { display: inline-block; padding: 0.55rem 0.15rem; }
+
+/* Tablolar küçük ekranda kart listesine döner (işlem sütunları ekran dışında kalmasın) */
+@media (max-width: 767.98px) {
+    .sa-tablo-mobil thead { display: none; }
+    .sa-tablo-mobil, .sa-tablo-mobil tbody { display: block; width: 100%; }
+    .sa-tablo-mobil tr {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.75rem;
+        padding: 0.85rem 1rem; border-bottom: 1px solid var(--sa-line);
+    }
+    .sa-tablo-mobil tr:last-child { border-bottom: 0; }
+    .sa-tablo-mobil td {
+        flex: 1 1 100%; min-width: 0; border: 0; box-shadow: none;
+        padding: 0.1rem 0 !important; text-align: left !important; background: transparent;
+    }
+    .sa-tablo-mobil td.sa-td-yan { flex: 0 1 auto; }
+    .sa-tablo-mobil td[data-etiket]::before {
+        content: attr(data-etiket); display: block;
+        font-family: var(--sa-engraved); font-size: 0.66rem; letter-spacing: 0.14em;
+        text-transform: uppercase; color: var(--sa-gold);
+    }
+    .sa-tablo-mobil .justify-content-end { justify-content: flex-start !important; }
+    .sa-tablo-mobil .sa-rol-secim { width: auto; min-width: 8.5rem; }
+    .sa-td-tarih { width: auto; }
+}
+
+/* Dar ekran: okunaklı yazı boyutu ve rahat dokunma hedefleri */
+@media (max-width: 575.98px) {
+    .sa-chip, .badge, .sa-stat-label, .sa-btn-mini { font-size: 0.72rem; }
+    .btn-sm { font-size: 0.72rem; min-height: 2.35rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+    .sa-btn-mini { min-height: 2.2rem; padding: 0.3rem 0.7rem; }
+    .sa-date-badge .sa-month { font-size: 0.68rem; }
+    .btn-text { min-height: 2.35rem; }
+    /* onay kutusu/radyo listelerinde satırın tamamı dokunulabilir olsun */
+    .form-check { min-height: 2.4rem; padding-top: 0.35rem; padding-bottom: 0.35rem; display: flex; align-items: center; gap: 0.6rem; padding-left: 0; }
+    .form-check .form-check-input { float: none; margin: 0; flex: 0 0 auto; width: 1.15rem; height: 1.15rem; }
+    .form-check .form-check-label { flex: 1 1 auto; padding: 0.2rem 0; }
+    /* Django'nun çoklu onay kutusu listesi: <label><input> metin</label> */
+    label:has(> input[type="checkbox"]) {
+        display: flex; align-items: center; gap: 0.6rem; min-height: 2.4rem; padding: 0.2rem 0; cursor: pointer;
+    }
+    label:has(> input[type="checkbox"]) > input { flex: 0 0 auto; width: 1.15rem; height: 1.15rem; margin: 0; }
+}
+
+/* Mobil menü açıkken (xl altı) satır sığmazsa alta sarılsın; sayfa yatay taşmasın */
+@media (max-width: 1199.98px) {
+    .sa-nav-sag { flex-wrap: wrap; row-gap: 0.75rem; padding-bottom: 0.5rem; }
+    #anaMenu .sa-topluluk-btn { max-width: 100%; }
+}

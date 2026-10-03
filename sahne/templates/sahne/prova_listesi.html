@@ -54,14 +54,14 @@
 <h2 class="h5 text-muted mb-3"><i class="bi bi-clock-history" aria-hidden="true"></i> Geçmiş Provalar</h2>
 <div class="card"><div class="card-body p-0">
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 sa-tablo-mobil">
             <tbody>
             {% for prova in gecmis_sayfa %}
             <tr>
-                <td class="ps-3 sa-td-tarih"><span class="text-muted">{{ prova.tarih|date:"d.m.Y" }}</span></td>
-                <td><a href="{% url 'sahne:prova_detay' prova.pk %}" class="text-decoration-none text-white">{{ prova.baslik }}</a></td>
-                <td class="text-muted small">{{ prova.saat|time:"H:i" }}{% if prova.yer %} · {{ prova.yer }}{% endif %}</td>
-                <td class="text-end pe-3"><span class="badge text-bg-secondary">Tamamlandı</span></td>
+                <td class="ps-3 sa-td-tarih sa-td-yan order-1"><span class="text-muted">{{ prova.tarih|date:"d.m.Y" }}</span></td>
+                <td class="order-3"><a href="{% url 'sahne:prova_detay' prova.pk %}" class="text-decoration-none text-white">{{ prova.baslik }}</a></td>
+                <td class="text-muted small order-4">{{ prova.saat|time:"H:i" }}{% if prova.yer %} · {{ prova.yer }}{% endif %}</td>
+                <td class="text-end pe-3 sa-td-yan order-2 ms-auto"><span class="badge text-bg-secondary">Tamamlandı</span></td>
             </tr>
             {% endfor %}
             </tbody>
