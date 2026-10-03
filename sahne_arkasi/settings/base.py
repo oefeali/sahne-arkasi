@@ -158,7 +158,9 @@ SA_ZIYARETCI_MODU = env_bool('SA_ZIYARETCI_MODU', env_bool('SA_DEMO_YUKLE', Fals
 # eklediği SAĞ taraf güvenilirdir. SA_VEKIL_SAYISI: sizinle istemci arasındaki, başlığa
 # adres ekleyen güvenilir vekil sayısı (sağdan o kadarıncı adres istemci sayılır).
 SA_PROXY_ARKASINDA = env_bool('SA_PROXY_ARKASINDA', False)
-SA_VEKIL_SAYISI = max(1, int(env('SA_VEKIL_SAYISI', '1')))
+# Render'da (RENDER ortam değişkeni tanımlıdır) istemci → Cloudflare → Render yük dengeleyici → uygulama
+# zinciri vardır: istemci sağdan 2. adrestir (canlıda ölçüldü; bkz. docs/SECURITY_AUDIT.md).
+SA_VEKIL_SAYISI = max(1, int(env('SA_VEKIL_SAYISI', '2' if env('RENDER') else '1')))
 
 
 # ---------------------------------------------------------------------------
