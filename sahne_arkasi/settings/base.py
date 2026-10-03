@@ -1,0 +1,230 @@
+"""
+SAHNE ARKASI — ortak Django ayarları.
+
+Yapılandırma ortam değişkenleriyle (12-factor) yapılır; yerelde proje
+kökündeki `.env` dosyası okunur (bkz. `.env.example`). Ortama özgü ayarlar
+`dev.py`, `prod.py` ve `test.py` içindedir.
+"""
+import os
+from pathlib import Path
+
+import dj_database_url
+from django.contrib.messages import constants as message_constants
+from dotenv import load_dotenv
+
+# Projenin kök dizini (manage.py'nin bulunduğu klasör)
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+load_dotenv(BASE_DIR / '.env')
+
+
+def env(name, default=None):
+    return os.environ.get(name, default)
+
+
+def env_bool(name, default=False):
+    deger = os.environ.get(name)
+    if deger is None:
+        return default
+    return deger.strip().lower() in {'1', 'true', 'yes', 'on', 'evet'}
+
+
+def env_list(name, default=''):
+    return [
+        parca.strip()
+        for parca in os.environ.get(name, default).split(',')
+        if parca.strip()
+    ]
+
+
+SECRET_KEY = env('DJANGO_SECRET_KEY', '')
+DEBUG = False
+ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS')
+CSRF_TRUSTED_ORIGINS = env_list('DJANGO_CSRF_TRUSTED_ORIGINS')
+
+# Render vb. barındırıcılar dış adresi kendisi bildirir
+_dis_adres = env('RENDER_EXTERNAL_HOSTNAME')
+if _dis_adres:
+    ALLOWED_HOSTS.append(_dis_adres)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{_dis_adres}')
+
+
+# ---------------------------------------------------------------------------
+# Uygulamalar ve ara katmanlar
+# ---------------------------------------------------------------------------
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'sahne',
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # Oturumdaki kullanıcının etkin topluluğunu ve rolünü belirler
+    'sahne.middleware.AktifToplulukMiddleware',
+]
+
+ROOT_URLCONF = 'sahne_arkasi.urls'
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [BASE_DIR / 'templates'],
+        'APP_DIRS': True,
+        'OPTIONS': {
+            'context_processors': [
+                'django.template.context_processors.debug',
+                'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+                'sahne.context_processors.topluluk',
+                'sahne.context_processors.bildirimler',
+                'sahne.context_processors.site',
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = 'sahne_arkasi.wsgi.application'
+ASGI_APPLICATION = 'sahne_arkasi.asgi.application'
+
+
+# ---------------------------------------------------------------------------
+# Veritabanı: DATABASE_URL varsa (PostgreSQL vb.), yoksa yerel SQLite
+# ---------------------------------------------------------------------------
+if env('DATABASE_URL'):
+    DATABASES = {
+        'default': dj_database_url.parse(
+            env('DATABASE_URL'), conn_max_age=600, conn_health_checks=True
+        )
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': env('SA_DB_YOLU', str(BASE_DIR / 'db.sqlite3')),
+        }
+    }
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+# ---------------------------------------------------------------------------
+# Kimlik doğrulama
+# ---------------------------------------------------------------------------
+AUTH_PASSWORD_VALIDATORS = [
+    {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
+    {
+        'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
+        'OPTIONS': {'min_length': 10},
+    },
+    {'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator'},
+    {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator'},
+]
+
+LOGIN_URL = 'sahne:giris'
+LOGIN_REDIRECT_URL = 'sahne:dashboard'
+LOGOUT_REDIRECT_URL = 'sahne:anasayfa'
+
+# Kaba kuvvet koruması (bkz. sahne/throttle.py)
+SA_GIRIS_MAKS_DENEME = int(env('SA_GIRIS_MAKS_DENEME', '5'))
+SA_GIRIS_KILIT_SANIYE = int(env('SA_GIRIS_KILIT_SANIYE', '900'))
+# Ters vekil (reverse proxy) arkasındaysa istemci IP'si X-Forwarded-For'dan alınır
+SA_PROXY_ARKASINDA = env_bool('SA_PROXY_ARKASINDA', False)
+
+
+# ---------------------------------------------------------------------------
+# Uluslararasılaştırma
+# ---------------------------------------------------------------------------
+LANGUAGE_CODE = 'tr'
+TIME_ZONE = 'Europe/Istanbul'
+USE_I18N = True
+USE_TZ = True
+
+
+# ---------------------------------------------------------------------------
+# Statik ve yüklenen dosyalar
+# ---------------------------------------------------------------------------
+STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Yüklenen senaryo dosyaları HERKESE AÇIK DEĞİLDİR: URL ile sunulmaz,
+# yalnızca yetki denetimli görünümlerden indirilir (bkz. views/senaryo.py).
+MEDIA_ROOT = Path(env('SA_MEDIA_YOLU', str(BASE_DIR / 'media')))
+SA_MAKS_DOSYA_MB = int(env('SA_MAKS_DOSYA_MB', '10'))
+
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
+
+
+# ---------------------------------------------------------------------------
+# E-posta (parola sıfırlama ve prova hatırlatmaları)
+# ---------------------------------------------------------------------------
+EMAIL_BACKEND = env('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+EMAIL_HOST = env('EMAIL_HOST', 'localhost')
+EMAIL_PORT = int(env('EMAIL_PORT', '587'))
+EMAIL_HOST_USER = env('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', 'Sahne Arkası <bildirim@sahnearkasi.example>')
+
+
+# ---------------------------------------------------------------------------
+# Site bilgileri (e-postalarda ve gizlilik sayfasında kullanılır)
+# ---------------------------------------------------------------------------
+SITE_ADI = env('SITE_ADI', 'Sahne Arkası')
+SITE_URL = env('SITE_URL', 'http://127.0.0.1:8000').rstrip('/')
+SITE_ILETISIM_EPOSTA = env('SITE_ILETISIM_EPOSTA', '')
+SITE_SORUMLU = env('SITE_SORUMLU', '')
+SITE_GITHUB_URL = env('SITE_GITHUB_URL', '')
+
+
+# ---------------------------------------------------------------------------
+# Güvenlik başlıkları ve oturum
+# ---------------------------------------------------------------------------
+X_FRAME_OPTIONS = 'DENY'
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'same-origin'
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # 14 gün
+
+
+# ---------------------------------------------------------------------------
+# Günlükleme
+# ---------------------------------------------------------------------------
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'basit': {'format': '{asctime} {levelname} {name}: {message}', 'style': '{'},
+    },
+    'handlers': {
+        'konsol': {'class': 'logging.StreamHandler', 'formatter': 'basit'},
+    },
+    'root': {'handlers': ['konsol'], 'level': env('SA_LOG_SEVIYESI', 'INFO')},
+}
+
+
+# ---------------------------------------------------------------------------
+# Mesaj çerçevesi — Bootstrap uyumlu CSS sınıfları
+# ---------------------------------------------------------------------------
+MESSAGE_TAGS = {
+    message_constants.DEBUG: 'secondary',
+    message_constants.INFO: 'info',
+    message_constants.SUCCESS: 'success',
+    message_constants.WARNING: 'warning',
+    message_constants.ERROR: 'danger',
+}
