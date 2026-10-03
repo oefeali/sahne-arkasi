@@ -1,0 +1,228 @@
+"""Saf birim testleri: diff, replik ayrıştırıcı, iCal, doğrulayıcılar, azaltıcılar."""
+from datetime import time, timedelta
+
+import pytest
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.utils import timezone
+
+from sahne import throttle
+from sahne.diff import satir_farki
+from sahne.ical import _katla, takvim_uret
+from sahne.models import Prova, davet_kodu_uret
+from sahne.replikler import (
+    ad_normallestir,
+    bloklara_ayir,
+    konusmaci_eslesiyor_mu,
+    replikleri_isaretle,
+    tr_buyuk,
+)
+from sahne.validators import senaryo_dosyasi_dogrula
+
+
+class TestDiff:
+    def test_ayni_metin_fark_uretmez(self):
+        f = satir_farki('a\nb\nc', 'a\nb\nc')
+        assert not f.degisti_mi and (f.eklenen, f.silinen) == (0, 0)
+
+    def test_bos_iki_metin(self):
+        assert satir_farki('', '').satirlar == []
+        assert satir_farki(None, None).degisti_mi is False
+
+    def test_yalnizca_ekleme(self):
+        f = satir_farki('a', 'a\nb')
+        assert (f.eklenen, f.silinen) == (1, 0)
+        assert [s.tur for s in f.satirlar] == ['eq', 'add']
+
+    def test_yalnizca_silme(self):
+        f = satir_farki('a\nb', 'a')
+        assert (f.eklenen, f.silinen) == (0, 1)
+
+    def test_kelime_duzeyinde_vurgu(self):
+        f = satir_farki('Merhaba güzel dünya', 'Merhaba kötü dünya')
+        silinen = next(s for s in f.satirlar if s.tur == 'del')
+        eklenen = next(s for s in f.satirlar if s.tur == 'add')
+        assert '<mark>güzel</mark>' in str(silinen.html)
+        assert '<mark>kötü</mark>' in str(eklenen.html)
+        assert 'Merhaba' in str(silinen.html) and '<mark>Merhaba' not in str(silinen.html)
+
+    def test_uzun_ortak_bolumler_katlanir(self):
+        satirlar = [f'satır {i}' for i in range(40)]
+        eski = '\n'.join(satirlar)
+        yeni = '\n'.join([*satirlar[:20], 'DEĞİŞTİ', *satirlar[21:]])
+        f = satir_farki(eski, yeni)
+        assert any(s.tur == 'gap' for s in f.satirlar)
+        assert len(f.satirlar) < 15                       # 40 satırın tamamı gösterilmez
+        assert (f.eklenen, f.silinen) == (1, 1)
+
+    def test_satir_numaralari(self):
+        f = satir_farki('a\nb', 'a\nX\nb')
+        ekleme = next(s for s in f.satirlar if s.tur == 'add')
+        assert ekleme.eski_no is None and ekleme.yeni_no == 2
+
+    def test_html_kacisi(self):
+        f = satir_farki('<b>eski</b>', '<i>yeni</i> & "tırnak"')
+        for s in f.satirlar:
+            assert '<b>' not in str(s.html) and '<i>' not in str(s.html)
+
+    def test_buyuk_metin_hizli(self):
+        eski = '\n'.join(f'satır {i} ' + 'kelime ' * 8 for i in range(3000))
+        yeni = eski.replace('satır 1500', 'SATIR 1500')
+        baslangic = timezone.now()
+        f = satir_farki(eski, yeni)
+        assert (timezone.now() - baslangic) < timedelta(seconds=3)
+        assert (f.eklenen, f.silinen) == (1, 1)
+
+
+class TestReplikler:
+    def test_tr_buyuk(self):
+        assert tr_buyuk('istanbul') == 'İSTANBUL'
+        assert tr_buyuk('ışık') == 'IŞIK'
+
+    def test_ad_normallestirme(self):
+        assert ad_normallestir('Bottom (Dokumacı)') == 'BOTTOM'
+        assert ad_normallestir('  lyubov   ranevskaya ') == 'LYUBOV RANEVSKAYA'
+
+    @pytest.mark.parametrize('konusmaci, karakter, beklenen', [
+        ('NURAY', 'Nuray', True),
+        ('LYUBOV', 'Lyubov Ranevskaya', True),
+        ('PRENS HAMLET', 'Hamlet', True),
+        ('BOTTOM', 'Bottom (Dokumacı)', True),
+        ('RÜZGÂR', 'Rüzgâr', True),
+        ('FERİT', 'Nuray', False),
+        ('', 'Nuray', False),
+        ('ANNE', '', False),
+    ])
+    def test_eslesme(self, konusmaci, karakter, beklenen):
+        assert konusmaci_eslesiyor_mu(konusmaci, karakter) is beklenen
+
+    def test_bloklara_ayirma(self):
+        metin = "1. PERDE — 1. SAHNE\nBir oda.\n\nAYŞE (fısıltıyla)\nMerhaba.\nNasılsın?\n\n(Kapı çalınır.)\n\nMEHMET:\nİyiyim."
+        bloklar = bloklara_ayir(metin)
+        assert [b.tur for b in bloklar] == ['anlatim', 'konusma', 'anlatim', 'konusma']
+        assert bloklar[1].konusmaci == 'AYŞE' and bloklar[1].yonerge == 'fısıltıyla'
+        assert bloklar[1].satirlar == ['Merhaba.', 'Nasılsın?']
+        assert bloklar[3].konusmaci == 'MEHMET'
+
+    def test_tek_satirlik_buyuk_harf_baslik_konusmaci_sayilmaz(self):
+        bloklar = bloklara_ayir('SAHNE ÖNCESİ\n\nAYŞE\nMerhaba.')
+        assert bloklar[0].tur == 'anlatim'
+
+    def test_kucuk_harfle_baslayan_satir_konusmaci_degildir(self):
+        assert bloklara_ayir('Nuray\nMerhaba.')[0].tur == 'anlatim'
+
+    def test_replik_isaretleme_ve_tetik(self):
+        metin = 'AYŞE\nBir.\nİki.\n\nMEHMET\nÜç.\n\nAYŞE\nDört.'
+        bloklar = replikleri_isaretle(metin, ['Ayşe'])
+        assert [b.benim for b in bloklar] == [True, False, True]
+        assert bloklar[0].tetik == ''            # ilk konuşmanın tetiği yok
+        assert bloklar[2].tetik == 'Üç.'
+
+    def test_bos_metin(self):
+        assert bloklara_ayir('') == [] and bloklara_ayir(None) == []
+
+    def test_kapak_sayfasi_konusmaci_sayilmaz(self):
+        metin = 'SON PERDE ÖNCESİ\nTek perdelik komedi\n(Demo metni.)\n\n1. PERDE — 1. SAHNE\nBir kulis.\n\nNURAY\nMerhaba.\n\nKEMAL\nSelam.'
+        bloklar = replikleri_isaretle(metin, ['Kemal'])
+        assert bloklar[0].tur == 'anlatim'
+        assert [b.konusmaci for b in bloklar if b.tur == 'konusma'] == ['NURAY', 'KEMAL']
+        assert bloklar[-1].tetik == 'Merhaba.'        # tetik, kapak sayfasından değil NURAY'dan gelir
+
+    def test_basliksiz_metnin_ilk_konusmasi_korunur(self):
+        bloklar = bloklara_ayir('AYŞE\nMerhaba.\n\nMEHMET\nSelam.')
+        assert bloklar[0].tur == 'konusma' and bloklar[0].konusmaci == 'AYŞE'
+
+    def test_ilk_konusma_sahne_basligindan_once_ise_bile_kapak_degilse_korunur(self):
+        # Başlık yok; ilk blok gerçek bir konuşma
+        bloklar = replikleri_isaretle('NURAY\nİlk söz.\n\nKEMAL\nİkinci.', ['Nuray'])
+        assert bloklar[0].benim
+
+
+class TestIcal:
+    def test_uzun_satir_katlanir(self):
+        satir = 'SUMMARY:' + 'ş' * 100
+        katli = _katla(satir).split('\r\n')
+        assert len(katli) > 1
+        assert all(len(p.encode('utf-8')) <= 75 for p in katli)
+        assert all(p.startswith(' ') for p in katli[1:])
+        assert ''.join([katli[0]] + [p[1:] for p in katli[1:]]) == satir
+
+    def test_kisa_satir_katlanmaz(self):
+        assert _katla('SUMMARY:kısa') == 'SUMMARY:kısa'
+
+    def test_ozel_karakterler_kacirilir(self, topluluk):
+        p = Prova.objects.create(
+            topluluk=topluluk, baslik='A; B, C\\D', aciklama='satır1\nsatır2',
+            tarih=timezone.localdate(), saat=time(10, 0),
+        )
+        cikti = takvim_uret([p], 'Takvim', 'http://x')
+        assert 'SUMMARY:A\\; B\\, C\\\\D' in cikti
+        assert 'satır1\\nsatır2' in cikti
+        assert '\r\n' in cikti and cikti.endswith('\r\n')
+
+    def test_saatler_utc_olarak_yazilir(self, topluluk):
+        p = Prova.objects.create(
+            topluluk=topluluk, baslik='Saat', tarih=timezone.localdate(),
+            saat=time(19, 0), bitis_saati=time(21, 0),
+        )
+        cikti = takvim_uret([p], 'T', 'http://x')
+        assert 'DTSTART:' in cikti and 'DTEND:' in cikti
+        baslangic = next(s for s in cikti.split('\r\n') if s.startswith('DTSTART:'))
+        assert baslangic.endswith('Z')
+        assert baslangic[-7:-5] == '16'      # 19:00 İstanbul (UTC+3) → 16:00 UTC
+
+    def test_bos_takvim_gecerli(self):
+        cikti = takvim_uret([], 'Boş', 'http://x')
+        assert cikti.startswith('BEGIN:VCALENDAR') and 'BEGIN:VEVENT' not in cikti
+
+
+class TestDogrulayici:
+    def test_yuklenmis_dosya_yeniden_dogrulanmaz(self):
+        class Kayitli:
+            _committed = True
+        senaryo_dosyasi_dogrula(Kayitli())   # istisna atmamalı
+
+    def test_buyuk_kucuk_harf_uzanti(self):
+        senaryo_dosyasi_dogrula(SimpleUploadedFile('OYUN.PDF', b'%PDF-1.7 icerik'))
+
+    def test_bozuk_dosya(self):
+        with pytest.raises(ValidationError):
+            senaryo_dosyasi_dogrula(SimpleUploadedFile('a.pdf', b'PK\x03\x04'))
+
+    def test_dosya_imlec_basa_sarilir(self):
+        d = SimpleUploadedFile('a.txt', b'merhaba')
+        senaryo_dosyasi_dogrula(d)
+        assert d.read() == b'merhaba'
+
+
+class TestDavetKodu:
+    def test_bicim_ve_benzersizlik(self):
+        kodlar = {davet_kodu_uret() for _ in range(200)}
+        assert len(kodlar) == 200
+        assert all(len(k) == 8 and k.isalnum() and k == k.upper() for k in kodlar)
+        assert all(not (set(k) & set('01OIL')) for k in kodlar)   # karışan karakterler yok
+
+
+class TestThrottle:
+    def test_sayac_ve_sifirlama(self, settings):
+        settings.SA_GIRIS_MAKS_DENEME = 3
+        for _ in range(2):
+            throttle.hata_kaydet('t', '1.1.1.1', 'Ali')
+        assert not throttle.kilitli_mi('t', '1.1.1.1', 'ali')
+        throttle.hata_kaydet('t', '1.1.1.1', 'ALI')      # anahtar büyük/küçük harf duyarsız
+        assert throttle.kilitli_mi('t', '1.1.1.1', 'ali')
+        throttle.sifirla('t', '1.1.1.1', 'ali')
+        assert not throttle.kilitli_mi('t', '1.1.1.1', 'ali')
+
+    def test_anahtarlar_yalitilir(self, settings):
+        settings.SA_GIRIS_MAKS_DENEME = 1
+        throttle.hata_kaydet('t', 'a')
+        assert throttle.kilitli_mi('t', 'a') and not throttle.kilitli_mi('t', 'b')
+        assert not throttle.kilitli_mi('baska', 'a')
+
+    def test_istemci_ip_proxy_arkasinda(self, settings, rf):
+        istek = rf.get('/', HTTP_X_FORWARDED_FOR='9.9.9.9, 10.0.0.1', REMOTE_ADDR='10.0.0.1')
+        settings.SA_PROXY_ARKASINDA = False
+        assert throttle.istemci_ip(istek) == '10.0.0.1'      # başlığa güvenilmez (sahtecilik)
+        settings.SA_PROXY_ARKASINDA = True
+        assert throttle.istemci_ip(istek) == '9.9.9.9'
