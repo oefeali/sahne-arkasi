@@ -1,0 +1,67 @@
+"""
+Şablon bağlam işlemcileri.
+
+- ``topluluk``   : etkin topluluk, üyelik ve rol bilgisi (navbar, yetki kontrolleri)
+- ``bildirimler``: önümüzdeki 3 gün içindeki provalar (zil rozeti + hatırlatma modalı)
+- ``site``       : site adı ve iletişim bilgileri
+"""
+from datetime import timedelta
+
+from django.conf import settings
+from django.utils import timezone
+
+from .models import Prova
+
+HATIRLATMA_GUN = 3
+
+
+def topluluk(request):
+    uyelik = getattr(request, 'uyelik', None)
+    return {
+        'aktif_topluluk': getattr(request, 'topluluk', None),
+        'uyelik': uyelik,
+        'uyelikler': getattr(request, 'uyelikler', []),
+        'yonetmen': bool(uyelik and uyelik.yonetmen_mi),
+    }
+
+
+def bildirimler(request):
+    kullanici = getattr(request, 'user', None)
+    aktif = getattr(request, 'topluluk', None)
+    if kullanici is None or not kullanici.is_authenticated or aktif is None:
+        return {}
+
+    bugun = timezone.localdate()
+    provalar = Prova.objects.filter(
+        topluluk=aktif,
+        tarih__range=(bugun, bugun + timedelta(days=HATIRLATMA_GUN)),
+    )
+    # Yönetmen tüm provaları, diğer üyeler yalnızca atandıklarını görür
+    if not request.uyelik.yonetmen_mi:
+        provalar = provalar.filter(katilimcilar=kullanici)
+
+    yaklasan = [p for p in provalar.order_by('tarih', 'saat') if not p.gecti_mi]
+    return {
+        'yaklasan_provalar': yaklasan,
+        'yaklasan_prova_sayisi': len(yaklasan),
+        # Tarayıcı bildirimleri için (şablonda `json_script` ile güvenle gömülür)
+        'yaklasan_veri': [
+            {
+                'id': p.pk,
+                'baslik': p.baslik,
+                'baslangic': p.baslangic.isoformat(),
+                'yer': p.yer,
+                'url': p.get_absolute_url(),
+            }
+            for p in yaklasan
+        ],
+    }
+
+
+def site(request):
+    return {
+        'SITE_ADI': settings.SITE_ADI,
+        'SITE_ILETISIM_EPOSTA': settings.SITE_ILETISIM_EPOSTA,
+        'SITE_SORUMLU': settings.SITE_SORUMLU,
+        'SITE_GITHUB_URL': settings.SITE_GITHUB_URL,
+    }
