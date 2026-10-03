@@ -1,0 +1,77 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}{{ baslik }}{% endblock %}
+
+{% block icerik %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <a href="{% url 'sahne:prova_listesi' %}" class="btn btn-ghost btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Provalar</a>
+        <div class="card">
+            <div class="card-body p-4 p-lg-5">
+                <span class="sa-overline">Prova Takvimi</span>
+                <h1 class="h3 mt-2 mb-4">{{ baslik }}</h1>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-warning" role="alert">
+                        <ul class="mb-0 ps-3">{% for hata in form.non_field_errors %}<li>{{ hata }}</li>{% endfor %}</ul>
+                    </div>
+                    {% endif %}
+
+                    {% include 'sahne/_form_alani.html' with alan=form.baslik %}
+
+                    <div class="row">
+                        <div class="col-md-3">{% include 'sahne/_form_alani.html' with alan=form.tarih %}</div>
+                        <div class="col-md-3">{% include 'sahne/_form_alani.html' with alan=form.saat %}</div>
+                        <div class="col-md-3">{% include 'sahne/_form_alani.html' with alan=form.bitis_saati %}</div>
+                        <div class="col-md-3">{% include 'sahne/_form_alani.html' with alan=form.yer %}</div>
+                    </div>
+
+                    {% include 'sahne/_form_alani.html' with alan=form.senaryo %}
+
+                    <fieldset class="mb-3">
+                        <legend class="form-label">{{ form.katilimcilar.label }}</legend>
+                        <div class="card">
+                            <div class="card-body py-3">
+                                {% if form.katilimcilar.field.queryset %}
+                                <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-2">
+                                    {% for kutu in form.katilimcilar %}
+                                    <div class="col">
+                                        <div class="form-check d-flex align-items-center gap-2 mb-0">
+                                            {{ kutu.tag }}
+                                            <label class="form-check-label" for="{{ kutu.id_for_label }}">{{ kutu.choice_label }}</label>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <p class="text-muted mb-0 small"><i class="bi bi-info-circle" aria-hidden="true"></i> Toplulukta henüz oyuncu yok. Davet kodunu paylaşarak ekibini davet et.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% for hata in form.katilimcilar.errors %}<div class="text-crimson small mt-1">{{ hata }}</div>{% endfor %}
+                        <div class="form-text">Provaya katılacak üyeleri işaretleyin. Yalnızca seçtikleriniz bu provayı görür ve katılım yanıtı verebilir.</div>
+                    </fieldset>
+
+                    {% include 'sahne/_form_alani.html' with alan=form.aciklama %}
+
+                    {% if form.tekrar_hafta %}
+                    <div class="row">
+                        <div class="col-md-5">{% include 'sahne/_form_alani.html' with alan=form.tekrar_hafta %}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if form.cakismalar %}
+                    <div class="sa-cakisma-kutu">{% include 'sahne/_form_alani.html' with alan=form.cakismayi_yoksay %}</div>
+                    {% endif %}
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-gold"><i class="bi bi-calendar-check" aria-hidden="true"></i> Provayı Kaydet</button>
+                        <a href="{% url 'sahne:prova_listesi' %}" class="btn btn-ghost">İptal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

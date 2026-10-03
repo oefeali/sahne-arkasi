@@ -1,0 +1,56 @@
+{% extends 'sahne/base.html' %}
+{% load static %}
+{% block baslik %}Giriş{% endblock %}
+{% block ust_cubuk %}{% endblock %}
+{% block ana_sinif %}container py-5{% endblock %}
+
+{% block icerik %}
+<div class="row justify-content-center align-items-center py-4 sa-auth-satir">
+    <div class="col-md-7 col-lg-5">
+        <div class="text-center mb-4">
+            <a href="{% url 'sahne:anasayfa' %}" class="navbar-brand justify-content-center fs-3">
+                <img src="{% static 'sahne/img/logo.svg' %}" alt="" width="36" height="36" class="sa-mark"> SAHNE ARKASI
+            </a>
+            <p class="sa-overline mt-2">Kulise Giriş</p>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4 p-lg-5">
+                <h1 class="h3 mb-1">Tekrar hoş geldin</h1>
+                <p class="text-muted mb-4">Sahne seni bekliyor. Devam etmek için giriş yap.</p>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2" role="alert">
+                    <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                    {% for hata in form.non_field_errors %}{{ hata }}{% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.username.id_for_label }}" class="form-label">Kullanıcı Adı</label>
+                        <input type="text" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
+                               class="form-control" autofocus autocomplete="username" required
+                               value="{{ form.username.value|default:'' }}">
+                    </div>
+                    <div class="mb-2">
+                        <label for="{{ form.password.id_for_label }}" class="form-label">Parola</label>
+                        <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
+                               class="form-control" autocomplete="current-password" required>
+                    </div>
+                    <div class="text-end mb-4"><a href="{% url 'sahne:parola_sifirla' %}" class="small">Parolamı unuttum</a></div>
+                    <button type="submit" class="btn btn-gold w-100 btn-lg"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Giriş Yap</button>
+                    <input type="hidden" name="next" value="{{ next }}">
+                </form>
+
+                <div class="sa-divider"></div>
+                <p class="text-center text-muted mb-0">
+                    Henüz ekipte değil misin?
+                    <a href="{% url 'sahne:kayit' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="text-gold fw-semibold">Hesap oluştur</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

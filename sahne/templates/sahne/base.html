@@ -1,0 +1,241 @@
+{% load static %}{% load sahne_extras %}<!DOCTYPE html>
+<html lang="tr" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block baslik %}{{ SITE_ADI }}{% endblock %} · SAHNE ARKASI</title>
+    <meta name="description" content="{% block aciklama %}Tiyatro toplulukları için prova takvimi, yoklama, senaryo sürümleri ve karakter notları — hepsi tek sahnede.{% endblock %}">
+    {% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+    <meta name="theme-color" content="#0c0a0d">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="SAHNE ARKASI">
+    <meta property="og:title" content="{% block og_baslik %}SAHNE ARKASI — tiyatro toplulukları için dijital kulis{% endblock %}">
+    <meta property="og:description" content="Prova takvimi, yoklama, senaryo sürümleri, replik takibi ve karakter notları.">
+    <link rel="icon" href="{% static 'sahne/img/favicon.svg' %}" type="image/svg+xml">
+
+    <!-- Bootstrap 5, Bootstrap Icons ve yazı tipleri: yerel (self-host) — dış CDN isteği yok -->
+    <link rel="stylesheet" href="{% static 'sahne/vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'sahne/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <link rel="stylesheet" href="{% static 'sahne/vendor/fonts/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'sahne/css/style.css' %}">
+    {% block ekstra_head %}{% endblock %}
+</head>
+<body>
+<a class="sa-skip" href="#icerik">İçeriğe geç</a>
+
+{% if user.is_authenticated %}
+<nav class="navbar navbar-expand-xl sa-navbar sticky-top" aria-label="Ana menü">
+    <div class="container">
+        <a class="navbar-brand" href="{% url 'sahne:dashboard' %}">
+            <img src="{% static 'sahne/img/logo.svg' %}" alt="" width="30" height="30" class="sa-mark"> SAHNE ARKASI
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+                data-bs-target="#anaMenu" aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="anaMenu">
+            {% if aktif_topluluk %}
+            <ul class="navbar-nav me-auto mb-2 mb-xl-0">
+                <li class="nav-item"><a class="nav-link" href="{% url 'sahne:dashboard' %}"><i class="bi bi-grid-1x2" aria-hidden="true"></i> Panel</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'sahne:prova_takvim' %}"><i class="bi bi-calendar3" aria-hidden="true"></i> Takvim</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'sahne:prova_listesi' %}"><i class="bi bi-list-ul" aria-hidden="true"></i> Provalar</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'sahne:senaryo_listesi' %}"><i class="bi bi-journal-text" aria-hidden="true"></i> Senaryolar</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'sahne:karakter_agaci' %}"><i class="bi bi-diagram-3" aria-hidden="true"></i> Karakterler</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'sahne:gorev_panosu' %}"><i class="bi bi-kanban" aria-hidden="true"></i> Görevler</a></li>
+            </ul>
+            {% else %}
+            <ul class="navbar-nav me-auto"></ul>
+            {% endif %}
+
+            <div class="d-flex align-items-center gap-3">
+                {% if aktif_topluluk %}
+                <!-- Topluluk seçici -->
+                <div class="dropdown">
+                    <button type="button" class="btn btn-ghost btn-sm sa-topluluk-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Etkin topluluk">
+                        <i class="bi bi-people" aria-hidden="true"></i> <span class="d-inline d-xl-none d-xxl-inline">{{ aktif_topluluk.ad|truncatechars:22 }}</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+                        <li><span class="dropdown-item-text small text-muted">Topluluklarım</span></li>
+                        {% for u in uyelikler %}
+                        <li>
+                            <form method="post" action="{% url 'sahne:topluluk_degistir' %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="topluluk" value="{{ u.topluluk_id }}">
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                <button type="submit" class="dropdown-item d-flex justify-content-between gap-3{% if u.topluluk_id == aktif_topluluk.pk %} active{% endif %}">
+                                    <span>{{ u.topluluk.ad }}</span>
+                                    <span class="badge {{ u|rol_rozet }}">{{ u.get_rol_display }}</span>
+                                </button>
+                            </form>
+                        </li>
+                        {% endfor %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'sahne:topluluk_ayarlar' %}"><i class="bi bi-sliders" aria-hidden="true"></i> Topluluk ayarları</a></li>
+                        <li><a class="dropdown-item" href="{% url 'sahne:topluluk_baslangic' %}"><i class="bi bi-plus-circle" aria-hidden="true"></i> Topluluk kur / katıl</a></li>
+                    </ul>
+                </div>
+
+                <!-- Bildirim menüsü -->
+                <div class="dropdown">
+                    <button type="button" class="btn btn-text position-relative p-1" title="Bildirimler" aria-label="Bildirimler"
+                            data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                        <i class="bi bi-bell fs-5 text-gold" aria-hidden="true"></i>
+                        {% if yaklasan_prova_sayisi %}
+                        <span class="position-absolute top-0 start-100 translate-middle badge text-bg-danger">
+                            {{ yaklasan_prova_sayisi }}<span class="visually-hidden">yaklaşan prova</span>
+                        </span>
+                        {% endif %}
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end dropdown-menu-dark sa-bildirim-menu p-0">
+                        <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                            <span class="sa-overline mb-0">Bildirimler</span>
+                            {% if yaklasan_prova_sayisi %}<span class="badge text-bg-danger">{{ yaklasan_prova_sayisi }} yaklaşan</span>{% endif %}
+                        </div>
+                        <div class="sa-bildirim-liste">
+                            {% for prova in yaklasan_provalar %}
+                            <a class="dropdown-item d-flex gap-2 align-items-start py-2" href="{% url 'sahne:prova_detay' prova.pk %}">
+                                <i class="bi bi-clock-history text-gold mt-1" aria-hidden="true"></i>
+                                <span class="flex-grow-1 sa-wrap">
+                                    <span class="d-block fw-semibold text-white">{{ prova.baslik }}</span>
+                                    <span class="d-block small text-muted">{{ prova.tarih|date:"d M" }} · {{ prova.saat|time:"H:i" }}{% if prova.yer %} · {{ prova.yer }}{% endif %}</span>
+                                    <span class="d-block small text-crimson" data-prova-baslangic="{{ prova.baslangic|date:'c' }}"></span>
+                                </span>
+                            </a>
+                            {% empty %}
+                            <div class="px-3 py-4 text-center text-muted small">
+                                <i class="bi bi-bell-slash d-block fs-4 mb-1 text-gold" aria-hidden="true"></i>
+                                Yaklaşan prova yok.
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div class="border-top">
+                            <button type="button" id="bildirimIzin" class="dropdown-item d-flex align-items-center gap-2 py-2">
+                                <i class="bi bi-app-indicator text-gold" aria-hidden="true"></i> <span id="bildirimIzinMetin">Tarayıcı bildirimlerini aç</span>
+                            </button>
+                            <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'sahne:prova_takvim' %}">
+                                <i class="bi bi-calendar3 text-gold" aria-hidden="true"></i> Takvime git
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Kullanıcı menüsü -->
+                <div class="dropdown">
+                    <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle"
+                       data-bs-toggle="dropdown" aria-expanded="false" aria-label="Kullanıcı menüsü">
+                        <span class="sa-avatar">{{ user|bas_harfler }}</span>
+                        <span class="d-inline d-xl-none d-xxl-inline">
+                            <span class="d-block text-white sa-tight">{{ user.profil.goruntulenecek_ad }}</span>
+                            {% if uyelik %}<span class="badge {{ uyelik|rol_rozet }}">{{ uyelik.get_rol_display }}</span>{% endif %}
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+                        <li><span class="dropdown-item-text small text-muted">@{{ user.username }}</span></li>
+                        {% if yonetmen %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'sahne:prova_olustur' %}"><i class="bi bi-plus-circle" aria-hidden="true"></i> Prova Planla</a></li>
+                        <li><a class="dropdown-item" href="{% url 'sahne:senaryo_olustur' %}"><i class="bi bi-upload" aria-hidden="true"></i> Senaryo Yükle</a></li>
+                        <li><a class="dropdown-item" href="{% url 'sahne:duyuru_olustur' %}"><i class="bi bi-megaphone" aria-hidden="true"></i> Duyuru Yap</a></li>
+                        <li><a class="dropdown-item" href="{% url 'sahne:gorev_olustur' %}"><i class="bi bi-list-check" aria-hidden="true"></i> Görev Ekle</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'sahne:profil' %}"><i class="bi bi-person-gear" aria-hidden="true"></i> Profilim</a></li>
+                        {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i> Yönetim Paneli</a></li>{% endif %}
+                        <li>
+                            <form method="post" action="{% url 'sahne:cikis' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Çıkış Yap</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+{% else %}
+{% block ust_cubuk %}
+<header class="sa-publicbar">
+    <div class="container d-flex justify-content-between align-items-center">
+        <a class="navbar-brand" href="{% url 'sahne:anasayfa' %}">
+            <img src="{% static 'sahne/img/logo.svg' %}" alt="" width="30" height="30" class="sa-mark"> SAHNE ARKASI
+        </a>
+        <div class="d-flex gap-2">
+            <a href="{% url 'sahne:giris' %}" class="btn btn-ghost btn-sm">Giriş</a>
+            <a href="{% url 'sahne:kayit' %}" class="btn btn-gold btn-sm">Kayıt Ol</a>
+        </div>
+    </div>
+</header>
+{% endblock %}
+{% endif %}
+
+<main id="icerik" class="{% block ana_sinif %}container py-4 py-lg-5{% endblock %}">
+    {% block icerik %}{% endblock %}
+</main>
+
+<footer class="sa-footer">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+        <span><span class="text-gold">SAHNE ARKASI</span> — Kulisten sahneye, tek perde.</span>
+        <nav class="d-flex flex-wrap gap-3 justify-content-center" aria-label="Alt bilgi">
+            <a href="{% url 'sahne:hakkinda' %}">Hakkında</a>
+            <a href="{% url 'sahne:gizlilik' %}">Gizlilik &amp; KVKK</a>
+            {% if SITE_GITHUB_URL %}<a href="{{ SITE_GITHUB_URL }}" rel="noopener" target="_blank"><i class="bi bi-github" aria-hidden="true"></i> GitHub</a>{% endif %}
+        </nav>
+    </div>
+</footer>
+
+<!-- Django mesajları → toast -->
+{% if messages %}
+<div class="sa-toast-wrap" role="region" aria-label="Bildirimler">
+    {% for message in messages %}
+    <div class="toast align-items-center text-bg-{{ message.tags|default:'secondary' }} border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body fw-semibold">{{ message }}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Kapat"></button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Yaklaşan prova hatırlatma modalı -->
+{% if yaklasan_provalar %}
+<div class="modal fade" id="hatirlatmaModal" tabindex="-1" aria-labelledby="hatirlatmaBaslik" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="hatirlatmaBaslik"><i class="bi bi-bell-fill text-gold" aria-hidden="true"></i> Prova Hatırlatması</h2>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-3">Önümüzdeki günlerde {{ yaklasan_provalar|length }} provanız var. Perdeyi kaçırma!</p>
+                {% for prova in yaklasan_provalar %}
+                <div class="sa-alert-reminder alert d-flex align-items-center gap-3 mb-2">
+                    <div class="sa-date-badge">
+                        <div class="sa-day">{{ prova.tarih|date:"d" }}</div>
+                        <div class="sa-month">{{ prova.tarih|date:"M" }}</div>
+                    </div>
+                    <div class="flex-grow-1">
+                        <div class="fw-bold">{{ prova.baslik }}</div>
+                        <div class="small text-muted"><i class="bi bi-clock" aria-hidden="true"></i> {{ prova.saat|time:"H:i" }}{% if prova.yer %} · <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ prova.yer }}{% endif %}</div>
+                        <div class="small text-crimson fw-semibold" data-prova-baslangic="{{ prova.baslangic|date:'c' }}"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Kapat</button>
+                <a href="{% url 'sahne:prova_listesi' %}" class="btn btn-gold btn-sm">Provalara Git</a>
+            </div>
+        </div>
+    </div>
+</div>
+{{ yaklasan_veri|json_script:"yaklasan-prova-veri" }}
+{% endif %}
+
+<script src="{% static 'sahne/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'sahne/js/main.js' %}"></script>
+{% block ekstra_script %}{% endblock %}
+</body>
+</html>

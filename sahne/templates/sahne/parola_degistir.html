@@ -1,0 +1,22 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}Parola değiştir{% endblock %}
+
+{% block icerik %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+        <a href="{% url 'sahne:profil' %}" class="btn btn-ghost btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Profilim</a>
+        <div class="card">
+            <div class="card-body p-4 p-lg-5">
+                <span class="sa-overline">Güvenlik</span>
+                <h1 class="h3 mt-2 mb-4">Parolanı değiştir</h1>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+                    {% for alan in form %}{% include 'sahne/_form_alani.html' with alan=alan %}{% endfor %}
+                    <button type="submit" class="btn btn-gold">Parolayı güncelle</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}Perde Açılıyor{% endblock %}
+{% block robots %}<meta name="robots" content="index, follow">{% endblock %}
+
+{% block icerik %}
+<section class="sa-hero mb-5" aria-labelledby="hero-baslik">
+    <span class="sa-spotlight"></span>
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-7">
+            <span class="sa-overline">Tiyatro Toplulukları İçin Dijital Kulis</span>
+            <h1 id="hero-baslik" class="sa-display display-3 mt-3 mb-3">
+                Sahnenin <span class="text-gold">arkasındaki</span> her şey, tek perdede.
+            </h1>
+            <p class="fs-5 text-muted mb-4 sa-lead">
+                Provaları planla, kim geliyor öğren, güncel senaryoyu paylaş, repliklerini bul,
+                karakter notlarını ekiple birlikte yaz. Provadan gala gecesine kadar herkes aynı sahnede.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="{% url 'sahne:kayit' %}" class="btn btn-gold btn-lg"><i class="bi bi-stars" aria-hidden="true"></i> Topluluğunu Kur</a>
+                <a href="{% url 'sahne:giris' %}" class="btn btn-outline-gold btn-lg">Giriş Yap</a>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card sa-hover p-2" aria-label="Örnek prova kartı">
+                <div class="card-body">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="sa-overline mb-0">Örnek görünüm</span>
+                        <span class="badge text-bg-secondary">demo</span>
+                    </div>
+                    <div class="sa-prova-row sa-soon mb-2">
+                        <div class="sa-date-badge"><div class="sa-day">12</div><div class="sa-month">Haz</div></div>
+                        <div>
+                            <div class="fw-bold">Fener Bekçisi — final sahnesi</div>
+                            <div class="small text-muted"><i class="bi bi-clock" aria-hidden="true"></i> 18:30–20:30 · Stüdyo B</div>
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                <span class="badge text-bg-success">3 evet</span>
+                                <span class="badge text-bg-warning">1 belki</span>
+                                <span class="badge text-bg-secondary">2 bekleniyor</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-0 mt-3"><i class="bi bi-bell-fill text-gold" aria-hidden="true"></i> Yaklaşan provalar otomatik hatırlatılır.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section aria-labelledby="ozellikler-baslik" class="mb-5">
+    <div class="text-center mb-4">
+        <span class="sa-overline">Neler Var?</span>
+        <h2 id="ozellikler-baslik" class="sa-display display-6 mt-2">Bir topluluğun ihtiyacı olan her şey</h2>
+    </div>
+    <div class="row g-4">
+        {% include 'sahne/_ozellik_karti.html' with ikon='bi-calendar-event' baslik='Prova takvimi ve yoklama' metin='Tarih, saat aralığı, mekân ve kadro. Oyuncular “katılıyorum / belki / katılamıyorum” der; çakışmalar kayıttan önce uyarılır.' %}
+        {% include 'sahne/_ozellik_karti.html' with ikon='bi-journal-text' baslik='Sürümlü senaryo' metin='Metin ve dosya her kayıtta sürüme alınır. Kelime düzeyinde karşılaştırma yapın, eski sürüme tek tıkla dönün.' %}
+        {% include 'sahne/_ozellik_karti.html' with ikon='bi-person-lines-fill' baslik='Repliklerim' metin='Oyuncu, metindeki yalnızca kendi konuşmalarını — tetikleyen replikle birlikte — görür ve ezber çalışır.' %}
+        {% include 'sahne/_ozellik_karti.html' with ikon='bi-diagram-3' baslik='Karakter ağacı' metin='Oyun, küme ve karakter hiyerarşisi. Ekiple paylaşılan ya da yalnızca sana özel karakter notları.' %}
+        {% include 'sahne/_ozellik_karti.html' with ikon='bi-kanban' baslik='Teknik ekip panosu' metin='Kostüm, dekor, ışık, ses… Görevleri sorumlulara ata, durumunu yapılacak → tamamlandı olarak izle.' %}
+        {% include 'sahne/_ozellik_karti.html' with ikon='bi-calendar-check' baslik='Takvim aboneliği' metin='Provalarını Google, Apple veya Outlook takvimine abone et; e-posta hatırlatmaları da otomatik gelsin.' %}
+    </div>
+</section>
+
+<section aria-labelledby="nasil-baslik" class="mb-2">
+    <div class="text-center mb-4">
+        <span class="sa-overline">Nasıl Çalışır?</span>
+        <h2 id="nasil-baslik" class="sa-display display-6 mt-2">Üç adımda perde açılır</h2>
+    </div>
+    <div class="row g-4 text-center">
+        <div class="col-md-4"><div class="sa-step">1</div><h3 class="h5">Topluluğunu kur</h3><p class="text-muted">Hesabını aç, topluluğuna ad ver. Yönetmen sen olursun.</p></div>
+        <div class="col-md-4"><div class="sa-step">2</div><h3 class="h5">Ekibini davet et</h3><p class="text-muted">Davet kodunu paylaş; oyuncular ve teknik ekip tek adımda katılır.</p></div>
+        <div class="col-md-4"><div class="sa-step">3</div><h3 class="h5">Provaları planla</h3><p class="text-muted">Kadroyu seç, takvime ekle. Gerisini hatırlatmalar halleder.</p></div>
+    </div>
+</section>
+{% endblock %}

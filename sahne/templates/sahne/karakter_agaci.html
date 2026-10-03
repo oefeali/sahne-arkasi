@@ -1,0 +1,85 @@
+{% extends 'sahne/base.html' %}
+{% load sahne_extras %}
+{% block baslik %}Karakter Ağacı{% endblock %}
+
+{% block icerik %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-2">
+    <div>
+        <span class="sa-overline">Karakterler</span>
+        <h1 class="sa-display display-6 mt-2 mb-0">Karakter Ağacı</h1>
+    </div>
+    {% if yonetmen %}
+    <a href="{% url 'sahne:karakter_olustur' %}" class="btn btn-gold"><i class="bi bi-plus-circle" aria-hidden="true"></i> Karakter Ekle</a>
+    {% endif %}
+</div>
+<p class="text-muted mb-3 sa-lead">
+    Her oyun, karakterlerin <strong class="text-gold">kümelerine</strong> göre dallara ayrılır. Bir karaktere tıkla; ekibin paylaştığı notları oku ve kendi notunu ekle.
+</p>
+
+<div class="d-flex flex-wrap gap-2 align-items-center mb-4" id="agacAraclar">
+    <input type="search" id="agacAra" class="form-control form-control-sm sa-arama" placeholder="Karakter veya oyuncu ara…" aria-label="Karakter veya oyuncu ara">
+    <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="sadeceBenim">
+        <label class="form-check-label small" for="sadeceBenim">Yalnızca benim karakterlerim</label>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm ms-auto" id="dallariKapat">Dalları daralt</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="dallariAc">Hepsini aç</button>
+</div>
+
+{% for kok in agac %}
+<div class="card sa-framed mb-4" data-agac-oyun>
+    <div class="card-body py-4">
+        <div class="sa-tree2">
+            <a href="{% url 'sahne:senaryo_detay' kok.senaryo.pk %}" class="sa-tree-root">
+                <i class="bi bi-journal-richtext" aria-hidden="true"></i> {{ kok.senaryo.baslik }}
+            </a>
+            <div class="text-muted small mt-2">v{{ kok.senaryo.versiyon }} · {{ kok.karakter_sayisi }} karakter · {{ kok.dallar|length }} küme</div>
+            <div class="sa-tree-drop"></div>
+
+            <div class="sa-dallar {% if kok.dallar|length == 1 %}tek-dal{% endif %}">
+                {% for dal in kok.dallar %}
+                <details class="sa-dal" open data-dal>
+                    <summary class="sa-dal-baslik"><i class="bi bi-diagram-2" aria-hidden="true"></i> {{ dal.ad }} <span class="sa-dal-sayi">{{ dal.karakterler|length }}</span></summary>
+                    <div class="sa-yapraklar">
+                        {% for karakter in dal.karakterler %}
+                        <a href="{% url 'sahne:karakter_detay' karakter.pk %}" class="text-decoration-none"
+                           data-karakter="{{ karakter.ad|lower }} {{ karakter.oyuncu.profil.goruntulenecek_ad|lower }}"
+                           {% if karakter.oyuncu_id == user.pk %}data-benim="1"{% endif %}>
+                            <div class="sa-character-card{% if karakter.oyuncu_id == user.pk %} sa-benim{% endif %}">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="sa-avatar" style="width:34px;height:34px;font-size:0.74rem;">{% if karakter.oyuncu %}{{ karakter.oyuncu|bas_harfler }}{% else %}<i class="bi bi-mask" aria-hidden="true"></i>{% endif %}</span>
+                                    <div class="flex-grow-1 sa-min0">
+                                        <div class="sa-char-name">{{ karakter.ad }}</div>
+                                        <div class="small text-muted text-truncate">
+                                            {% if karakter.oyuncu %}<i class="bi bi-person-check" aria-hidden="true"></i> {{ karakter.oyuncu.profil.goruntulenecek_ad }}{% else %}<i class="bi bi-person-dash" aria-hidden="true"></i> Atanmadı{% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <span class="sa-chip" title="Görebildiğin not sayısı"><i class="bi bi-chat-left-text" aria-hidden="true"></i> {{ karakter.gorunen_not_sayisi }}</span>
+                                    <i class="bi bi-arrow-right text-gold" aria-hidden="true"></i>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </details>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="card"><div class="sa-empty">
+    <div class="sa-empty-icon"><i class="bi bi-diagram-3" aria-hidden="true"></i></div>
+    <p class="mt-2 mb-0">Henüz senaryo ve karakter yok.</p>
+    {% if yonetmen %}
+    <div class="mt-3 d-flex gap-2 justify-content-center">
+        <a href="{% url 'sahne:senaryo_olustur' %}" class="btn btn-outline-gold btn-sm">Senaryo Yükle</a>
+        <a href="{% url 'sahne:karakter_olustur' %}" class="btn btn-gold btn-sm">Karakter Ekle</a>
+    </div>
+    {% endif %}
+</div></div>
+{% endfor %}
+<p class="text-center text-muted d-none" id="agacBos"><i class="bi bi-search" aria-hidden="true"></i> Eşleşen karakter bulunamadı.</p>
+{% endblock %}

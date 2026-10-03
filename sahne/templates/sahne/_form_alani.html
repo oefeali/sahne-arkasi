@@ -1,0 +1,18 @@
+{# Tek bir form alanını etiket, hata ve yardım metniyle birlikte render eder #}
+<div class="mb-3">
+    {% if alan.field.widget.input_type == 'checkbox' %}
+        <div class="form-check">
+            {{ alan }}
+            <label class="form-check-label" for="{{ alan.id_for_label }}">{{ alan.label }}</label>
+        </div>
+    {% else %}
+        <label for="{{ alan.id_for_label }}" class="form-label">
+            {{ alan.label }}{% if alan.field.required %} <span class="text-crimson" aria-hidden="true">*</span>{% endif %}
+        </label>
+        {{ alan }}
+    {% endif %}
+    {% if alan.help_text %}<div class="form-text">{{ alan.help_text }}</div>{% endif %}
+    {% for hata in alan.errors %}
+        <div class="text-crimson small mt-1" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ hata }}</div>
+    {% endfor %}
+</div>

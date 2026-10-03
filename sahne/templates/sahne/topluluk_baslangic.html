@@ -1,0 +1,44 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}Topluluk kur veya katıl{% endblock %}
+
+{% block icerik %}
+<div class="text-center mb-4">
+    <span class="sa-overline">Başlangıç</span>
+    <h1 class="sa-display display-6 mt-2">Hangi topluluğun sahnesindesin?</h1>
+    <p class="text-muted mx-auto sa-lead">Yeni bir topluluk kurabilir ya da yönetmeninden aldığın davet koduyla mevcut bir topluluğa katılabilirsin.</p>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <div class="sa-avatar sa-avatar-lg mb-3"><i class="bi bi-stars" aria-hidden="true"></i></div>
+                <h2 class="h4">Yeni topluluk kur</h2>
+                <p class="text-muted small">Topluluğun yönetmeni sen olursun; ekibini sonradan davet edersin.</p>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="islem" value="kur">
+                    {% if kur_formu.non_field_errors %}<div class="alert alert-danger">{{ kur_formu.non_field_errors }}</div>{% endif %}
+                    {% for alan in kur_formu %}{% include 'sahne/_form_alani.html' with alan=alan %}{% endfor %}
+                    <button type="submit" class="btn btn-gold w-100"><i class="bi bi-plus-circle" aria-hidden="true"></i> Topluluğu Kur</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body p-4">
+                <div class="sa-avatar sa-avatar-lg mb-3"><i class="bi bi-key" aria-hidden="true"></i></div>
+                <h2 class="h4">Davet koduyla katıl</h2>
+                <p class="text-muted small">Yönetmenin paylaştığı 8 haneli kodu gir. Oyuncu olarak katılırsın; rolünü yönetmen değiştirebilir.</p>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="islem" value="katil">
+                    {% for alan in katil_formu %}{% include 'sahne/_form_alani.html' with alan=alan %}{% endfor %}
+                    <button type="submit" class="btn btn-outline-gold w-100"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Katıl</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

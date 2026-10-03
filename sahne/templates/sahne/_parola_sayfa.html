@@ -1,0 +1,21 @@
+{% extends 'sahne/base.html' %}
+{% load static %}
+{% block ust_cubuk %}{% endblock %}
+{% block ana_sinif %}container py-5{% endblock %}
+
+{% block icerik %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-8 col-lg-5">
+        <div class="text-center mb-4">
+            <a href="{% url 'sahne:anasayfa' %}" class="navbar-brand justify-content-center fs-3">
+                <img src="{% static 'sahne/img/logo.svg' %}" alt="" width="36" height="36" class="sa-mark"> SAHNE ARKASI
+            </a>
+        </div>
+        <div class="card">
+            <div class="card-body p-4 p-lg-5">
+                {% block parola_icerik %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

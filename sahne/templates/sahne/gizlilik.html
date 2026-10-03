@@ -1,0 +1,47 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}Gizlilik &amp; KVKK{% endblock %}
+{% block robots %}<meta name="robots" content="index, follow">{% endblock %}
+
+{% block icerik %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <span class="sa-overline">Yasal</span>
+        <h1 class="sa-display display-6 mt-2 mb-3">Gizlilik &amp; KVKK Aydınlatma Metni</h1>
+        <div class="alert sa-alert-reminder" role="note">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında standart bir aydınlatma şablonudur.
+            Siteyi yayınlayan kişi/kurum, yayına almadan önce kendi durumuna göre bir hukuk danışmanıyla gözden geçirmelidir.
+        </div>
+
+        <div class="sa-metin">
+            <h2>1. Veri sorumlusu</h2>
+            <p>Kişisel verileriniz, {{ SITE_ADI }} hizmetini işleten <strong>{{ SITE_SORUMLU|default:"site işletmecisi" }}</strong> tarafından işlenir.
+            {% if SITE_ILETISIM_EPOSTA %}İletişim: <a href="mailto:{{ SITE_ILETISIM_EPOSTA }}">{{ SITE_ILETISIM_EPOSTA }}</a>{% endif %}</p>
+
+            <h2>2. İşlenen kişisel veriler</h2>
+            <ul>
+                <li><strong>Kimlik ve iletişim:</strong> ad-soyad, kullanıcı adı, e-posta adresi, isteğe bağlı sahne adı ve biyografi.</li>
+                <li><strong>Hesap güvenliği:</strong> parolanızın yalnızca geri döndürülemez özeti (parolanın kendisi saklanmaz), oturum çerezi.</li>
+                <li><strong>Kullanım verileri:</strong> topluluk üyelikleri ve rolünüz, prova katılım yanıtlarınız, yazdığınız karakter notları, yüklediğiniz senaryo ve dosyalar.</li>
+                <li><strong>Teknik veriler:</strong> güvenlik amacıyla hatalı giriş denemelerinin sayısı ve IP adresi (kısa süreli, bellekte).</li>
+            </ul>
+
+            <h2>3. İşleme amaçları ve hukuki sebepler</h2>
+            <p>Verileriniz; hesabınızı oluşturmak ve yönetmek, topluluk içinde prova takvimi, senaryo ve görev yönetimini sağlamak, prova hatırlatmaları ve parola sıfırlama e-postaları göndermek ve hizmetin güvenliğini sağlamak amacıyla işlenir.
+            Hukuki sebepler: bir sözleşmenin kurulması veya ifası (KVKK m.5/2-c), veri sorumlusunun meşru menfaati (m.5/2-f) ve gerektiğinde açık rızanızdır.</p>
+
+            <h2>4. Aktarım</h2>
+            <p>Verileriniz satılmaz ve reklam amacıyla üçüncü taraflarla paylaşılmaz. Yalnızca hizmetin sunulması için gerekli barındırma ve e-posta gönderim hizmeti sağlayıcılarına, bu amaçla sınırlı olarak aktarılabilir. Bir toplulukta yazdığınız içerikleri (ör. paylaşımlı karakter notları) o topluluğun üyeleri görür; özel olarak işaretlediğiniz notlar yalnızca size görünür.</p>
+
+            <h2>5. Çerezler</h2>
+            <p>Yalnızca hizmetin çalışması için zorunlu çerezler kullanılır: oturum çerezi ve güvenlik (CSRF) çerezi. Reklam veya izleme çerezi kullanılmaz; bu nedenle ayrıca bir çerez onayı istenmez.</p>
+
+            <h2>6. Saklama süresi</h2>
+            <p>Verileriniz hesabınız açık olduğu sürece saklanır. Hesabınızı <a href="{% url 'sahne:profil' %}">Profilim</a> sayfasından dilediğiniz zaman kalıcı olarak silebilirsiniz.</p>
+
+            <h2>7. Haklarınız</h2>
+            <p>KVKK m.11 uyarınca verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltme, silme, işlemeye itiraz etme ve zarara uğramanız hâlinde tazminat talep etme haklarına sahipsiniz. Profil bilgilerinizi kendiniz düzenleyebilir, hesabınızı kendiniz silebilirsiniz; diğer talepleriniz için yukarıdaki iletişim adresine başvurabilirsiniz.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

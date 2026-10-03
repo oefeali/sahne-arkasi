@@ -1,0 +1,12 @@
+{% autoescape off %}Merhaba {{ user.get_full_name|default:user.get_username }},
+
+{{ site_name }} hesabın için bir parola sıfırlama isteği aldık. Yeni parola belirlemek için aşağıdaki bağlantıya tıkla:
+
+{{ protocol }}://{{ domain }}{% url 'sahne:parola_sifirla_onay' uidb64=uid token=token %}
+
+Kullanıcı adın: {{ user.get_username }}
+
+Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; parolan değişmez.
+
+— Sahne Arkası
+{% endautoescape %}

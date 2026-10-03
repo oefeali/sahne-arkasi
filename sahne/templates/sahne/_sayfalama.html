@@ -1,0 +1,12 @@
+{# Basit sayfalama. Parametre: sayfa (Page nesnesi), isteğe bağlı q (arama metni) #}
+{% if sayfa.paginator.num_pages > 1 %}
+<nav class="d-flex justify-content-center align-items-center gap-3 mt-4" aria-label="Sayfalama">
+    {% if sayfa.has_previous %}
+    <a class="btn btn-outline-gold btn-sm" href="?sayfa={{ sayfa.previous_page_number }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}"><i class="bi bi-chevron-left" aria-hidden="true"></i> Önceki</a>
+    {% endif %}
+    <span class="small text-muted">Sayfa {{ sayfa.number }} / {{ sayfa.paginator.num_pages }}</span>
+    {% if sayfa.has_next %}
+    <a class="btn btn-outline-gold btn-sm" href="?sayfa={{ sayfa.next_page_number }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}">Sonraki <i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+    {% endif %}
+</nav>
+{% endif %}

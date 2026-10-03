@@ -1,0 +1,73 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}Provalar{% endblock %}
+
+{% block icerik %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <span class="sa-overline">Prova Takvimi</span>
+        <h1 class="sa-display display-6 mt-2 mb-0">Provalar</h1>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'sahne:prova_takvim' %}" class="btn btn-outline-gold"><i class="bi bi-calendar3" aria-hidden="true"></i> Takvim Görünümü</a>
+        {% if yonetmen %}
+        <a href="{% url 'sahne:prova_olustur' %}" class="btn btn-gold"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Yeni Prova</a>
+        {% endif %}
+    </div>
+</div>
+
+<h2 class="h5 text-gold mb-3"><i class="bi bi-arrow-up-right-circle" aria-hidden="true"></i> Yaklaşan</h2>
+{% for prova in gelecek_provalar %}
+<a href="{% url 'sahne:prova_detay' prova.pk %}" class="text-decoration-none d-block mb-3">
+    <div class="sa-prova-row {% if prova.yaklasiyor_mu %}sa-soon{% endif %}">
+        <div class="sa-date-badge">
+            <div class="sa-day">{{ prova.tarih|date:"d" }}</div>
+            <div class="sa-month">{{ prova.tarih|date:"M" }}</div>
+        </div>
+        <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start">
+                <div class="fw-bold text-white fs-5">{{ prova.baslik }}</div>
+                {% if prova.yaklasiyor_mu %}<span class="badge text-bg-danger">Yakında</span>{% endif %}
+            </div>
+            <div class="small text-muted">
+                <i class="bi bi-clock" aria-hidden="true"></i> {{ prova.saat|time:"H:i" }}{% if prova.bitis_saati %}–{{ prova.bitis_saati|time:"H:i" }}{% endif %}
+                {% if prova.yer %} · <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ prova.yer }}{% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-1 mt-2">
+                {% for kisi in prova.katilimcilar.all|slice:":6" %}
+                <span class="sa-avatar" style="width:28px;height:28px;font-size:0.72rem;" title="{{ kisi.profil.goruntulenecek_ad }}">{{ kisi.profil.goruntulenecek_ad|slice:":1"|upper }}</span>
+                {% endfor %}
+                {% if prova.katilimcilar.all|length > 6 %}<span class="sa-chip">+{{ prova.katilimcilar.all|length|add:"-6" }}</span>{% endif %}
+            </div>
+            <div class="small text-gold mt-1" data-prova-baslangic="{{ prova.baslangic|date:'c' }}"></div>
+        </div>
+    </div>
+</a>
+{% empty %}
+<div class="card mb-4"><div class="sa-empty">
+    <div class="sa-empty-icon"><i class="bi bi-calendar-x" aria-hidden="true"></i></div>
+    <p class="mt-2 mb-0">Yaklaşan prova bulunmuyor.</p>
+</div></div>
+{% endfor %}
+
+{% if gecmis_sayfa.object_list %}
+<div class="sa-divider"></div>
+<h2 class="h5 text-muted mb-3"><i class="bi bi-clock-history" aria-hidden="true"></i> Geçmiş Provalar</h2>
+<div class="card"><div class="card-body p-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <tbody>
+            {% for prova in gecmis_sayfa %}
+            <tr>
+                <td class="ps-3 sa-td-tarih"><span class="text-muted">{{ prova.tarih|date:"d.m.Y" }}</span></td>
+                <td><a href="{% url 'sahne:prova_detay' prova.pk %}" class="text-decoration-none text-white">{{ prova.baslik }}</a></td>
+                <td class="text-muted small">{{ prova.saat|time:"H:i" }}{% if prova.yer %} · {{ prova.yer }}{% endif %}</td>
+                <td class="text-end pe-3"><span class="badge text-bg-secondary">Tamamlandı</span></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div></div>
+{% include 'sahne/_sayfalama.html' with sayfa=gecmis_sayfa %}
+{% endif %}
+{% endblock %}

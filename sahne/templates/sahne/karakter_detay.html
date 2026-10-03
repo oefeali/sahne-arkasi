@@ -1,0 +1,92 @@
+{% extends 'sahne/base.html' %}
+{% load sahne_extras %}
+{% block baslik %}{{ karakter.ad }}{% endblock %}
+
+{% block icerik %}
+<a href="{% url 'sahne:karakter_agaci' %}" class="btn btn-ghost btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Karakter Ağacı</a>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-body text-center p-4">
+                <span class="sa-avatar sa-avatar-xl mx-auto mb-3">
+                    {% if karakter.oyuncu %}{{ karakter.oyuncu|bas_harfler }}{% else %}<i class="bi bi-mask" aria-hidden="true"></i>{% endif %}
+                </span>
+                <h1 class="h3 mb-1">{{ karakter.ad }}</h1>
+                <p class="sa-overline">{{ karakter.senaryo.baslik }}{% if karakter.grup %} · {{ karakter.grup }}{% endif %}</p>
+
+                <div class="sa-divider"></div>
+                <div class="text-start">
+                    <div class="small text-muted mb-1"><i class="bi bi-person-check text-gold" aria-hidden="true"></i> Canlandıran</div>
+                    <div class="fw-semibold mb-3">{% if karakter.oyuncu %}{{ karakter.oyuncu.profil.goruntulenecek_ad }}{% else %}<span class="text-muted">Henüz atanmadı</span>{% endif %}</div>
+
+                    {% if karakter.aciklama %}
+                    <div class="small text-muted mb-1"><i class="bi bi-card-text text-gold" aria-hidden="true"></i> Karakter Tanımı</div>
+                    <p class="text-muted small mb-0 sa-pre">{{ karakter.aciklama }}</p>
+                    {% endif %}
+                </div>
+                <a href="{% url 'sahne:senaryo_repliklerim' karakter.senaryo.pk %}?karakter={{ karakter.pk }}&amp;sadece=1" class="btn btn-outline-gold btn-sm w-100 mt-3"><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Repliklerini Gör</a>
+                <a href="{% url 'sahne:senaryo_detay' karakter.senaryo.pk %}" class="btn btn-ghost btn-sm w-100 mt-2">Senaryoyu Aç</a>
+                {% if yonetmen %}
+                <div class="d-flex gap-2 mt-2">
+                    <a href="{% url 'sahne:karakter_duzenle' karakter.pk %}" class="btn btn-ghost btn-sm flex-fill"><i class="bi bi-pencil" aria-hidden="true"></i> Düzenle</a>
+                    <a href="{% url 'sahne:karakter_sil' karakter.pk %}" class="btn btn-ghost btn-sm flex-fill text-danger"><i class="bi bi-trash" aria-hidden="true"></i> Sil</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0"><i class="bi bi-chat-square-quote text-gold" aria-hidden="true"></i> Karakter Notları</h2>
+            <span class="sa-chip">{{ notlar|length }} not</span>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="post" action="{% url 'sahne:not_ekle' karakter.pk %}">
+                    {% csrf_token %}
+                    {% include 'sahne/_form_alani.html' with alan=not_formu.baslik %}
+                    {% include 'sahne/_form_alani.html' with alan=not_formu.icerik %}
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="form-check">
+                            {{ not_formu.paylasimli }}
+                            <label class="form-check-label small" for="{{ not_formu.paylasimli.id_for_label }}">{{ not_formu.paylasimli.label }}</label>
+                        </div>
+                        <button type="submit" class="btn btn-gold btn-sm"><i class="bi bi-send" aria-hidden="true"></i> Notu Kaydet</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% for notu in notlar %}
+        <div class="sa-note {% if not notu.paylasimli %}sa-note-private{% endif %}">
+            <div class="sa-note-meta">
+                <span class="sa-avatar" style="width:24px;height:24px;font-size:0.65rem;">{{ notu.yazar|bas_harfler }}</span>
+                <strong class="text-white">{{ notu.yazar.profil.goruntulenecek_ad }}</strong>
+                <span>· {{ notu.olusturma_tarihi|date:"d M Y, H:i" }}{% if notu.guncelleme_tarihi %} (düzenlendi){% endif %}</span>
+                {% if notu.paylasimli %}
+                <span class="sa-chip ms-auto sa-chip-kucuk"><i class="bi bi-people" aria-hidden="true"></i> Ekiple paylaşıldı</span>
+                {% else %}
+                <span class="sa-chip ms-auto sa-chip-kucuk sa-chip-ozel"><i class="bi bi-lock" aria-hidden="true"></i> Özel</span>
+                {% endif %}
+            </div>
+            {% if notu.baslik %}<div class="fw-bold mb-1">{{ notu.baslik }}</div>{% endif %}
+            <div class="sa-pre">{{ notu.icerik }}</div>
+            {% if notu.yazar_id == user.pk or yonetmen and notu.paylasimli %}
+            <div class="d-flex gap-2 mt-2">
+                {% if notu.yazar_id == user.pk %}<a href="{% url 'sahne:not_duzenle' notu.pk %}" class="small"><i class="bi bi-pencil" aria-hidden="true"></i> Düzenle</a>{% endif %}
+                <a href="{% url 'sahne:not_sil' notu.pk %}" class="small text-danger"><i class="bi bi-trash" aria-hidden="true"></i> Sil</a>
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <div class="sa-empty">
+            <div class="sa-empty-icon"><i class="bi bi-chat-dots" aria-hidden="true"></i></div>
+            <p class="mt-2 mb-0">İlk notu sen yaz. Karakterin motivasyonunu, sahne fikirlerini ekiple paylaş.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

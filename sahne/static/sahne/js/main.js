@@ -1,0 +1,227 @@
+/* SAHNE ARKASI — vanilla JS etkileşimleri
+   - Yaklaşan prova hatırlatma modalını oturum başına bir kez açar
+   - Provaya kalan süreyi canlı hesaplar
+   - Django mesajlarını otomatik kapanan toast'lara dönüştürür
+   - Tarayıcı bildirimleri (Web Notifications API)
+   - data-onay: form göndermeden önce onay ister; data-kopyala: panoya kopyalar
+   - Karakter ağacı: arama, "yalnızca benimkiler", dal daraltma
+*/
+(function () {
+    'use strict';
+
+    document.addEventListener('DOMContentLoaded', function () {
+        otomatikHatirlatma();
+        geriSayimlariBaslat();
+        toastlariBaslat();
+        aktifNavIsaretle();
+        bildirimDugmesiniBagla();
+        tarayiciBildirimleriGoster();
+        onayFormlariniBagla();
+        kopyalaDugmeleriniBagla();
+        karakterAgaciniBagla();
+    });
+
+    /* --- Yerel tarih anahtarı (UTC değil): gün değişimi yerel saate göre --- */
+    function yerelTarih() {
+        var d = new Date();
+        var ay = String(d.getMonth() + 1).padStart(2, '0');
+        var gun = String(d.getDate()).padStart(2, '0');
+        return d.getFullYear() + '-' + ay + '-' + gun;
+    }
+
+    /* --- Tarayıcı bildirimi (Web Notifications API) --- */
+    function yaklasanVeriOku() {
+        var el = document.getElementById('yaklasan-prova-veri');
+        if (!el) { return []; }
+        try { return JSON.parse(el.textContent) || []; }
+        catch (e) { return []; }
+    }
+
+    function bildirimDugmesiniBagla() {
+        var dugme = document.getElementById('bildirimIzin');
+        var metin = document.getElementById('bildirimIzinMetin');
+        if (!dugme) { return; }
+
+        if (!('Notification' in window)) {
+            if (metin) { metin.textContent = 'Tarayıcı bildirimi desteklenmiyor'; }
+            dugme.classList.add('disabled');
+            return;
+        }
+
+        function etiketGuncelle() {
+            if (!metin) { return; }
+            if (Notification.permission === 'granted') {
+                metin.textContent = 'Tarayıcı bildirimleri açık ✓';
+            } else if (Notification.permission === 'denied') {
+                metin.textContent = 'Bildirimler engelli (tarayıcı ayarı)';
+            } else {
+                metin.textContent = 'Tarayıcı bildirimlerini aç';
+            }
+        }
+        etiketGuncelle();
+
+        dugme.addEventListener('click', function () {
+            if (Notification.permission === 'default') {
+                Notification.requestPermission().then(function (izin) {
+                    etiketGuncelle();
+                    if (izin === 'granted') {
+                        new Notification('SAHNE ARKASI', { body: 'Prova hatırlatmaları artık açık.' });
+                        tarayiciBildirimleriGoster();
+                    }
+                });
+            } else if (Notification.permission === 'granted') {
+                new Notification('SAHNE ARKASI', {
+                    body: 'Bildirimler zaten açık. Yaklaşan provalar zilde listelenir.',
+                });
+            }
+            // 'denied' durumunda kullanıcı tarayıcı ayarından açmalı (etiket bilgilendiriyor)
+        });
+    }
+
+    function tarayiciBildirimleriGoster() {
+        if (!('Notification' in window) || Notification.permission !== 'granted') { return; }
+        var bugun = yerelTarih();
+        yaklasanVeriOku().forEach(function (p) {
+            // Her prova için günde yalnızca bir kez bildir
+            var anahtar = 'sa_bildirim_' + p.id + '_' + bugun;
+            try {
+                if (localStorage.getItem(anahtar)) { return; }
+            } catch (e) { /* depolama kapalı: her seferinde bildirmek yerine sessiz kal */ return; }
+            var tarih = new Date(p.baslangic);
+            var saatStr = tarih.toLocaleString('tr-TR', { day: '2-digit', month: 'long', hour: '2-digit', minute: '2-digit' });
+            var bildirim = new Notification('Yaklaşan Prova: ' + p.baslik, {
+                body: saatStr + (p.yer ? ' · ' + p.yer : ''),
+                tag: 'sa-prova-' + p.id,
+            });
+            bildirim.onclick = function () { window.focus(); window.location.href = p.url; };
+            try { localStorage.setItem(anahtar, '1'); } catch (e) { /* yoksay */ }
+        });
+    }
+
+    /* --- Hatırlatma modalı: oturum başına yalnızca bir kez aç --- */
+    function otomatikHatirlatma() {
+        var modalEl = document.getElementById('hatirlatmaModal');
+        if (!modalEl || typeof bootstrap === 'undefined') { return; }
+        var anahtar = 'sa_hatirlatma_gosterildi';
+        try {
+            if (sessionStorage.getItem(anahtar)) { return; }
+            sessionStorage.setItem(anahtar, '1');
+        } catch (e) { /* depolama kapalı: modal yine de bir kez açılır */ }
+        new bootstrap.Modal(modalEl).show();
+    }
+
+    /* --- Provaya kalan süre (canlı) --- */
+    function geriSayimlariBaslat() {
+        var ogeler = document.querySelectorAll('[data-prova-baslangic]');
+        if (!ogeler.length) { return; }
+
+        function guncelle() {
+            var simdi = Date.now();
+            ogeler.forEach(function (oge) {
+                var hedef = new Date(oge.getAttribute('data-prova-baslangic')).getTime();
+                if (isNaN(hedef)) { return; }
+                var fark = hedef - simdi;
+                if (fark <= 0) {
+                    oge.textContent = 'Başladı / geçti';
+                    oge.classList.add('text-muted');
+                    return;
+                }
+                var gun = Math.floor(fark / 86400000);
+                var saat = Math.floor((fark % 86400000) / 3600000);
+                var dakika = Math.floor((fark % 3600000) / 60000);
+                var metin = (gun > 0 ? gun + ' gün ' : '') + saat + ' saat ' + dakika + ' dk';
+                oge.textContent = metin + ' kaldı';
+            });
+        }
+        guncelle();
+        setInterval(guncelle, 60000);
+    }
+
+    /* --- Django mesajları -> Bootstrap toast --- */
+    function toastlariBaslat() {
+        var toastlar = document.querySelectorAll('.sa-toast-wrap .toast');
+        if (!toastlar.length || typeof bootstrap === 'undefined') { return; }
+        toastlar.forEach(function (t) {
+            new bootstrap.Toast(t, { delay: 6000 }).show();
+        });
+    }
+
+    /* --- Geçerli sayfaya göre navbar bağlantısını işaretle --- */
+    function aktifNavIsaretle() {
+        var yol = window.location.pathname;
+        document.querySelectorAll('.sa-navbar .nav-link[href]').forEach(function (link) {
+            var href = link.getAttribute('href');
+            if (href && href !== '/' && yol.indexOf(href) === 0) {
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'page');
+            }
+        });
+    }
+
+    /* --- data-onay: yıkıcı/geri alınamaz form gönderimlerinde onay iste --- */
+    function onayFormlariniBagla() {
+        document.querySelectorAll('form[data-onay]').forEach(function (form) {
+            form.addEventListener('submit', function (olay) {
+                if (!window.confirm(form.getAttribute('data-onay'))) { olay.preventDefault(); }
+            });
+        });
+    }
+
+    /* --- data-kopyala: hedef girdinin değerini panoya kopyala --- */
+    function kopyalaDugmeleriniBagla() {
+        document.querySelectorAll('[data-kopyala]').forEach(function (dugme) {
+            dugme.addEventListener('click', function () {
+                var hedef = document.querySelector(dugme.getAttribute('data-kopyala'));
+                if (!hedef) { return; }
+                var eski = dugme.textContent;
+                function tamam() {
+                    dugme.textContent = 'Kopyalandı ✓';
+                    setTimeout(function () { dugme.textContent = eski; }, 1800);
+                }
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(hedef.value).then(tamam);
+                } else {
+                    hedef.select();
+                    try { document.execCommand('copy'); tamam(); } catch (e) { /* yoksay */ }
+                }
+            });
+        });
+    }
+
+    /* --- Karakter ağacı: arama, "yalnızca benimkiler", dal daraltma --- */
+    function karakterAgaciniBagla() {
+        var ara = document.getElementById('agacAra');
+        if (!ara) { return; }
+        var benim = document.getElementById('sadeceBenim');
+        var bos = document.getElementById('agacBos');
+        var yapraklar = document.querySelectorAll('[data-karakter]');
+        var dallar = document.querySelectorAll('[data-dal]');
+
+        function filtrele() {
+            var q = ara.value.trim().toLowerCase();
+            var sadeceBenim = benim && benim.checked;
+            var gorunen = 0;
+            yapraklar.forEach(function (y) {
+                var uygun = (!q || y.getAttribute('data-karakter').indexOf(q) !== -1) &&
+                            (!sadeceBenim || y.hasAttribute('data-benim'));
+                y.classList.toggle('sa-gizli', !uygun);
+                if (uygun) { gorunen++; }
+            });
+            dallar.forEach(function (d) {
+                var var_mi = d.querySelector('[data-karakter]:not(.sa-gizli)');
+                d.classList.toggle('sa-gizli', !var_mi);
+            });
+            document.querySelectorAll('[data-agac-oyun]').forEach(function (oyun) {
+                oyun.classList.toggle('sa-gizli', !oyun.querySelector('[data-karakter]:not(.sa-gizli)'));
+            });
+            if (bos) { bos.classList.toggle('d-none', gorunen > 0); }
+        }
+
+        ara.addEventListener('input', filtrele);
+        if (benim) { benim.addEventListener('change', filtrele); }
+        var kapat = document.getElementById('dallariKapat');
+        var ac = document.getElementById('dallariAc');
+        if (kapat) { kapat.addEventListener('click', function () { dallar.forEach(function (d) { d.open = false; }); }); }
+        if (ac) { ac.addEventListener('click', function () { dallar.forEach(function (d) { d.open = true; }); }); }
+    }
+})();

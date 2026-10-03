@@ -1,0 +1,21 @@
+{% extends 'sahne/_parola_sayfa.html' %}
+{% block baslik %}Yeni parola{% endblock %}
+{% block parola_icerik %}
+{% if validlink %}
+<h1 class="h3 mb-1">Yeni parolanı belirle</h1>
+<p class="text-muted mb-4">En az 10 karakter kullan ve kolay tahmin edilebilir bir parola seçme.</p>
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% for alan in form %}{% include 'sahne/_form_alani.html' with alan=alan %}{% endfor %}
+    <button type="submit" class="btn btn-gold w-100">Parolayı kaydet</button>
+</form>
+{% else %}
+<div class="text-center">
+    <div class="sa-avatar sa-avatar-lg sa-avatar-danger mx-auto mb-3"><i class="bi bi-x-lg" aria-hidden="true"></i></div>
+    <h1 class="h3 mb-2">Bağlantı geçersiz</h1>
+    <p class="text-muted">Bu parola sıfırlama bağlantısı geçersiz ya da daha önce kullanılmış. Lütfen yeni bir tane iste.</p>
+    <a href="{% url 'sahne:parola_sifirla' %}" class="btn btn-gold mt-2">Yeniden iste</a>
+</div>
+{% endif %}
+{% endblock %}

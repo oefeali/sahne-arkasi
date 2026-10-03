@@ -1,0 +1,36 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}Karşılaştırma · {{ senaryo.baslik }}{% endblock %}
+
+{% block icerik %}
+<a href="{% url 'sahne:senaryo_surumler' senaryo.pk %}" class="btn btn-ghost btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Sürüm Geçmişi</a>
+
+<span class="sa-overline">Sürüm Karşılaştırma</span>
+<h1 class="sa-display display-6 mt-2 mb-3">{{ senaryo.baslik }}</h1>
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <span class="sa-chip sa-chip-eski">v{{ eski.versiyon }} · {{ eski.olusturma_tarihi|date:"d M H:i" }}</span>
+    <i class="bi bi-arrow-right text-gold" aria-hidden="true"></i>
+    <span class="sa-chip sa-chip-yeni">v{{ yeni.versiyon }} · {{ yeni.olusturma_tarihi|date:"d M H:i" }}</span>
+</div>
+
+<div class="d-flex flex-wrap gap-3 mb-3 small text-muted">
+    <span class="d-inline-flex align-items-center gap-2"><span class="sa-diff-add px-2">+ {{ fark.eklenen }} satır eklendi</span></span>
+    <span class="d-inline-flex align-items-center gap-2"><span class="sa-diff-del px-2">− {{ fark.silinen }} satır çıkarıldı</span></span>
+</div>
+
+<div class="sa-diff" role="table" aria-label="Sürüm farkları">
+    {% for satir in fark.satirlar %}
+    <div class="sa-diff-line {% if satir.tur == 'add' %}sa-diff-add{% elif satir.tur == 'del' %}sa-diff-del{% elif satir.tur == 'gap' %}sa-diff-gap{% else %}sa-diff-eq{% endif %}" role="row">
+        <span class="sa-diff-no">{{ satir.eski_no|default_if_none:"" }}</span>
+        <span class="sa-diff-no">{{ satir.yeni_no|default_if_none:"" }}</span>
+        <span class="sa-diff-sign" aria-hidden="true">{{ satir.isaret }}</span>
+        <span class="sa-diff-metin">{{ satir.html }}</span>
+    </div>
+    {% empty %}
+    <div class="sa-empty py-4"><i class="bi bi-files" aria-hidden="true"></i><p class="mb-0 mt-2">İki sürüm de boş.</p></div>
+    {% endfor %}
+</div>
+{% if not fark.degisti_mi %}
+<p class="text-muted small mt-3"><i class="bi bi-info-circle" aria-hidden="true"></i> Bu iki sürümün metni aynı; fark yalnızca dosyada veya sürüm bilgisinde olabilir.</p>
+{% endif %}
+{% endblock %}

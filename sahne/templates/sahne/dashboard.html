@@ -1,0 +1,161 @@
+{% extends 'sahne/base.html' %}
+{% load sahne_extras %}
+{% block baslik %}Panel{% endblock %}
+
+{% block icerik %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <div>
+        <span class="sa-overline">{{ aktif_topluluk.ad }} · {{ uyelik.get_rol_display }}</span>
+        <h1 class="sa-display display-5 mt-2 mb-1">Merhaba, {{ user.profil.goruntulenecek_ad }}.</h1>
+        <p class="text-muted mb-0">Bugün {% now "d F Y, l" %} — sahne senin.</p>
+    </div>
+    {% if yonetmen %}
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'sahne:prova_olustur' %}" class="btn btn-gold"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Prova Planla</a>
+        <a href="{% url 'sahne:senaryo_olustur' %}" class="btn btn-outline-gold"><i class="bi bi-upload" aria-hidden="true"></i> Senaryo</a>
+        <a href="{% url 'sahne:duyuru_olustur' %}" class="btn btn-ghost"><i class="bi bi-megaphone" aria-hidden="true"></i> Duyuru</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if yaklasan_provalar %}
+<div class="sa-alert-reminder alert d-flex align-items-start gap-3 mb-3" role="alert">
+    <i class="bi bi-bell-fill fs-4 text-gold" aria-hidden="true"></i>
+    <div class="flex-grow-1">
+        <strong>Yaklaşan prova hatırlatması!</strong>
+        Önümüzdeki 3 gün içinde <span class="badge text-bg-danger">{{ yaklasan_provalar|length }}</span> provanız var:
+        <div class="mt-2 d-flex flex-wrap gap-2">
+            {% for prova in yaklasan_provalar %}
+            <a href="{% url 'sahne:prova_detay' prova.pk %}" class="sa-chip">
+                <i class="bi bi-clock" aria-hidden="true"></i> {{ prova.baslik }} — {{ prova.tarih|date:"d M" }} {{ prova.saat|time:"H:i" }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if bekleyen_yoklama_sayisi %}
+<div class="alert d-flex align-items-center gap-3 mb-3 sa-alert-bilgi" role="status">
+    <i class="bi bi-hand-index-thumb fs-4 text-gold" aria-hidden="true"></i>
+    <div><strong>{{ bekleyen_yoklama_sayisi }} provaya</strong> henüz yanıt vermedin. Aşağıdan bir prova seçip katılım durumunu bildir.</div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card sa-hover h-100"><div class="sa-stat">
+        <span class="sa-stat-num">{{ gelecek_prova_sayisi }}</span>
+        <span class="sa-stat-label"><i class="bi bi-calendar-event" aria-hidden="true"></i> Yaklaşan Prova</span>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card sa-hover h-100"><div class="sa-stat">
+        <span class="sa-stat-num">{{ senaryo_sayisi }}</span>
+        <span class="sa-stat-label"><i class="bi bi-journal-text" aria-hidden="true"></i> Senaryo</span>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card sa-hover h-100"><div class="sa-stat">
+        <span class="sa-stat-num">{{ karakter_sayisi }}</span>
+        <span class="sa-stat-label"><i class="bi bi-diagram-3" aria-hidden="true"></i> Karakter</span>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card sa-hover h-100"><div class="sa-stat">
+        {% if yonetmen %}
+        <span class="sa-stat-num">{{ uye_sayisi }}</span>
+        <span class="sa-stat-label"><i class="bi bi-people" aria-hidden="true"></i> Üye</span>
+        {% else %}
+        <span class="sa-stat-num">{{ gecmis_prova_sayisi }}</span>
+        <span class="sa-stat-label"><i class="bi bi-clock-history" aria-hidden="true"></i> Geçmiş Prova</span>
+        {% endif %}
+    </div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0"><i class="bi bi-calendar-event text-gold" aria-hidden="true"></i> Yaklaşan Provalar</h2>
+            <a href="{% url 'sahne:prova_listesi' %}" class="btn btn-ghost btn-sm">Tümü <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        {% for prova in gelecek_provalar %}
+        <a href="{% url 'sahne:prova_detay' prova.pk %}" class="text-decoration-none d-block mb-3">
+            <div class="sa-prova-row {% if prova.yaklasiyor_mu %}sa-soon{% endif %}">
+                <div class="sa-date-badge">
+                    <div class="sa-day">{{ prova.tarih|date:"d" }}</div>
+                    <div class="sa-month">{{ prova.tarih|date:"M" }}</div>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div class="fw-bold text-white">{{ prova.baslik }}</div>
+                        <div class="d-flex gap-1 flex-shrink-0">
+                            {% if not yonetmen %}
+                                {% if prova.benim_yoklamam %}<span class="badge {{ prova.benim_yoklamam.0.durum|durum_rozet }}">{{ prova.benim_yoklamam.0.get_durum_display }}</span>
+                                {% else %}<span class="badge text-bg-secondary">Yanıt bekleniyor</span>{% endif %}
+                            {% endif %}
+                            {% if prova.yaklasiyor_mu %}<span class="badge text-bg-danger">Yakında</span>{% endif %}
+                        </div>
+                    </div>
+                    <div class="small text-muted">
+                        <i class="bi bi-clock" aria-hidden="true"></i> {{ prova.saat|time:"H:i" }}{% if prova.bitis_saati %}–{{ prova.bitis_saati|time:"H:i" }}{% endif %}
+                        {% if prova.yer %} · <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ prova.yer }}{% endif %}
+                        {% if prova.senaryo %} · <i class="bi bi-journal-text" aria-hidden="true"></i> {{ prova.senaryo.baslik }}{% endif %}
+                    </div>
+                    <div class="small text-gold" data-prova-baslangic="{{ prova.baslangic|date:'c' }}"></div>
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="card"><div class="sa-empty">
+            <div class="sa-empty-icon"><i class="bi bi-calendar-x" aria-hidden="true"></i></div>
+            <p class="mt-2 mb-0">Şimdilik planlanmış prova yok.</p>
+            {% if yonetmen %}<a href="{% url 'sahne:prova_olustur' %}" class="btn btn-gold btn-sm mt-3">İlk provayı planla</a>{% endif %}
+        </div></div>
+        {% endfor %}
+    </div>
+
+    <div class="col-lg-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0"><i class="bi bi-megaphone text-gold" aria-hidden="true"></i> Duyurular</h2>
+            <a href="{% url 'sahne:duyuru_listesi' %}" class="btn btn-ghost btn-sm">Tümü</a>
+        </div>
+        {% for duyuru in son_duyurular %}
+        <div class="card mb-3"><div class="card-body">
+            <div class="fw-bold">{{ duyuru.baslik }}</div>
+            <p class="small text-muted mb-2">{{ duyuru.icerik|truncatewords:30 }}</p>
+            <div class="small text-muted"><i class="bi bi-person" aria-hidden="true"></i> {{ duyuru.yayinlayan.profil.goruntulenecek_ad|default:"—" }} · {{ duyuru.olusturma_tarihi|date:"d M, H:i" }}</div>
+        </div></div>
+        {% empty %}
+        <div class="card mb-3"><div class="sa-empty py-4">
+            <i class="bi bi-megaphone" aria-hidden="true"></i><p class="mb-0 mt-2 small">Henüz duyuru yok.</p>
+        </div></div>
+        {% endfor %}
+
+        {% if benim_gorevlerim %}
+        <h2 class="h4 mb-3 mt-4"><i class="bi bi-kanban text-gold" aria-hidden="true"></i> Görevlerim</h2>
+        {% for gorev in benim_gorevlerim %}
+        <a href="{% url 'sahne:gorev_panosu' %}?benim=1" class="text-decoration-none d-block mb-2">
+            <div class="sa-character-card">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <span class="sa-char-name">{{ gorev.baslik }}</span>
+                    {% if gorev.gecikti_mi %}<span class="badge text-bg-danger">Gecikti</span>{% endif %}
+                </div>
+                <div class="small text-muted">{{ gorev.get_kategori_display }}{% if gorev.son_tarih %} · son tarih {{ gorev.son_tarih|date:"d M" }}{% endif %}</div>
+            </div>
+        </a>
+        {% endfor %}
+        {% endif %}
+
+        {% if benim_karakterlerim %}
+        <h2 class="h4 mb-3 mt-4"><i class="bi bi-mask text-gold" aria-hidden="true"></i> Karakterlerim</h2>
+        {% for karakter in benim_karakterlerim %}
+        <div class="sa-character-card mb-2">
+            <a href="{% url 'sahne:karakter_detay' karakter.pk %}" class="text-decoration-none d-flex justify-content-between align-items-center">
+                <span class="sa-char-name">{{ karakter.ad }}</span>
+                <i class="bi bi-arrow-right text-gold" aria-hidden="true"></i>
+            </a>
+            <div class="small text-muted d-flex justify-content-between align-items-center">
+                <span>{{ karakter.senaryo.baslik }}</span>
+                <a href="{% url 'sahne:senaryo_repliklerim' karakter.senaryo_id %}?sadece=1" class="small">Repliklerim</a>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

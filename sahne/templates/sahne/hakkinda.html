@@ -1,0 +1,29 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}Hakkında{% endblock %}
+{% block robots %}<meta name="robots" content="index, follow">{% endblock %}
+
+{% block icerik %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <span class="sa-overline">Hakkında</span>
+        <h1 class="sa-display display-6 mt-2 mb-3">Kulisten sahneye, tek perde</h1>
+        <div class="sa-metin">
+            <p>SAHNE ARKASI, bağımsız tiyatro toplulukları ve üniversite kulüpleri için geliştirilmiş, tiyatroya özel bir prova ve prodüksiyon yönetim uygulamasıdır. Genel amaçlı sohbet ve görev araçlarının aksine; prova takvimi, yoklama, sürümlü senaryo, replik takibi ve karakter notları gibi bir topluluğun gerçekten ihtiyaç duyduğu şeyler etrafında tasarlanmıştır.</p>
+
+            <h2>Neler sunar?</h2>
+            <ul>
+                <li>Çok topluluklu yapı: her topluluğun verisi diğerlerinden yalıtılır; roller topluluk bazlıdır (yönetmen, oyuncu, teknik ekip).</li>
+                <li>Prova planlama; saat aralığı, mekân/oyuncu çakışma uyarısı, haftalık tekrar ve katılım yanıtları (RSVP).</li>
+                <li>Metin ve dosya sürümleri, kelime düzeyinde karşılaştırma ve eski sürüme dönme.</li>
+                <li>“Repliklerim”: metindeki yalnızca kendi konuşmalarınız, tetikleyen replikle birlikte.</li>
+                <li>Karakter ağacı ve paylaşımlı/özel karakter notları; teknik ekip görev panosu.</li>
+                <li>iCal takvim aboneliği ve e-posta hatırlatmaları.</li>
+            </ul>
+
+            <h2>Açık kaynak</h2>
+            <p>Proje Django ile geliştirilmiştir ve MIT lisansıyla açık kaynaktır.
+            {% if SITE_GITHUB_URL %}Kaynak kodu ve katkı rehberi: <a href="{{ SITE_GITHUB_URL }}" rel="noopener" target="_blank">{{ SITE_GITHUB_URL }}</a>.{% endif %}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

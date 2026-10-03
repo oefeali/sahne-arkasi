@@ -1,0 +1,14 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}Sayfa bulunamadı{% endblock %}
+
+{% block icerik %}
+<div class="text-center py-5">
+    <div class="sa-hata-kod">404</div>
+    <h1 class="sa-display display-6 mt-2">Bu sahne boş</h1>
+    <p class="text-muted mx-auto sa-lead">Aradığın sayfa yok, taşınmış ya da erişim iznin yok. Perde arkasında kaybolmuş olabilir.</p>
+    <div class="d-flex gap-2 justify-content-center mt-4">
+        <a href="{% url 'sahne:anasayfa' %}" class="btn btn-gold"><i class="bi bi-house" aria-hidden="true"></i> Ana sayfa</a>
+        {% if user.is_authenticated %}<a href="{% url 'sahne:dashboard' %}" class="btn btn-outline-gold">Panele git</a>{% endif %}
+    </div>
+</div>
+{% endblock %}

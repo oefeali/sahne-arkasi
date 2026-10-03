@@ -1,0 +1,62 @@
+{% extends 'sahne/base.html' %}
+{% load sahne_extras %}
+{% block baslik %}Profilim{% endblock %}
+
+{% block icerik %}
+<div class="mb-4">
+    <span class="sa-overline">Hesap</span>
+    <h1 class="sa-display display-6 mt-2 mb-0">Profilim</h1>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-6">{% include 'sahne/_form_alani.html' with alan=kullanici_formu.first_name %}</div>
+                        <div class="col-md-6">{% include 'sahne/_form_alani.html' with alan=kullanici_formu.last_name %}</div>
+                    </div>
+                    {% include 'sahne/_form_alani.html' with alan=kullanici_formu.email %}
+                    {% include 'sahne/_form_alani.html' with alan=profil_formu.sahne_adi %}
+                    {% include 'sahne/_form_alani.html' with alan=profil_formu.biyografi %}
+                    <button type="submit" class="btn btn-gold"><i class="bi bi-check2-circle" aria-hidden="true"></i> Kaydet</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2"><i class="bi bi-calendar-check text-gold" aria-hidden="true"></i> Takvim aboneliği</h2>
+                <p class="small text-muted">Provalarını Google, Apple veya Outlook takvimine “URL ile takvim ekle” diyerek abone et. Bu adres <strong>gizlidir</strong>; başkalarıyla paylaşma.</p>
+                <div class="input-group input-group-sm mb-2">
+                    <input type="text" class="form-control" value="{{ ical_adresi }}" readonly id="icalAdresi" aria-label="Takvim abonelik adresi">
+                    <button type="button" class="btn btn-outline-gold" data-kopyala="#icalAdresi">Kopyala</button>
+                </div>
+                <form method="post" action="{% url 'sahne:takvim_anahtari_yenile' %}" data-onay="Bağlantı yenilensin mi? Eski adresle abone olan takvimler çalışmayı bırakır.">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Bağlantıyı yenile</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2"><i class="bi bi-shield-lock text-gold" aria-hidden="true"></i> Güvenlik</h2>
+                <a href="{% url 'sahne:parola_degistir' %}" class="btn btn-outline-gold btn-sm">Parolamı değiştir</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-2 text-crimson"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Hesabı sil</h2>
+                <p class="small text-muted">Hesabını ve kişisel verilerini kalıcı olarak silebilirsin (KVKK).</p>
+                <a href="{% url 'sahne:hesap_sil' %}" class="btn btn-crimson btn-sm">Hesabımı sil</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

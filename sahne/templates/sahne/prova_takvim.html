@@ -1,0 +1,52 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}Takvim · {{ ay_adi }} {{ yil }}{% endblock %}
+
+{% block icerik %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <span class="sa-overline">Prova Takvimi</span>
+        <h1 class="sa-display display-6 mt-2 mb-0">{{ ay_adi }} {{ yil }}</h1>
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+        <a href="{% url 'sahne:prova_listesi' %}" class="btn btn-ghost btn-sm"><i class="bi bi-list-ul" aria-hidden="true"></i> Liste</a>
+        {% if yonetmen %}
+        <a href="{% url 'sahne:prova_olustur' %}" class="btn btn-gold btn-sm"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Yeni Prova</a>
+        {% endif %}
+    </div>
+</div>
+
+<nav class="d-flex justify-content-between align-items-center mb-3" aria-label="Ay gezinme">
+    {% if onceki %}<a href="?yil={{ onceki.yil }}&amp;ay={{ onceki.ay }}" class="btn btn-outline-gold btn-sm"><i class="bi bi-chevron-left" aria-hidden="true"></i> Önceki</a>{% else %}<span></span>{% endif %}
+    <a href="{% url 'sahne:prova_takvim' %}" class="btn btn-text">Bugüne Dön</a>
+    {% if sonraki %}<a href="?yil={{ sonraki.yil }}&amp;ay={{ sonraki.ay }}" class="btn btn-outline-gold btn-sm">Sonraki <i class="bi bi-chevron-right" aria-hidden="true"></i></a>{% else %}<span></span>{% endif %}
+</nav>
+
+<div class="sa-cal-grid" role="grid" aria-label="{{ ay_adi }} {{ yil }} prova takvimi">
+    {% for gun in gun_basliklari %}
+    <div class="sa-cal-head" role="columnheader">{{ gun }}</div>
+    {% endfor %}
+
+    {% for hafta in haftalar %}
+        {% for gun in hafta %}
+        <div class="sa-cal-cell {% if not gun.ay_icinde %}sa-other{% endif %} {% if gun.bugun %}sa-today{% endif %} {% if gun.provalar %}sa-has-events{% endif %}" role="gridcell">
+            <div class="sa-cal-daynum">
+                {{ gun.tarih|date:"j" }}<span class="sa-cal-gunadi"> {{ gun.tarih|date:"F, l" }}</span>
+            </div>
+            {% for prova in gun.provalar %}
+            <a href="{% url 'sahne:prova_detay' prova.pk %}"
+               class="sa-cal-event {% if prova.yaklasiyor_mu %}sa-ev-soon{% endif %}"
+               title="{{ prova.baslik }} — {{ prova.saat|time:'H:i' }}">
+                {{ prova.saat|time:"H:i" }} {{ prova.baslik }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    {% endfor %}
+</div>
+
+<div class="d-flex flex-wrap gap-3 mt-3 small text-muted">
+    <span class="sa-chip"><i class="bi bi-square-fill text-gold" aria-hidden="true"></i> Prova</span>
+    <span class="sa-chip sa-chip-soon"><i class="bi bi-square-fill text-crimson" aria-hidden="true"></i> Yaklaşan (3 gün)</span>
+    <span class="d-flex align-items-center gap-1"><span class="sa-legend-bugun"></span> Bugün</span>
+</div>
+{% endblock %}
