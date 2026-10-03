@@ -159,8 +159,8 @@ SA_ZIYARETCI_MODU = env_bool('SA_ZIYARETCI_MODU', env_bool('SA_DEMO_YUKLE', Fals
 # adres ekleyen güvenilir vekil sayısı (sağdan o kadarıncı adres istemci sayılır).
 SA_PROXY_ARKASINDA = env_bool('SA_PROXY_ARKASINDA', False)
 # Varsayılan 1: en sağdaki adresi yalnızca en yakın güvenilir vekil yazar, istemci değiştiremez.
-# Render'da canlıda ölçüldü: sağdan 2. adres de güvenilir DEĞİLDİR (2 denemesinde sahte başlıkla
-# daha fazla deneme geçti); bu yüzden 1 kalır. Bkz. docs/SECURITY_AUDIT.md.
+# Render'da canlıda ölçüldü: 1 ile kilit tam 6. başarısız denemede devreye girer ve her istekte
+# farklı sahte başlık işe yaramaz. Bkz. docs/SECURITY_AUDIT.md ("Live lockout experiment").
 SA_VEKIL_SAYISI = max(1, int(env('SA_VEKIL_SAYISI', '1')))
 
 
