@@ -1,0 +1,16 @@
+# Satır sonlarını depoda LF'ye normalleştir; işletim sistemine özgü olanları koru.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.sh text eol=lf
+
+# İkili dosyalar
+*.png binary
+*.jpg binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+
+# Üçüncü taraf, küçültülmüş dosyalar dil istatistiklerinde ve diff'lerde görünmesin
+sahne/static/sahne/vendor/** linguist-vendored
+*.min.css -diff
+*.min.js -diff

@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Sanal ortamlar
+.venv/
+venv/
+env/
+
+# Django — yerel veri (asla depoya girmemeli)
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+/staticfiles/
+/media/
+
+# Gizli anahtarlar ve yerel yapılandırma
+.env
+.env.*
+!.env.example
+
+# Eski sürümden kalan / üretilmiş çıktılar
+/giris_bilgileri/
+/rapor_gorseller/
+
+# Editör, araç ve işletim sistemi
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
