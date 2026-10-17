@@ -1,13 +1,11 @@
-# Render Blueprint — tek tıkla ücretsiz demo dağıtımı.
+# Render Blueprint — tek tıkla ÜCRETSİZ demo dağıtımı (veritabanı servisi yok, kredi kartı gerekmez).
 # Kullanım: Render panelinde "New → Blueprint" ile bu depoyu seçin (bkz. docs/DEPLOYMENT.md).
-# NOT: Ücretsiz planda disk kalıcı değildir; yüklenen dosyalar yeniden dağıtımda silinir
-# ve ücretsiz PostgreSQL örneği süre sınırlıdır. Gerçek kullanım için ücretli plan/nesne depolama önerilir.
-databases:
-  - name: sahne-arkasi-db
-    databaseName: sahne_arkasi
-    user: sahne_arkasi
-    plan: free
-
+#
+# Veritabanı: ücretsiz Render PostgreSQL süre dolunca silindiği için burada KULLANILMAZ. Uygulama geçici diskte
+# bir SQLite dosyası kurar ve demo verisini her açılışta yeniden yükler (docker/entrypoint.sh). Sonuç: site hep
+# demo verisiyle açılır, hiçbir şeyin süresi dolmaz; ama kayıt olan kullanıcılar ve yüklenen dosyalar sunucu her
+# yeniden başladığında (yeni sürüm, 15 dk boşta kalma) silinir. Kalıcı veri için DATABASE_URL tanımlayın
+# (ör. ücretsiz bir Neon PostgreSQL) ya da ücretli plan + kalıcı disk kullanın.
 services:
   - type: web
     name: sahne-arkasi
@@ -23,16 +21,15 @@ services:
         value: sahne_arkasi.settings.prod
       - key: DJANGO_SECRET_KEY
         generateValue: true
-      - key: DATABASE_URL
-        fromDatabase:
-          name: sahne-arkasi-db
-          property: connectionString
       - key: WEB_CONCURRENCY
         value: "2"
+      - key: SA_DB_YOLU
+        value: /tmp/sahne-arkasi.sqlite3
       - key: SA_MEDIA_YOLU
         value: /tmp/sahne-arkasi-media
-      # Herkese açık DEMO için aşağıdakileri açın (parolayı panelden girin):
-      # - key: SA_DEMO_YUKLE
-      #   value: "1"
-      # - key: DEMO_PAROLA
-      #   sync: false
+      # Herkese açık demo: örnek topluluk + parolasız salt okunur "Ziyaretçi olarak gir".
+      # DEMO_PAROLA'yı kimse bilmez (rastgele üretilir); demo hesaplarına yalnızca ziyaretçi düğmesiyle girilir.
+      - key: SA_DEMO_YUKLE
+        value: "1"
+      - key: DEMO_PAROLA
+        generateValue: true

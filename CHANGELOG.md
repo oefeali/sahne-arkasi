@@ -3,6 +3,16 @@
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.2] — 2026-10-17
+
+### Changed
+- **The Render blueprint no longer provisions a database.** Render deletes free PostgreSQL instances, which would take the demo down. On Render
+  (`RENDER` set, no `DATABASE_URL`) the app now uses a throw-away SQLite file on the instance's temporary disk and rebuilds the demo data on
+  every start; nothing can expire and no card is needed. Set `DATABASE_URL` (e.g. a free external PostgreSQL) for persistent data.
+- The blueprint turns the public demo on by default with a random, never-published `DEMO_PAROLA` (visitors use the guest login).
+- The sign-up page warns on such demo deployments that accounts and data are wiped when the server restarts (`SA_GECICI_VERI`).
+- SQLite connections wait up to 20 s on a locked database.
+
 ## [1.0.1] — 2026-10-03
 
 Security audit and mobile polish. Details, evidence and residual risks: [docs/SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md).

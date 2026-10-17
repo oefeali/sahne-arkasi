@@ -113,12 +113,21 @@ if env('DATABASE_URL'):
         )
     }
 else:
+    # Render'da (RENDER ortam değişkeni tanımlıdır) yazılabilir tek yer geçici disktir. Ücretsiz demo için
+    # veritabanı servisi gerekmez (ücretsiz Render PostgreSQL süre dolunca silinir): SQLite dosyası her açılışta
+    # sıfırdan kurulur ve demo verisi yeniden yüklenir (docker/entrypoint.sh). Kalıcı veri için DATABASE_URL verin.
+    _varsayilan_db = '/tmp/sahne-arkasi.sqlite3' if env('RENDER') else str(BASE_DIR / 'db.sqlite3')
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': env('SA_DB_YOLU', str(BASE_DIR / 'db.sqlite3')),
+            'NAME': env('SA_DB_YOLU', _varsayilan_db),
+            # eşzamanlı yazmalarda ("database is locked") biraz daha sabırlı ol
+            'OPTIONS': {'timeout': 20},
         }
     }
+
+# Veriler kalıcı değilse (ör. Render'da veritabanı servisi yok, geçici disk) kayıt sayfası kullanıcıyı uyarır
+SA_GECICI_VERI = env_bool('SA_GECICI_VERI', bool(env('RENDER')) and not env('DATABASE_URL'))
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

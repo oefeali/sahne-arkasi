@@ -62,6 +62,7 @@ def bildirimler(request):
 def site(request):
     return {
         'ZIYARETCI_MODU': settings.SA_ZIYARETCI_MODU,
+        'GECICI_VERI': settings.SA_GECICI_VERI,
         'ziyaretci': ziyaretci_mi(getattr(request, 'user', None)),
         'SITE_ADI': settings.SITE_ADI,
         'SITE_ILETISIM_EPOSTA': settings.SITE_ILETISIM_EPOSTA,

@@ -64,6 +64,9 @@ site ever holds real personal data.
   pin GitHub Actions by commit SHA.
 - **Office documents** (`.docx`, `.odt`, …) are only ever downloaded, never rendered, but may carry macros; add antivirus scanning if the
   site will accept uploads from untrusted users.
+- **Demo accounts must not have a guessable password.** `demo_veri` creates real director/actor accounts whose user names are in the README;
+  with the guest login nobody needs their password, so use a long random `DEMO_PAROLA` (the Render blueprint generates one). A simple value
+  such as `1234567890` would let anyone sign in as a director of the demo troupe and vandalise it.
 - **`/yonetim/` is internet-reachable** (now throttled; no superuser exists on the demo). In production consider an IP allow-list at the proxy.
 - `docker-compose.yml` ships a placeholder `DJANGO_SECRET_KEY` for **local** use only — never deploy it unchanged.
 

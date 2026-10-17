@@ -2,20 +2,35 @@
 
 The app is a standard WSGI service. Three supported paths: **Render** (one-click blueprint), **Docker**, or **any Python host**.
 
-## 1. Render (free demo in minutes)
+## 1. Render (free demo in minutes, no database service)
 
 1. Push the repository to GitHub.
-2. In Render: **New → Blueprint**, choose the repo. [`render.yaml`](../render.yaml) provisions a web service + a free PostgreSQL database and
-   generates `DJANGO_SECRET_KEY` for you. `RENDER_EXTERNAL_HOSTNAME` is picked up automatically, so no host configuration is needed.
+2. In Render: **New → Blueprint**, choose the repo. [`render.yaml`](../render.yaml) provisions **one free web service** — no database, no
+   credit card — and generates `DJANGO_SECRET_KEY` for you. `RENDER_EXTERNAL_HOSTNAME` is picked up automatically.
 3. After the first deploy open `/saglik/` — it should answer `{"durum": "ok"}`.
-4. Optional **public demo data**: add the env vars `SA_DEMO_YUKLE=1` and `DEMO_PAROLA=<a demo password>` and redeploy. The entrypoint runs
-   `demo_veri --zorla`, creating the fictional troupe (idempotent). Publish the password wherever you advertise the demo, and never reuse it.
-   With demo data on, a one-click **guest login** is enabled automatically (read-only, no password; override with `SA_ZIYARETCI_MODU=0`).
+4. The blueprint already turns on the **public demo**: on every start the entrypoint creates a fresh SQLite file on the instance's temporary
+   disk, migrates it and loads the fictional troupe (`demo_veri --zorla`). `DEMO_PAROLA` is generated randomly and nobody needs to know it:
+   visitors use the one-click **guest login** (read-only, no password). Don't set a simple demo password — the demo accounts are real
+   director accounts on a public site.
 5. Set `SITE_URL`, `SITE_SORUMLU`, `SITE_ILETISIM_EPOSTA` (shown on the privacy/KVKK page and in e-mails) and `SITE_GITHUB_URL`.
 
-> **Free-tier caveats:** the filesystem is ephemeral (uploaded script files disappear on redeploy) and the free PostgreSQL instance expires.
-> That is fine for a demo; for real use pick a paid plan with a **persistent disk** (`SA_MEDIA_YOLU` → disk mount) or add an S3-compatible
-> storage backend.
+> **Why SQLite and not Render's free PostgreSQL?** Render deletes free PostgreSQL instances after a period, so a demo that depends on one
+> eventually breaks. A throw-away SQLite file has nothing to expire and the demo data is rebuilt on every start anyway.
+>
+> **What it means:** everything resets whenever the instance restarts (new deploy, or after ~15 minutes idle): accounts people sign up for and
+> uploaded script files disappear (the sign-up page says so). That is fine for a demo.
+>
+> **Need data to persist?** Create a free external PostgreSQL (for example on Neon), set `DATABASE_URL` to its connection string (with
+> `?sslmode=require`) and redeploy: the app detects it, stops treating data as temporary, and nothing else changes. For uploaded files use a
+> paid plan with a **persistent disk** (`SA_MEDIA_YOLU` → disk mount) or an S3-compatible storage backend.
+
+### Moving an existing Render deployment off the free PostgreSQL
+
+Do this **before** Render deletes the database, otherwise the service can't start (its `DATABASE_URL` points at a dead database):
+
+1. Render → your web service → **Environment** → delete `DATABASE_URL` → save (this redeploys).
+2. Confirm the site opens (it now starts from the demo data).
+3. Delete the old database in the Render dashboard (or let it expire).
 
 ## 2. Docker
 

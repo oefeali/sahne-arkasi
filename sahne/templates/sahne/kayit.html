@@ -18,6 +18,13 @@
             <div class="card-body p-4 p-lg-5">
                 <h1 class="h3 mb-1">Hesap oluştur</h1>
                 <p class="text-muted mb-4">Hesabını aç; ardından topluluğunu kur ya da davet koduyla bir topluluğa katıl.</p>
+                {% if GECICI_VERI %}
+                <div class="alert alert-warning small" role="note">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    <strong>Bu bir demo sitesidir.</strong> Sunucu yeniden başladığında hesaplar ve veriler silinir.
+                    Kalıcı kullanım için projeyi kendi sunucunuza kurun.
+                </div>
+                {% endif %}
 
                 <form method="post" novalidate>
                     {% csrf_token %}
