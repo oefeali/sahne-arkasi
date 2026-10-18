@@ -17,7 +17,7 @@
                     Topluluk ayarlarından başka bir üyeyi yönetmen yap, sonra tekrar dene.
                 </div>
                 {% else %}
-                <p class="text-muted">Hesabın, profilin, notların ve yoklama yanıtların kalıcı olarak silinir. Tek üyesi sen olan toplulukların tüm içeriği de silinir. <strong class="text-white">Bu işlem geri alınamaz.</strong></p>
+                <p class="text-muted">Hesabın, profilin, notların, sohbet mesajların ve yoklama yanıtların kalıcı olarak silinir. Tek üyesi sen olan toplulukların tüm içeriği de silinir. <strong class="text-white">Bu işlem geri alınamaz.</strong></p>
                 <form method="post" novalidate>
                     {% csrf_token %}
                     {% for alan in form %}{% include 'sahne/_form_alani.html' with alan=alan %}{% endfor %}

@@ -1,0 +1,19 @@
+{% load sahne_extras %}{# Sohbet mesajları: hem sayfada hem de yeni mesaj yoklamasında (JSON içinde) kullanılır #}
+{% for m in mesajlar %}
+<div class="sa-mesaj{% if m.yazar_id == user.pk %} sa-mesaj-benim{% endif %}">
+    <span class="sa-avatar sa-avatar-sm" aria-hidden="true">{{ m.yazar|bas_harfler }}</span>
+    <div class="sa-mesaj-govde">
+        <div class="sa-mesaj-ust">
+            <span class="fw-semibold text-white">{{ m.yazar.profil.goruntulenecek_ad }}</span>
+            <time class="text-muted" datetime="{{ m.olusturma_tarihi|date:'c' }}">{{ m.olusturma_tarihi|date:"d M H:i" }}</time>
+            {% if m.yazar_id == user.pk or yonetmen %}
+            <form method="post" action="{% url 'sahne:mesaj_sil' m.pk %}" data-onay="Bu mesaj silinsin mi?" class="ms-auto">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-text p-0 sa-mesaj-sil" aria-label="Mesajı sil"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+            </form>
+            {% endif %}
+        </div>
+        <p class="mb-0 sa-wrap">{{ m.metin|linebreaksbr }}</p>
+    </div>
+</div>
+{% endfor %}

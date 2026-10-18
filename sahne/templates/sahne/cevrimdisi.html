@@ -1,0 +1,23 @@
+{% load static %}<!DOCTYPE html>
+{# Servis çalışanının bağlantı yokken gösterdiği sayfa. base.html'i genişletmez: kullanıcıya özel veri içermemeli #}
+<html lang="tr" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bağlantı yok · SAHNE ARKASI</title>
+    <meta name="theme-color" content="#0c0a0d">
+    <link rel="stylesheet" href="{% static 'sahne/vendor/bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'sahne/vendor/fonts/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'sahne/css/style.css' %}">
+</head>
+<body>
+<main id="icerik" class="container py-5 text-center">
+    <img src="{% static 'sahne/img/logo.svg' %}" alt="" width="72" height="72" class="mb-3">
+    <span class="sa-overline d-block">Perde arası</span>
+    <h1 class="h3 mt-2">İnternet bağlantısı yok</h1>
+    <p class="text-muted">Sahne Arkası'na şu an ulaşılamıyor. Bağlantın geri gelince yeniden dene.</p>
+    {# Boş href aynı adresi yeniden yükler (satır içi betik CSP'ye takılır) #}
+    <a href="" class="btn btn-gold">Yeniden dene</a>
+</main>
+</body>
+</html>

@@ -17,6 +17,8 @@ Provaları planlayın, kimin geleceğini öğrenin, sürümlü senaryoyu paylaş
 ### 🎭 [**Canlı demo → sahne-arkasi.onrender.com**](https://sahne-arkasi.onrender.com)
 
 **“Ziyaretçi olarak gez”** düğmesine basın — kayıt yok, parola yok, salt okunur.
+📱 **Uygulama olarak kurun:** Android / bilgisayarda Chrome veya Edge — sayfanın altındaki *“Uygulamayı yükle”* (ya da tarayıcı menüsü →
+*Uygulamayı yükle*); iPhone — Safari'de *Paylaş → Ana Ekrana Ekle*.
 <sub>Ücretsiz barındırma: bir süre kullanılmayınca ilk açılış sunucu uyandığı için yaklaşık bir dakika sürebilir; demo verisi her
 açılışta yeniden kurulur (orada açılan hesaplar sunucu yeniden başlayınca silinir).
 Adresi telefonda elle mi yazıyorsunuz? Noktasız `i` kullanın: `sahne-arkasi` (`sahne-arkası` değil) — yanlış adres, yalnızca “Not Found” yazan bir sayfa açar.</sub>
@@ -47,6 +49,8 @@ Slack, Trello, Notion gibi genel araçlar *tiyatro dilini* konuşmaz.
 | 🌳 **Karakter ağacı** | Oyun → küme → karakter hiyerarşisi; oyuncu ataması, paylaşımlı veya **özel** notlar. Canlı arama, "yalnızca benimkiler" filtresi, daraltılabilir dallar. |
 | 🛠️ **Teknik ekip panosu** | Kanban tarzı görev panosu (kostüm, dekor, ışık, ses, aksesuar…); sorumlu, son tarih ve gecikme vurgusu. |
 | 🔔 **Hatırlatmalar** | Uygulama içi uyarılar, tarayıcı bildirimleri, **kişi başına ayrı ve asla tekrarlanmayan e-posta hatırlatmaları** ve Google/Apple/Outlook takvimine abone olunabilen gizli **iCal** adresi. |
+| 💬 **Topluluk sohbeti** | Her topluluğa bir sohbet odası: yeni mesajlar sayfa yenilenmeden birkaç saniyede gelir, mesajı yazan ya da yönetmen silebilir, gönderim hız sınırlıdır, ziyaretçi okur ama yazamaz. |
+| 📱 **Kurulabilir uygulama** | **PWA**: telefonun ana ekranına kurulur, kendi simgesiyle tam ekran açılır, statik dosyaları hız için saklar ve bağlantı yokken çevrimdışı sayfası gösterir — mağaza gerekmez. Kişisel sayfalar cihazda asla saklanmaz. |
 | 👀 **Ziyaretçi modu** | Herkese açık demo sitelerinde tek tıkla, parola paylaşmadan **salt okunur ziyaretçi girişi**. Ziyaretçi tüm ekranları gezebilir; yazma işlemleri, hesap sayfaları ve davet kodu **sunucu tarafında** engellenir. |
 | 🔐 **Hesap** | Kayıt, **kaba kuvvet kilidiyle** giriş, e-postayla parola sıfırlama, profil ve kendi kendine **hesap silme** (KVKK). |
 

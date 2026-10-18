@@ -105,6 +105,7 @@ KORUMALI = [
     'sahne:dashboard', 'sahne:prova_takvim', 'sahne:prova_listesi', 'sahne:prova_olustur',
     'sahne:senaryo_listesi', 'sahne:senaryo_olustur', 'sahne:karakter_agaci',
     'sahne:duyuru_listesi', 'sahne:gorev_panosu', 'sahne:topluluk_ayarlar', 'sahne:profil',
+    'sahne:sohbet', 'sahne:sohbet_yeni',
 ]
 
 

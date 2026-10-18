@@ -18,6 +18,8 @@ The original prototype (single global troupe, self-selectable director role, no 
 
 - **1.0.1:** security audit — shared rate-limit store (database cache), strict Content-Security-Policy, lockout hardening, mobile fixes.
 - **1.1:** scene-based rehearsal call — requirement [GR-01](REQUIREMENTS.md#gr-01--scene-based-rehearsal-call), milestone 1.
+- **1.2:** troupe chat ([GR-02](REQUIREMENTS.md#gr-02--troupe-group-chat)) and installable app / PWA
+  ([GR-03](REQUIREMENTS.md#gr-03--installable-mobile-app)), milestone 1 each.
 
 ## Next
 
@@ -26,7 +28,8 @@ Ideas become requirements in [REQUIREMENTS.md](REQUIREMENTS.md) (problem, metric
 | Idea | Why |
 |------|-----|
 | Scene-aware scripts — next milestones of [GR-01](REQUIREMENTS.md#gr-01--scene-based-rehearsal-call) | Rehearsals remember their scene; a scene breakdown shows who appears where |
-| Web Push (service worker) | Reminders when the tab is closed — the current browser notifications only fire while the app is open |
+| Web Push — milestone 3 of GR-02 / GR-03 | Rehearsal reminders and chat messages when the app is closed (the service worker is already in place) |
+| Android APK (Trusted Web Activity) — milestone 2 of GR-03 | An installable `.apk` built on the PWA, without the store |
 | S3-compatible media backend | Persistent script files on hosts without a disk |
 | REST/JSON API (+ token auth) | Mobile clients, integrations |
 | Understudies / double-casting | Multiple actors per character |

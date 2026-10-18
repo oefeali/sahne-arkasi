@@ -4,7 +4,7 @@ from django.contrib.auth.models import User
 from django.test import Client
 from django.urls import reverse
 
-from sahne.models import Duyuru, Prova, Senaryo, Topluluk, Uyelik, Yoklama
+from sahne.models import Duyuru, Mesaj, Prova, Senaryo, Topluluk, Uyelik, Yoklama
 from tests.conftest import PAROLA, uye_yap
 
 
@@ -73,6 +73,7 @@ class TestSalt_Okunur:
             ('sahne:karakter_agaci', []), ('sahne:karakter_detay', [karakter.pk]),
             ('sahne:gorev_panosu', []), ('sahne:duyuru_listesi', []), ('sahne:topluluk_ayarlar', []),
             ('sahne:prova_olustur', []),   # form görülebilir, kaydedilemez
+            ('sahne:sohbet', []), ('sahne:sohbet_yeni', []),
         ]:
             assert c.get(reverse(ad, args=args)).status_code == 200, ad
 
@@ -85,6 +86,7 @@ class TestSalt_Okunur:
         ('sahne:davet_yenile', [], {}),
         ('sahne:topluluk_ayril', [], {}),
         ('sahne:topluluk_ayarlar', [], {'ad': 'Ele geçirildi'}),
+        ('sahne:sohbet', [], {'metin': 'Hile'}),
     ])
     def test_yazma_istekleri_engellenir(self, ziyaretci, acik, topluluk, ad, args, veri):
         c = zc(ziyaretci)
@@ -93,6 +95,7 @@ class TestSalt_Okunur:
         assert Prova.objects.filter(baslik='Hile').count() == 0
         assert not Senaryo.objects.filter(baslik='Hile').exists()
         assert not Duyuru.objects.filter(baslik='Hile').exists()
+        assert not Mesaj.objects.exists()
         assert not Topluluk.objects.filter(ad='Ele geçirme').exists()
         topluluk.refresh_from_db()
         assert topluluk.ad == 'Kandil Sahne'

@@ -20,6 +20,8 @@
         kopyalaDugmeleriniBagla();
         karakterAgaciniBagla();
         sahneKadrosunuBagla();
+        sohbetiBagla();
+        uygulamayiBagla();
     });
 
     /* --- Yerel tarih anahtarı (UTC değil): gün değişimi yerel saate göre --- */
@@ -161,10 +163,12 @@
 
     /* --- data-onay: yıkıcı/geri alınamaz form gönderimlerinde onay iste --- */
     function onayFormlariniBagla() {
-        document.querySelectorAll('form[data-onay]').forEach(function (form) {
-            form.addEventListener('submit', function (olay) {
-                if (!window.confirm(form.getAttribute('data-onay'))) { olay.preventDefault(); }
-            });
+        // Belge düzeyinde: sonradan eklenen formlar (ör. yoklamayla gelen sohbet mesajları) da onay ister
+        document.addEventListener('submit', function (olay) {
+            var form = olay.target;
+            if (form.matches('form[data-onay]') && !window.confirm(form.getAttribute('data-onay'))) {
+                olay.preventDefault();
+            }
         });
     }
 
@@ -264,5 +268,94 @@
         });
         senaryo.addEventListener('change', doldur);
         doldur();
+    }
+
+    /* --- Topluluk sohbeti: yeni mesajları yokla, sayfayı yenilemeden gönder (GR-02) --- */
+    function sohbetiBagla() {
+        var liste = document.getElementById('sohbetListe');
+        if (!liste) { return; }
+        var form = document.getElementById('sohbetFormu');
+        var bos = document.getElementById('sohbetBos');
+        var adres = liste.getAttribute('data-yeni-url');
+        var son = liste.getAttribute('data-son');
+        var bekliyor = false, yeniden = false;
+
+        function sonaKaydir() { liste.scrollTop = liste.scrollHeight; }
+
+        function yokla(asagiKaydir) {
+            if (bekliyor) { yeniden = yeniden || asagiKaydir; return; }
+            if (document.visibilityState !== 'visible') { return; }
+            bekliyor = true;
+            fetch(adres + '?sonra=' + encodeURIComponent(son), { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (veri) {
+                    if (!veri || !veri.html) { return; }
+                    var alttaydi = liste.scrollHeight - liste.scrollTop - liste.clientHeight < 80;
+                    liste.insertAdjacentHTML('beforeend', veri.html);   // sunucu şablonunda kaçırılmış HTML
+                    son = veri.son;
+                    if (bos) { bos.classList.add('d-none'); }
+                    if (alttaydi || asagiKaydir) { sonaKaydir(); }
+                })
+                .catch(function () { /* bağlantı yok: sonraki turda yeniden denenir */ })
+                .then(function () {
+                    bekliyor = false;
+                    if (yeniden) { yeniden = false; yokla(true); }
+                });
+        }
+
+        sonaKaydir();
+        setInterval(yokla, 5000);
+        document.addEventListener('visibilitychange', function () { yokla(false); });
+
+        if (!form) { return; }   // ziyaretçi: yalnızca okur
+        var alan = form.querySelector('textarea');
+        form.addEventListener('submit', function (olay) {
+            olay.preventDefault();
+            if (!alan.value.trim()) { return; }
+            // Başarı = sunucunun yönlendirmesi; aksi hâlde (hız sınırı, çok uzun) normal gönderim hatayı gösterir
+            fetch(form.action, { method: 'POST', body: new FormData(form), redirect: 'manual' })
+                .then(function (r) {
+                    if (r.type !== 'opaqueredirect') { form.submit(); return; }
+                    alan.value = '';
+                    yokla(true);
+                })
+                .catch(function () { form.submit(); });
+        });
+        // Klavyeli cihazda Enter gönderir, Shift+Enter yeni satır; dokunmatikte Enter yeni satırdır
+        if (window.matchMedia('(pointer: fine)').matches) {
+            alan.addEventListener('keydown', function (olay) {
+                if (olay.key === 'Enter' && !olay.shiftKey && !olay.isComposing) {
+                    olay.preventDefault();
+                    form.requestSubmit();
+                }
+            });
+        }
+    }
+
+    /* --- Uygulama (PWA): servis çalışanı ve "Uygulamayı yükle" (GR-03) --- */
+    function uygulamayiBagla() {
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(function () { /* desteklenmiyor: site yine çalışır */ });
+        }
+        var kurulu = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        var dugme = document.getElementById('uygulamaYukle');
+        if (kurulu || !dugme) { return; }
+
+        var istem = null;
+        window.addEventListener('beforeinstallprompt', function (olay) {
+            olay.preventDefault();          // tarayıcının kendi şeridi yerine alt bilgideki düğme
+            istem = olay;
+            dugme.classList.remove('d-none');
+        });
+        dugme.addEventListener('click', function () {
+            if (!istem) { return; }
+            istem.prompt();
+            istem.userChoice.then(function () { istem = null; dugme.classList.add('d-none'); });
+        });
+        window.addEventListener('appinstalled', function () { dugme.classList.add('d-none'); });
+
+        // iPhone/iPad'de kurulum istemi yoktur: Paylaş menüsünü hatırlat
+        var ios = document.getElementById('iosYukle');
+        if (ios && /iphone|ipad|ipod/i.test(navigator.userAgent)) { ios.classList.remove('d-none'); }
     }
 })();

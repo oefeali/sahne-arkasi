@@ -3,6 +3,20 @@
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] — 2026-10-19
+
+### Added
+- **Troupe chat** ([GR-02](docs/REQUIREMENTS.md#gr-02--troupe-group-chat)): one chat room per troupe (*Sohbet* in the menu). New messages
+  appear within ~5 s while the page is open (polling pauses in background tabs); sending works with and without JavaScript; the author
+  or a director can delete a message; per-member rate limit (`SA_SOHBET_MAKS_DAKIKADA`, 20/min); guests can read but not post; deleting
+  an account deletes its messages. New model `Mesaj` (migration `0007`), admin listing, demo messages.
+- **Installable app (PWA)** ([GR-03](docs/REQUIREMENTS.md#gr-03--installable-mobile-app)): web app manifest, icons rendered from the logo
+  (`scripts/uygulama_ikonlari.py`), and a service worker that caches only static files and shows an offline page when there is no
+  connection — pages are never stored on the device. "Install the app" button where the browser offers it; iPhone hint.
+
+### Fixed
+- Drop-down lists (e.g. *Senaryo* on the rehearsal form) opened as a white list with almost invisible light text in Chrome/Edge on Windows.
+
 ## [1.1.0] — 2026-10-19
 
 ### Added

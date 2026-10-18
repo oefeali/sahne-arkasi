@@ -27,6 +27,7 @@ from sahne.models import (
     Gorev,
     Karakter,
     KarakterNotu,
+    Mesaj,
     Profil,
     Prova,
     Senaryo,
@@ -355,7 +356,9 @@ class TestCsrf:
         c = Client(enforce_csrf_checks=True)
         c.force_login(yonetmen)
         uyelik = Uyelik.objects.get(kullanici=yonetmen)
+        mesaj = Mesaj.objects.create(topluluk=uyelik.topluluk, yazar=yonetmen, metin='x')
         uclar = [
+            ('sahne:sohbet', []), ('sahne:mesaj_sil', [mesaj.pk]),
             ('sahne:prova_olustur', []), ('sahne:prova_duzenle', [prova.pk]),
             ('sahne:prova_sil', [prova.pk]), ('sahne:yoklama_ver', [prova.pk]),
             ('sahne:senaryo_olustur', []), ('sahne:senaryo_duzenle', [senaryo.pk]),
@@ -376,6 +379,7 @@ class TestCsrf:
         for ad, args in uclar:
             assert c.post(reverse(ad, args=args), {}).status_code == 403, ad
         assert Prova.objects.filter(pk=prova.pk).exists() and Senaryo.objects.filter(pk=senaryo.pk).exists()
+        assert list(Mesaj.objects.all()) == [mesaj]
         assert '_auth_user_id' in c.session
 
     @pytest.mark.parametrize('ad', ['sahne:giris', 'sahne:kayit', 'sahne:parola_sifirla'])

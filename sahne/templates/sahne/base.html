@@ -12,6 +12,13 @@
     <meta property="og:title" content="{% block og_baslik %}SAHNE ARKASI — tiyatro toplulukları için dijital kulis{% endblock %}">
     <meta property="og:description" content="Prova takvimi, yoklama, senaryo sürümleri, replik takibi ve karakter notları.">
     <link rel="icon" href="{% static 'sahne/img/favicon.svg' %}" type="image/svg+xml">
+    <!-- Telefona uygulama olarak kurulum (PWA) -->
+    <link rel="manifest" href="{% url 'sahne:manifest' %}">
+    <link rel="apple-touch-icon" href="{% static 'sahne/img/apple-touch-icon.png' %}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Sahne Arkası">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
     <!-- Bootstrap 5, Bootstrap Icons ve yazı tipleri: yerel (self-host) — dış CDN isteği yok -->
     <link rel="stylesheet" href="{% static 'sahne/vendor/bootstrap/bootstrap.min.css' %}">
@@ -42,6 +49,7 @@
                 <li class="nav-item"><a class="nav-link" href="{% url 'sahne:senaryo_listesi' %}"><i class="bi bi-journal-text" aria-hidden="true"></i> Senaryolar</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'sahne:karakter_agaci' %}"><i class="bi bi-diagram-3" aria-hidden="true"></i> Karakterler</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'sahne:gorev_panosu' %}"><i class="bi bi-kanban" aria-hidden="true"></i> Görevler</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'sahne:sohbet' %}"><i class="bi bi-chat-dots" aria-hidden="true"></i> Sohbet</a></li>
             </ul>
             {% else %}
             <ul class="navbar-nav me-auto"></ul>
@@ -189,6 +197,9 @@
             <a href="{% url 'sahne:hakkinda' %}">Hakkında</a>
             <a href="{% url 'sahne:gizlilik' %}">Gizlilik &amp; KVKK</a>
             {% if SITE_GITHUB_URL %}<a href="{{ SITE_GITHUB_URL }}" rel="noopener" target="_blank"><i class="bi bi-github" aria-hidden="true"></i> GitHub</a>{% endif %}
+            {# Tarayıcı kurulumu destekliyorsa main.js görünür yapar #}
+            <button type="button" id="uygulamaYukle" class="btn btn-text p-0 d-none"><i class="bi bi-phone" aria-hidden="true"></i> Uygulamayı yükle</button>
+            <span id="iosYukle" class="d-none"><i class="bi bi-phone" aria-hidden="true"></i> Uygulama: Paylaş → Ana Ekrana Ekle</span>
         </nav>
     </div>
 </footer>

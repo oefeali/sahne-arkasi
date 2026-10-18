@@ -155,6 +155,7 @@ SA_GIRIS_KULLANICI_MAKS = int(env('SA_GIRIS_KULLANICI_MAKS', '20'))   # yalnızc
 SA_GIRIS_KILIT_SANIYE = int(env('SA_GIRIS_KILIT_SANIYE', '900'))
 SA_KAYIT_MAKS_SAATTE = int(env('SA_KAYIT_MAKS_SAATTE', '20'))         # IP başına saatlik yeni hesap
 SA_ZIYARETCI_MAKS_SAATTE = int(env('SA_ZIYARETCI_MAKS_SAATTE', '60'))  # IP başına saatlik ziyaretçi girişi
+SA_SOHBET_MAKS_DAKIKADA = int(env('SA_SOHBET_MAKS_DAKIKADA', '20'))    # üye başına dakikalık sohbet mesajı
 # Kullanıcı girdisi boyut sınırları (depolama ve CPU kötüye kullanımına karşı)
 SA_MAKS_METIN_KARAKTER = int(env('SA_MAKS_METIN_KARAKTER', '500000'))  # senaryo metni
 # Ziyaretçi modu: parolasız, salt okunur gezinme hesabı (herkese açık demo siteleri için).

@@ -3,7 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from .forms import ParolaDegistirFormu, YeniParolaFormu
-from .views import duyuru, gorev, hesap, karakter, panel, prova, sayfalar, senaryo, topluluk
+from .views import duyuru, gorev, hesap, karakter, panel, prova, sayfalar, senaryo, sohbet, topluluk
 
 app_name = 'sahne'
 
@@ -14,6 +14,16 @@ urlpatterns = [
     path('gizlilik/', sayfalar.gizlilik, name='gizlilik'),
     path('hakkinda/', sayfalar.hakkinda, name='hakkinda'),
     path('saglik/', sayfalar.saglik, name='saglik'),
+
+    # Uygulama (PWA): bildirim ve servis çalışanı kökte olmalı
+    path('manifest.webmanifest', sayfalar.manifest, name='manifest'),
+    path('sw.js', sayfalar.servis_calisani, name='servis_calisani'),
+    path('cevrimdisi/', sayfalar.cevrimdisi, name='cevrimdisi'),
+
+    # Topluluk sohbeti
+    path('sohbet/', sohbet.sohbet, name='sohbet'),
+    path('sohbet/yeni/', sohbet.sohbet_yeni, name='sohbet_yeni'),
+    path('sohbet/<int:pk>/sil/', sohbet.mesaj_sil, name='mesaj_sil'),
 
     # Hesap
     path('giris/', hesap.GirisGorunumu.as_view(), name='giris'),

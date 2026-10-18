@@ -10,6 +10,7 @@ from .models import (
     Hatirlatma,
     Karakter,
     KarakterNotu,
+    Mesaj,
     Profil,
     Prova,
     Senaryo,
@@ -128,6 +129,13 @@ class GorevAdmin(admin.ModelAdmin):
     list_display = ('baslik', 'topluluk', 'kategori', 'durum', 'atanan', 'son_tarih')
     list_filter = ('topluluk', 'kategori', 'durum')
     list_select_related = ('topluluk', 'atanan')
+
+
+@admin.register(Mesaj)
+class MesajAdmin(admin.ModelAdmin):
+    list_display = ('yazar', 'topluluk', 'olusturma_tarihi')
+    list_filter = ('topluluk',)
+    search_fields = ('metin', 'yazar__username')
 
 
 @admin.register(Hatirlatma)

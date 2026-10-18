@@ -13,6 +13,7 @@ from sahne.models import (
     Gorev,
     Karakter,
     KarakterNotu,
+    Mesaj,
     Prova,
     Senaryo,
     Topluluk,
@@ -77,6 +78,7 @@ class TestIcerik:
         assert Prova.objects.count() == 7 and Duyuru.objects.count() == 3
         assert Gorev.objects.count() == len(veri.GOREVLER) and KarakterNotu.objects.count() == len(veri.KARAKTER_NOTLARI)
         assert Yoklama.objects.exists()
+        assert Mesaj.objects.count() == len(veri.SOHBET) >= 4
 
     def test_ziyaretci_hesabi_parolasiz_ve_yetkisiz(self, demo):
         z = User.objects.get(username='ziyaretci')
@@ -93,11 +95,13 @@ class TestIcerik:
     def test_yeniden_calistirma_kopya_uretmez(self, demo):
         sayilar = (User.objects.count(), Senaryo.objects.count(), Karakter.objects.count(),
                    Prova.objects.count(), Duyuru.objects.count(), Gorev.objects.count(),
-                   KarakterNotu.objects.count(), Uyelik.objects.count(), Yoklama.objects.count())
+                   KarakterNotu.objects.count(), Uyelik.objects.count(), Yoklama.objects.count(),
+                   Mesaj.objects.count())
         call_command('demo_veri', '--parola', 'baskaparola11')
         assert sayilar == (User.objects.count(), Senaryo.objects.count(), Karakter.objects.count(),
                            Prova.objects.count(), Duyuru.objects.count(), Gorev.objects.count(),
-                           KarakterNotu.objects.count(), Uyelik.objects.count(), Yoklama.objects.count())
+                           KarakterNotu.objects.count(), Uyelik.objects.count(), Yoklama.objects.count(),
+                           Mesaj.objects.count())
         assert User.objects.get(username='deniz').check_password('baskaparola11')   # parola güncellendi
 
     def test_surum_gecmisi_diff_icin_hazir(self, demo):

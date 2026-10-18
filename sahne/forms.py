@@ -23,6 +23,7 @@ from .models import (
     Gorev,
     Karakter,
     KarakterNotu,
+    Mesaj,
     Profil,
     Prova,
     Senaryo,
@@ -501,6 +502,18 @@ class DuyuruFormu(BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         _metin_siniri(self, icerik=10000)
+        self._bootstrap_uygula()
+
+
+class MesajFormu(BootstrapFormMixin, forms.ModelForm):
+    class Meta:
+        model = Mesaj
+        fields = ['metin']
+        labels = {'metin': 'Mesajın'}
+        widgets = {'metin': forms.Textarea(attrs={'rows': 2, 'placeholder': 'Ekibe bir şey yaz…'})}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
         self._bootstrap_uygula()
 
 

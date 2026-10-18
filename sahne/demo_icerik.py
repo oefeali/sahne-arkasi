@@ -310,3 +310,13 @@ DUYURULAR = [
      'Teknik ekip görevleri artık “Görevler” sayfasında. Sorumlu olduğunuz görevin '
      'durumunu kendiniz güncelleyebilirsiniz.'),
 ]
+
+# Topluluk sohbeti — (yazar kullanıcı adı, mesaj), eskiden yeniye
+SOHBET = [
+    ('deniz', 'Cuma provası 19:00\'da Ana Sahne\'de. Kırk Pencereli Ev\'in 2. sahnesinden başlıyoruz.'),
+    ('isil', 'Geliyorum! Emel\'in bavulunu ben getiririm.'),
+    ('hakan', '10 dakika gecikebilirim, otobüs saatleri değişmiş.'),
+    ('tuna', 'Işık masası hazır. Kablo yumağını kimse taşımasın, dekor kapısının önünde duruyor.'),
+    ('cansu', 'Kostüm ölçüsü vermeyen kaldı mı? Perşembe akşamına kadar bekliyorum.'),
+    ('deniz', 'Teşekkürler ekip. Sevgül rolü hâlâ boşta; ilgilenen bana yazsın.'),
+]

@@ -28,6 +28,7 @@ from sahne.models import (
     Gorev,
     Karakter,
     KarakterNotu,
+    Mesaj,
     Prova,
     Senaryo,
     SenaryoSurum,
@@ -73,6 +74,7 @@ class Command(BaseCommand):
             self._yoklamalar(provalar, kullanicilar)
             self._duyurular(topluluk, kullanicilar)
             self._gorevler(topluluk, senaryolar, kullanicilar)
+            self._sohbet(topluluk, kullanicilar)
 
         self.stdout.write(self.style.SUCCESS(f'\nDemo verisi hazır: “{veri.TOPLULUK_AD}”'))
         self.stdout.write(
@@ -259,3 +261,7 @@ class Command(BaseCommand):
                     'olusturan': kullanicilar['deniz'],
                 },
             )
+
+    def _sohbet(self, topluluk, kullanicilar):
+        for yazar, metin in veri.SOHBET:
+            Mesaj.objects.get_or_create(topluluk=topluluk, yazar=kullanicilar[yazar], metin=metin)

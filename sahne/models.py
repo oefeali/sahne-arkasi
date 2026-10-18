@@ -8,6 +8,7 @@ Hiyerarşi:
     Topluluk ──< Prova ──< Yoklama          (RSVP)
     Topluluk ──< Duyuru
     Topluluk ──< Gorev                      (teknik ekip görev panosu)
+    Topluluk ──< Mesaj                      (topluluk sohbeti)
 """
 import os
 import secrets
@@ -455,6 +456,30 @@ class Duyuru(models.Model):
 
     def __str__(self):
         return self.baslik
+
+
+class Mesaj(models.Model):
+    """Topluluk sohbetindeki bir mesaj; yalnızca o topluluğun üyeleri görür."""
+
+    MAKS_UZUNLUK = 1000
+
+    topluluk = models.ForeignKey(
+        Topluluk, on_delete=models.CASCADE, related_name='mesajlar'
+    )
+    # Hesap silinince mesajları da silinir (kişisel içerik, karakter notları gibi)
+    yazar = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='mesajlar'
+    )
+    metin = models.CharField('Mesaj', max_length=MAKS_UZUNLUK)
+    olusturma_tarihi = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Sohbet mesajı'
+        verbose_name_plural = 'Sohbet mesajları'
+        ordering = ['pk']
+
+    def __str__(self):
+        return f'{self.yazar} @ {self.topluluk}: {self.metin[:40]}'
 
 
 class Gorev(models.Model):

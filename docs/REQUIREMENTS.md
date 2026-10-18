@@ -6,6 +6,8 @@ milestone. Status values: `pending` · `in-progress` · `complete`.
 | ID | Requirement | Status |
 |----|-------------|--------|
 | [GR-01](#gr-01--scene-based-rehearsal-call) | Scene-based rehearsal call | in-progress |
+| [GR-02](#gr-02--troupe-group-chat) | Troupe group chat | in-progress |
+| [GR-03](#gr-03--installable-mobile-app) | Installable mobile app | in-progress |
 
 ---
 
@@ -77,3 +79,125 @@ and directors rarely change the suggested ticks**.
 ---
 *GR-01 status: requirements set by the maintainer (product owner) on 2026-10-19. Milestone 1 shipped in 1.1.0 (sprint review: all
 acceptance checks met; open questions above still need real-director input). Milestones 2–3 pending.*
+
+---
+
+## GR-02 — Troupe group chat
+
+**Özet (TR):** Her topluluğun uygulama içinde tek bir sohbet odası olur. Üyeler kısa mesaj yazar; sayfa açıkken yeni mesajlar birkaç saniye
+içinde kendiliğinden gelir. Yazan kendi mesajını, yönetmen her mesajı silebilir. Ziyaretçi okur ama yazamaz.
+
+### Problem
+Troupes talk on WhatsApp groups: rehearsal questions ("I'll be 10 minutes late", "who brings the props?") live far away from the schedule,
+every new member must be added by phone number (sharing private numbers with people they just met), and members who leave stay in the
+group. The app has announcements, but they are one-way (director → troupe).
+
+### Evidence
+- The README's problem statement ("amateur theatre groups run on WhatsApp, Drive and spreadsheets") — the founding observation of the project.
+- Request from the maintainer (2026-10-19). Assumption beyond that — needs validation via usage of the demo troupe and 2–3 real troupes.
+
+### Users
+- **Primary:** every member of a troupe (director, actors, crew) coordinating between rehearsals, mostly on a phone.
+- **Not for:** private one-to-one messages; talking across troupes; guests (they may read the demo chat, never post).
+
+### Hypothesis
+We believe **a chat room inside each troupe** will **keep day-to-day coordination next to the schedule without sharing phone numbers** for
+**troupe members**. We'll know we're right when **active troupes send messages every week and fewer questions arrive outside the app**.
+
+### Success metrics
+| Metric | Target | How measured |
+|---|---|---|
+| Weekly messages per active troupe | TBD | TBD — needs validation via usage data (none today) |
+| New message visible to others while their page is open | ≤ 10 s | Browser check (polling interval) |
+| Messages of another troupe readable or deletable | Never | Automated isolation tests |
+
+### Scope
+**MVP**
+- One chat per troupe; members read the latest messages and send text (up to 1,000 characters).
+- New messages appear without reloading while the chat is open; sending works without JavaScript too.
+- The author can delete their own message; a director can delete any message in the troupe (moderation).
+- Sending is rate-limited per member; guests can read but not post; deleting an account deletes its messages.
+
+**Out of scope**
+- Notifications / unread badges when the chat is closed — needs Web Push; milestones 2–3.
+- Images, files, reactions, editing, threads, search — not needed to test the hypothesis.
+- WebSockets — polling every few seconds is enough at troupe scale and runs on the current free host unchanged.
+
+### Delivery milestones
+| # | Milestone | Outcome | Status | Plan |
+|---|---|---|---|---|
+| 1 | Chat room | Members talk inside the app | complete (1.2.0) | [Sprint 2](plans/sprint-2.plan.md) |
+| 2 | Unread badge | The menu shows that something new was said | pending | — |
+| 3 | Push notifications | A message reaches members even when the app is closed | pending | — |
+
+### Open questions
+- [ ] Should announcements be posted into the chat automatically?
+- [ ] How long should messages be kept (forever / last N months)?
+
+### Risks
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Polling load on the free host | Medium | Slower site | Poll every 5 s only while the page is visible; small queries (messages after the last seen id) |
+| Spam or abusive messages | Low | Bad experience | Per-member rate limit; director moderation; length cap |
+| Personal data in messages | Medium | Privacy (KVKK) | Visible to the troupe only; privacy page and account deletion cover messages |
+
+---
+
+## GR-03 — Installable mobile app
+
+**Özet (TR):** Site telefona uygulama olarak kurulabilir (PWA): ana ekranda simge, tarayıcı çubuğu olmadan tam ekran açılış, koyu tema,
+bağlantı yokken düzgün bir "çevrimdışı" sayfası. Mağaza ve ücret gerekmez; Android'de "Uygulamayı yükle" düğmesi, iPhone'da
+"Paylaş → Ana Ekrana Ekle".
+
+### Problem
+Members use the app almost only on phones, but they have to open a browser and type the address — and a mistyped address (`sahne-arkası`
+instead of `sahne-arkasi`) already sent users to a bare "Not Found" page. Without a home-screen icon it doesn't feel like a tool you open
+every day, the browser bars waste screen space, and a lost connection shows the browser's error page.
+
+### Evidence
+- Observed 2026-10: phone visitors reported "Not Found" — caused by typing the address by hand.
+- Request from the maintainer (2026-10-19): "it should be an app instead of a site".
+
+### Users
+- **Primary:** troupe members on Android phones and iPhones who open the app several times a week.
+- **Not for:** app-store distribution (Google Play needs a paid developer account, Apple a yearly fee) and native device features.
+
+### Hypothesis
+We believe **making the site installable** will **remove the "find the address" step and make it feel like an app** for **members on
+phones**. We'll know we're right when **the browser's installability check passes and members open it from the home screen**.
+
+### Success metrics
+| Metric | Target | How measured |
+|---|---|---|
+| Installable on Android Chrome and desktop Edge/Chrome | Yes | Browser check (manifest + service worker recognised, install offered) |
+| Offline navigation shows the app's offline page | Yes | Browser check with the server stopped |
+| Private pages stored on the device | None | Service-worker rules + automated test of the offline page |
+| Members opening from the home screen | TBD | TBD — needs validation via a launch marker or interviews |
+
+### Scope
+**MVP**
+- Web app manifest (name, icons, dark theme colours, standalone display) and app icons generated from the logo.
+- A service worker: static files cached for speed, pages always fetched live, an offline page when there is no connection.
+- An "install the app" button where the browser supports it; a short hint for iPhone (Share → Add to Home Screen).
+
+**Out of scope**
+- Store listings and a native wrapper — an Android APK (Trusted Web Activity) can be built on top of this later; milestone 2.
+- Offline access to data / sync — pages contain private data and are never stored on the device.
+- Push notifications — milestone 3 (shared with GR-02).
+
+### Delivery milestones
+| # | Milestone | Outcome | Status | Plan |
+|---|---|---|---|---|
+| 1 | Installable web app | Home-screen icon, full-screen launch, offline page | complete (1.2.0) | [Sprint 2](plans/sprint-2.plan.md) |
+| 2 | Android APK (TWA) | An installable `.apk` file without the store | pending | — |
+| 3 | Push notifications | Rehearsal reminders and chat messages while the app is closed | pending | — |
+
+### Open questions
+- [ ] Is an APK needed at all once members can install from the browser?
+
+### Risks
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| Members see an old version after a deploy | Medium | Confusing UI | Cache name changes with every static-file change; static file names are content-hashed |
+| Private data left on a shared phone | Low | Privacy | Only static files and the offline page are cached, never pages |
+| iPhone has no install prompt | High | Fewer installs on iOS | Visible "Share → Add to Home Screen" hint on iPhone |

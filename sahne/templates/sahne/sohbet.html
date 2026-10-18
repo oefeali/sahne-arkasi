@@ -1,0 +1,39 @@
+{% extends 'sahne/base.html' %}
+{% block baslik %}Sohbet{% endblock %}
+
+{% block icerik %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <span class="sa-overline">{{ aktif_topluluk.ad }}</span>
+        <h1 class="h3 mt-2 mb-3">Topluluk Sohbeti</h1>
+
+        <div class="card sa-sohbet">
+            <div class="sa-sohbet-liste" id="sohbetListe" role="log" aria-label="Mesajlar" tabindex="0"
+                 data-yeni-url="{% url 'sahne:sohbet_yeni' %}" data-son="{{ son_id }}">
+                <p class="text-muted small text-center my-auto{% if mesajlar %} d-none{% endif %}" id="sohbetBos">
+                    <i class="bi bi-chat-dots d-block fs-3 text-gold mb-1" aria-hidden="true"></i>
+                    Henüz mesaj yok. İlk sözü sen söyle!
+                </p>
+                {% include 'sahne/_mesajlar.html' %}
+            </div>
+
+            <div class="card-footer" id="mesaj-yaz">
+                {% if ziyaretci %}
+                <p class="small text-muted mb-0"><i class="bi bi-eye" aria-hidden="true"></i> Ziyaretçi modunda mesajlar okunabilir, yazılamaz.</p>
+                {% else %}
+                <form method="post" id="sohbetFormu" novalidate>
+                    {% csrf_token %}
+                    {% for hata in form.non_field_errors %}<div class="text-crimson small mb-2" role="alert">{{ hata }}</div>{% endfor %}
+                    {% for hata in form.metin.errors %}<div class="text-crimson small mb-2" role="alert">{{ hata }}</div>{% endfor %}
+                    <label for="{{ form.metin.id_for_label }}" class="visually-hidden">{{ form.metin.label }}</label>
+                    <div class="d-flex gap-2 align-items-end">
+                        {{ form.metin }}
+                        <button type="submit" class="btn btn-gold" aria-label="Gönder"><i class="bi bi-send" aria-hidden="true"></i></button>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -17,6 +17,8 @@ Plan rehearsals, collect RSVPs, share versioned scripts, drill your own lines, a
 ### 🎭 [**Live demo → sahne-arkasi.onrender.com**](https://sahne-arkasi.onrender.com)
 
 Press **“Ziyaretçi olarak gez”** (browse as guest) — no sign-up, no password, read-only.
+📱 **Install it as an app:** Android/desktop Chrome or Edge — *“Uygulamayı yükle”* at the bottom of the page (or the browser menu →
+*Install app*); iPhone — Safari *Share → Add to Home Screen*.
 <sub>Free hosting: after a quiet period the first load can take about a minute while the server wakes up, and the demo data is rebuilt on
 every start (accounts created there are wiped when it restarts).
 Typing the address on a phone? Use a plain `i`: `sahne-arkasi`, not `sahne-arkası` — a wrong address shows a bare “Not Found”.</sub>
@@ -47,6 +49,8 @@ changes**, **characters**, and a **crew**.
 | 🌳 **Character tree** | Script → cluster → character, with actor assignment and shared or **private** notes. Live search, "only mine" filter, collapsible branches. |
 | 🛠️ **Crew board** | Kanban-style task board (costume, set, lights, sound, props…) with owners, due dates and overdue highlighting. |
 | 🔔 **Reminders** | In-app alerts, browser notifications, **per-recipient e-mail reminders that never duplicate**, and a private **iCal subscription** URL for Google/Apple/Outlook calendars. |
+| 💬 **Troupe chat** | One chat room per troupe: new messages appear within seconds without reloading, the author or a director can delete a message, sending is rate-limited, and guests can read but not post. |
+| 📱 **Installable app** | A **PWA**: install it on the phone's home screen, it opens full-screen with its own icon, keeps static files cached for speed and shows an offline page — no app store. Private pages are never stored on the device. |
 | 👀 **Guest mode** | Public demo sites can offer a one-click **read-only guest login** (no password to share). The guest can browse every screen, while all writes, account pages and the invite code are blocked **server-side**. |
 | 🔐 **Accounts** | Registration, login with **brute-force lockout**, password reset by e-mail, profile, and self-service **account deletion** (KVKK/GDPR-style). |
 
@@ -139,6 +143,7 @@ erDiagram
     TOPLULUK ||--o{ PROVA : owns
     TOPLULUK ||--o{ DUYURU : owns
     TOPLULUK ||--o{ GOREV : owns
+    TOPLULUK ||--o{ MESAJ : "chat"
     SENARYO ||--o{ SENARYO_SURUM : "snapshots"
     SENARYO ||--o{ KARAKTER : has
     KARAKTER ||--o{ KARAKTER_NOTU : "notes"
@@ -194,7 +199,7 @@ sahne_arkasi/settings/   base · dev · prod · test (12-factor, env-driven)
 sahne/
   models.py              Topluluk, Uyelik, Senaryo(+Surum), Prova, Yoklama, Karakter(+Notu), Duyuru, Gorev
   middleware.py          active troupe / role resolution
-  views/                 hesap · topluluk · panel · prova · senaryo · karakter · duyuru · gorev · sayfalar
+  views/                 hesap · topluluk · panel · prova · senaryo · karakter · duyuru · gorev · sohbet · sayfalar (+ PWA)
   diff.py replikler.py   word-level diff engine · script speech parser
   ical.py cakisma.py     RFC 5545 feed · rehearsal conflict detection
   management/commands/   demo_veri · prova_hatirlat
