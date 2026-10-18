@@ -5,7 +5,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from sahne.models import Prova, Yoklama
+from sahne.models import Karakter, Prova, Senaryo, Yoklama
 from tests.conftest import istemci
 
 
@@ -37,6 +37,46 @@ class TestModel:
     def test_uzak_gelecek_yaklasan_degildir(self, topluluk, yonetmen):
         p = Prova.objects.create(topluluk=topluluk, baslik='Uzak', tarih=gun(20), saat=time(10, 0))
         assert not p.yaklasiyor_mu
+
+
+class TestSahneKadrosu:
+    """GR-01: prova formu, seçilen sahnede konuşan karakterlerin oyuncularını önerir."""
+
+    def sahne_verisi(self, c, url=None):
+        yanit = c.get(url or reverse('sahne:prova_olustur'))
+        assert b'id="sahne-verisi"' in yanit.content and b'id="sahneSec"' in yanit.content
+        return yanit.context['form'].sahne_verisi()
+
+    def test_sahnedeki_karakterlerin_oyunculari_onerilir(self, yonetmen_c, senaryo, karakter, oyuncu2):
+        Karakter.objects.create(senaryo=senaryo, ad='Ferit', oyuncu=oyuncu2)
+        Karakter.objects.create(senaryo=senaryo, ad='Kemal')           # henüz oyuncusu yok
+        assert self.sahne_verisi(yonetmen_c) == {senaryo.pk: [{
+            'baslik': '1. PERDE — 1. SAHNE',
+            'oyuncular': [karakter.oyuncu_id, oyuncu2.pk],
+            'oyuncusuz': ['Kemal'],
+        }]}
+
+    def test_karakteri_olmayan_konusmaci_oyuncusuz_sayilir(self, yonetmen_c, senaryo, karakter):
+        sahne = self.sahne_verisi(yonetmen_c)[senaryo.pk][0]
+        assert sahne['oyuncular'] == [karakter.oyuncu_id]
+        assert sahne['oyuncusuz'] == ['FERİT', 'KEMAL']
+
+    def test_kadroda_secilemeyen_uye_onerilmez(self, yonetmen_c, yonetmen, senaryo):
+        Karakter.objects.create(senaryo=senaryo, ad='Nuray', oyuncu=yonetmen)  # yönetmenler katılımcı listesinde yok
+        assert self.sahne_verisi(yonetmen_c)[senaryo.pk][0]['oyuncular'] == []
+
+    def test_metinsiz_ve_basliksiz_senaryolar_atlanir(self, yonetmen_c, topluluk):
+        Senaryo.objects.create(topluluk=topluluk, baslik='Yalnız dosya', icerik='')
+        Senaryo.objects.create(topluluk=topluluk, baslik='Başlıksız', icerik='AYŞE\nMerhaba.\n\nMEHMET\nSelam.')
+        assert self.sahne_verisi(yonetmen_c) == {}
+
+    def test_baska_toplulugun_senaryosu_gorunmez(self, yonetmen_c, senaryo, diger):
+        veri = self.sahne_verisi(yonetmen_c)
+        assert senaryo.pk in veri and diger['senaryo'].pk not in veri
+
+    def test_duzenleme_formunda_da_var(self, yonetmen_c, prova, karakter):
+        url = reverse('sahne:prova_duzenle', args=[prova.pk])
+        assert self.sahne_verisi(yonetmen_c, url)[prova.senaryo_id][0]['oyuncular'] == [karakter.oyuncu_id]
 
 
 class TestOlusturma:

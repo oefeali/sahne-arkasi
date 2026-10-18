@@ -41,7 +41,7 @@ changes**, **characters**, and a **crew**.
 | | |
 |---|---|
 | 🏛️ **Multi-troupe by design** | Every troupe is an isolated tenant with its own data. A person can be a director in one troupe and an actor in another; roles (director / actor / crew) are **per troupe**. Members join with an invite code. |
-| 📅 **Rehearsal calendar + RSVP** | Date, time *range*, venue and cast. Actors answer *yes / maybe / no* (with a note); directors see a live summary. **Conflict detection** (same venue or same actors at overlapping times) and **weekly repeat** for series. Month grid with a mobile agenda view. |
+| 📅 **Rehearsal calendar + RSVP** | Date, time *range*, venue and cast. Actors answer *yes / maybe / no* (with a note); directors see a live summary. **Conflict detection** (same venue or same actors at overlapping times) and **weekly repeat** for series. **Scene-based call:** pick "Act 1 — Scene 2" and the actors of everyone who speaks in it are ticked (uncast characters are named). Month grid with a mobile agenda view. |
 | 📜 **Versioned scripts** | Text **and file** are snapshotted on every save. Compare any two versions with a fast, **word-level diff** (unchanged stretches collapsed), download old files, and **restore** a previous version (recorded as a new one — history is never lost). |
 | 🎭 **"My lines"** | The script text is parsed into speeches. Actors see **only their own lines**, each with the **cue** (previous speaker's last line) — a built-in line-learning mode. |
 | 🌳 **Character tree** | Script → cluster → character, with actor assignment and shared or **private** notes. Live search, "only mine" filter, collapsible branches. |
@@ -204,7 +204,7 @@ docs/                    architecture, deployment, roadmap, screenshots
 
 ## Documentation
 
-[Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) · [Security audit](docs/SECURITY_AUDIT.md) · [Roadmap](docs/ROADMAP.md) ·
+[Architecture](docs/ARCHITECTURE.md) · [Deployment](docs/DEPLOYMENT.md) · [Security audit](docs/SECURITY_AUDIT.md) · [Requirements](docs/REQUIREMENTS.md) · [Roadmap](docs/ROADMAP.md) ·
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 ## License

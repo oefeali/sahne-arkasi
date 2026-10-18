@@ -41,7 +41,7 @@ Slack, Trello, Notion gibi genel araçlar *tiyatro dilini* konuşmaz.
 | | |
 |---|---|
 | 🏛️ **Çok topluluklu yapı** | Her topluluk kendi verisiyle yalıtılmış bir kiracıdır. Aynı kişi bir toplulukta yönetmen, diğerinde oyuncu olabilir; roller (yönetmen / oyuncu / teknik ekip) **topluluk bazlıdır**. Üyeler davet koduyla katılır. |
-| 📅 **Prova takvimi + yoklama** | Tarih, saat *aralığı*, mekân ve kadro. Oyuncular *katılıyorum / belki / katılamıyorum* der (nottan da bırakabilir); yönetmen canlı özet görür. **Çakışma denetimi** (aynı mekân veya aynı oyuncular) ve seriler için **haftalık tekrar**. Aylık takvim ve mobilde ajanda görünümü. |
+| 📅 **Prova takvimi + yoklama** | Tarih, saat *aralığı*, mekân ve kadro. Oyuncular *katılıyorum / belki / katılamıyorum* der (nottan da bırakabilir); yönetmen canlı özet görür. **Çakışma denetimi** (aynı mekân veya aynı oyuncular) ve seriler için **haftalık tekrar**. **Sahne bazlı çağrı:** "1. Perde — 2. Sahne"yi seçin, o sahnede konuşan karakterlerin oyuncuları işaretlensin (oyuncusu atanmamış karakterler adıyla gösterilir). Aylık takvim ve mobilde ajanda görünümü. |
 | 📜 **Sürümlü senaryo** | Metin **ve dosya** her kayıtta sürüme alınır. İki sürümü hızlı, **kelime düzeyinde diff** ile karşılaştırın (değişmeyen bölümler katlanır), eski dosyaları indirin, eski bir sürüme **geri dönün** (yeni sürüm olarak kaydedilir — geçmiş asla kaybolmaz). |
 | 🎭 **Repliklerim** | Senaryo metni konuşmalara ayrıştırılır. Oyuncu yalnızca **kendi repliklerini**, her birinin **tetikleyen önceki replikiyle** görür; yerleşik bir ezber modu. |
 | 🌳 **Karakter ağacı** | Oyun → küme → karakter hiyerarşisi; oyuncu ataması, paylaşımlı veya **özel** notlar. Canlı arama, "yalnızca benimkiler" filtresi, daraltılabilir dallar. |
@@ -176,7 +176,7 @@ python manage.py prova_hatirlat --saat 24        # önizleme için --dry-run
 
 ## Belgeler
 
-[Mimari](docs/ARCHITECTURE.md) · [Yayına alma](docs/DEPLOYMENT.md) · [Güvenlik denetimi](docs/SECURITY_AUDIT.md) · [Yol haritası](docs/ROADMAP.md) ·
+[Mimari](docs/ARCHITECTURE.md) · [Yayına alma](docs/DEPLOYMENT.md) · [Güvenlik denetimi](docs/SECURITY_AUDIT.md) · [Gereksinimler](docs/REQUIREMENTS.md) · [Yol haritası](docs/ROADMAP.md) ·
 [Katkı](CONTRIBUTING.md) · [Değişiklik günlüğü](CHANGELOG.md) · [Üçüncü taraf bildirimleri](THIRD_PARTY_NOTICES.md)
 
 ## Lisans

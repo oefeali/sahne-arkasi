@@ -7,6 +7,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 
 from sahne import demo_icerik as veri
+from sahne.forms import ProvaFormu
 from sahne.models import (
     Duyuru,
     Gorev,
@@ -125,6 +126,17 @@ class TestIcerik:
             if not any(b.benim for b in bloklar):
                 eksik.append((k.senaryo.baslik, k.ad))
         assert eksik == []
+
+    def test_demo_sahnelerinin_kadro_onerisi_rol_dagilimiyla_ayni(self, demo):
+        """GR-01 başarı ölçütü: önerilen oyuncular rol dağılımıyla aynı; yalnızca gerçekten oyuncusuz karakterler bildirilir."""
+        atanmamis = {k[0] for s in veri.SENARYOLAR for k in s['karakterler']} - {k for _, k, _ in veri.ROL_DAGILIMI}
+        oneri = ProvaFormu(topluluk=Topluluk.objects.get()).sahne_verisi()
+        for senaryo in Senaryo.objects.all():
+            sahneler = oneri[senaryo.pk]
+            atanan = set(senaryo.karakterler.exclude(oyuncu=None).values_list('oyuncu_id', flat=True))
+            assert len(sahneler) >= 2 and all(s['oyuncular'] for s in sahneler)
+            assert set().union(*(s['oyuncular'] for s in sahneler)) == atanan
+            assert set().union(*(s['oyuncusuz'] for s in sahneler)) <= atanmamis
 
     def test_demo_metinleri_gercek_kisi_veya_telifli_eser_icermez(self, demo):
         yasak = ('Shakespeare', 'Çehov', 'Haldun Taner', 'Ebru', 'Hoca')

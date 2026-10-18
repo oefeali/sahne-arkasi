@@ -3,6 +3,15 @@
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — 2026-10-19
+
+### Added
+- **Scene-based rehearsal call** ([GR-01](docs/REQUIREMENTS.md#gr-01--scene-based-rehearsal-call)): on the rehearsal form the director picks a
+  scene of the chosen script (from its act/scene headings) and the actors of every character who speaks in it are ticked; existing ticks are
+  kept and characters without an actor are named. Works on create and edit; without JavaScript the form behaves as before.
+- [Requirements](docs/REQUIREMENTS.md) document (problem, users, hypothesis, metrics, scope, milestones, risks) and per-milestone sprint plans
+  in `docs/plans/`.
+
 ## [1.0.2] — 2026-10-17
 
 ### Changed

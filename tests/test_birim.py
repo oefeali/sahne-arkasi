@@ -15,6 +15,7 @@ from sahne.replikler import (
     bloklara_ayir,
     konusmaci_eslesiyor_mu,
     replikleri_isaretle,
+    sahnelere_ayir,
     tr_buyuk,
 )
 from sahne.validators import senaryo_dosyasi_dogrula
@@ -136,6 +137,42 @@ class TestReplikler:
         # Başlık yok; ilk blok gerçek bir konuşma
         bloklar = replikleri_isaretle('NURAY\nİlk söz.\n\nKEMAL\nİkinci.', ['Nuray'])
         assert bloklar[0].benim
+
+
+class TestSahneler:
+    def test_sahnelere_ayirma(self):
+        metin = (
+            'OYUN\nKapak sayfası\n\n1. PERDE — 1. SAHNE\nBir kulis.\n\nNURAY\nA.\n\nFERİT\nB.\n\nNURAY\nC.'
+            '\n\n1. PERDE — 2. SAHNE\nAynı yer.\n\nKEMAL\nD.'
+        )
+        assert sahnelere_ayir(metin) == [
+            ('1. PERDE — 1. SAHNE', ['NURAY', 'FERİT']),     # sırayla, tekrarsız; kapak konuşmacı değil
+            ('1. PERDE — 2. SAHNE', ['KEMAL']),
+        ]
+
+    def test_perde_altindaki_sahne_perdeyle_adlandirilir(self):
+        metin = (
+            'BİRİNCİ PERDE\n\n1. SAHNE\nOda.\n\nAYŞE\nA.\n\n2. SAHNE\nBahçe.\n\nMEHMET\nB.'
+            '\n\nİKİNCİ PERDE\n\n1. SAHNE\nYol.\n\nAYŞE\nC.'
+        )
+        assert [b for b, _ in sahnelere_ayir(metin)] == [
+            'BİRİNCİ PERDE — 1. SAHNE', 'BİRİNCİ PERDE — 2. SAHNE', 'İKİNCİ PERDE — 1. SAHNE',
+        ]
+
+    def test_birlesik_basliktan_sonraki_sahne_ayni_perdede(self):
+        metin = '1. PERDE — 1. SAHNE\nOda.\n\nAYŞE\nA.\n\n2. SAHNE\nBahçe.\n\nMEHMET\nB.'
+        assert [b for b, _ in sahnelere_ayir(metin)] == ['1. PERDE — 1. SAHNE', '1. PERDE — 2. SAHNE']
+
+    def test_yalnizca_perde_basligi_bir_sahnedir(self):
+        assert sahnelere_ayir('PERDE 1\n\nAYŞE\nA.') == [('PERDE 1', ['AYŞE'])]
+
+    def test_basliktan_onceki_konusma_atlanir(self):
+        metin = 'AYŞE\nÖnsöz.\n\nMEHMET\nSelam.\n\n1. SAHNE\nOda.\n\nKEMAL\nA.'
+        assert sahnelere_ayir(metin) == [('1. SAHNE', ['KEMAL'])]
+
+    def test_basliksiz_ve_bos_metin_sahnesizdir(self):
+        assert sahnelere_ayir('AYŞE\nMerhaba.\n\nMEHMET\nSelam.') == []
+        assert sahnelere_ayir('') == [] and sahnelere_ayir(None) == []
 
 
 class TestIcal:

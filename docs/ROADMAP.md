@@ -14,16 +14,21 @@ The original prototype (single global troupe, self-selectable director role, no 
 - **UX & accessibility:** equal-width calendar and mobile agenda, visible keyboard focus on all buttons, skip link, semantic landmarks,
   custom 404/500, KVKK privacy page, no CDN calls.
 
+## v1.0.1 – v1.1 — shipped
+
+- **1.0.1:** security audit — shared rate-limit store (database cache), strict Content-Security-Policy, lockout hardening, mobile fixes.
+- **1.1:** scene-based rehearsal call — requirement [GR-01](REQUIREMENTS.md#gr-01--scene-based-rehearsal-call), milestone 1.
+
 ## Next
+
+Ideas become requirements in [REQUIREMENTS.md](REQUIREMENTS.md) (problem, metrics, scope, milestones) before they are planned and built.
 
 | Idea | Why |
 |------|-----|
+| Scene-aware scripts — next milestones of [GR-01](REQUIREMENTS.md#gr-01--scene-based-rehearsal-call) | Rehearsals remember their scene; a scene breakdown shows who appears where |
 | Web Push (service worker) | Reminders when the tab is closed — the current browser notifications only fire while the app is open |
-| Shared rate-limit store (Redis/DB) | Make login/invite throttling global across workers |
 | S3-compatible media backend | Persistent script files on hosts without a disk |
-| Content-Security-Policy | Remove the few inline styles and add a strict CSP |
 | REST/JSON API (+ token auth) | Mobile clients, integrations |
-| Scene-aware scripts | Link rehearsals to acts/scenes and auto-suggest the cast from the characters in that scene |
 | Understudies / double-casting | Multiple actors per character |
 | Prop & costume inventory, budget | Grow the crew board into full production management |
 | English UI (i18n) | Translate the interface; domain code stays Turkish, documented in the glossary |

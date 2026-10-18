@@ -30,6 +30,7 @@ from .models import (
     Uyelik,
     Yoklama,
 )
+from .replikler import konusmaci_eslesiyor_mu, sahnelere_ayir
 from .validators import izinli_uzantilar_metni
 
 
@@ -351,6 +352,39 @@ class ProvaFormu(BootstrapFormMixin, forms.ModelForm):
             del self.fields['tekrar_hafta']
         _metin_siniri(self, aciklama=5000)
         self._bootstrap_uygula()
+
+    def sahne_verisi(self):
+        """
+        Kadro önerisi (GR-01): {senaryo_id: [{baslik, oyuncular, oyuncusuz}]}.
+
+        `oyuncular`: sahnede konuşan karakterleri canlandıran ve bu formda
+        seçilebilen üyeler; `oyuncusuz`: oyuncusu atanmamış karakterler ve
+        karakter kaydı olmayan konuşmacılar. Yalnızca etkin topluluğun verisi.
+        """
+        secilebilir = set(self.fields['katilimcilar'].queryset.values_list('pk', flat=True))
+        veri = {}
+        for senaryo in self.topluluk.senaryolar.exclude(icerik='').prefetch_related('karakterler'):
+            karakterler = list(senaryo.karakterler.all())
+            sahneler = []
+            for baslik, konusmacilar in sahnelere_ayir(senaryo.icerik):
+                oyuncular, oyuncusuz = [], []
+                for konusmaci in konusmacilar:
+                    eslesen = [k for k in karakterler if konusmaci_eslesiyor_mu(konusmaci, k.ad)]
+                    if not eslesen:
+                        oyuncusuz.append(konusmaci)
+                    for k in eslesen:
+                        if k.oyuncu_id is None:
+                            oyuncusuz.append(k.ad)
+                        elif k.oyuncu_id in secilebilir:
+                            oyuncular.append(k.oyuncu_id)
+                sahneler.append({
+                    'baslik': baslik,
+                    'oyuncular': list(dict.fromkeys(oyuncular)),
+                    'oyuncusuz': list(dict.fromkeys(oyuncusuz)),
+                })
+            if sahneler:
+                veri[senaryo.pk] = sahneler
+        return veri
 
     def clean(self):
         temiz = super().clean()

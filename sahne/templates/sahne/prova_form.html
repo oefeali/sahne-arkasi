@@ -29,6 +29,16 @@
 
                     {% include 'sahne/_form_alani.html' with alan=form.senaryo %}
 
+                    {# Sahneye göre kadro önerisi (GR-01): JS ile açılır; adı olmadığı için gönderilmez #}
+                    <div class="mb-3 d-none" id="sahneKutu">
+                        <label for="sahneSec" class="form-label">Sahne <span class="text-muted small">— kadroyu öner</span></label>
+                        <select id="sahneSec" class="form-select">
+                            <option value="">Sahne seçin…</option>
+                        </select>
+                        <div class="form-text" id="sahneBilgi" aria-live="polite">Seçtiğiniz sahnede konuşan karakterlerin oyuncuları katılımcı olarak işaretlenir; listeyi yine değiştirebilirsiniz.</div>
+                    </div>
+                    {{ form.sahne_verisi|json_script:"sahne-verisi" }}
+
                     <fieldset class="mb-3">
                         <legend class="form-label">{{ form.katilimcilar.label }}</legend>
                         <div class="card">

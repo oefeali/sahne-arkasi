@@ -25,6 +25,7 @@ _PARANTEZ = re.compile(r'\([^)]*\)')
 _BASLIK = re.compile(
     r'^\s*(?:\d+\s*\.\s*)?(?:PERDE|SAHNE|TABLO|BÖLÜM|BİRİNCİ|İKİNCİ|ÜÇÜNCÜ|DÖRDÜNCÜ)\b', re.IGNORECASE
 )
+_PERDE = re.compile(r'\bPERDE\b', re.IGNORECASE)
 
 
 def tr_buyuk(metin):
@@ -94,6 +95,28 @@ def konusmaci_eslesiyor_mu(konusmaci, karakter_adi):
         konusmaci_kelimeleri <= karakter_kelimeleri
         or karakter_kelimeleri <= konusmaci_kelimeleri
     )
+
+
+def sahnelere_ayir(icerik):
+    """
+    Metni perde/sahne başlıklarına böler: [(başlık, [konuşmacılar]), ...].
+
+    "2. SAHNE" gibi perdesiz başlıklar son perdenin adıyla birleştirilir; ilk
+    başlıktan önceki konuşmalar ve konuşmasız bölümler (ör. perde başlığının
+    hemen ardından gelen sahne başlığı) atlanır. Başlıksız metin → [].
+    """
+    sahneler, perde = [], ''
+    for blok in bloklara_ayir(icerik):
+        if blok.tur == 'anlatim' and _BASLIK.match(blok.satirlar[0]):
+            baslik = ' '.join(blok.satirlar[0].split())
+            if _PERDE.search(baslik):
+                perde = re.split(r'\s+[—–-]\s+', baslik)[0]   # "1. PERDE — 1. SAHNE" → "1. PERDE"
+            elif perde:
+                baslik = f'{perde} — {baslik}'
+            sahneler.append((baslik, []))
+        elif blok.tur == 'konusma' and sahneler and blok.konusmaci not in sahneler[-1][1]:
+            sahneler[-1][1].append(blok.konusmaci)
+    return [s for s in sahneler if s[1]]
 
 
 def replikleri_isaretle(icerik, karakter_adlari):

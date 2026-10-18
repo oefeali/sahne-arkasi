@@ -19,6 +19,7 @@
         onayFormlariniBagla();
         kopyalaDugmeleriniBagla();
         karakterAgaciniBagla();
+        sahneKadrosunuBagla();
     });
 
     /* --- Yerel tarih anahtarı (UTC değil): gün değişimi yerel saate göre --- */
@@ -223,5 +224,45 @@
         var ac = document.getElementById('dallariAc');
         if (kapat) { kapat.addEventListener('click', function () { dallar.forEach(function (d) { d.open = false; }); }); }
         if (ac) { ac.addEventListener('click', function () { dallar.forEach(function (d) { d.open = true; }); }); }
+    }
+
+    /* --- Prova formu: seçilen sahnede konuşanların oyuncularını işaretle (GR-01) --- */
+    function sahneKadrosunuBagla() {
+        var secim = document.getElementById('sahneSec');
+        var senaryo = document.getElementById('id_senaryo');
+        var veriEl = document.getElementById('sahne-verisi');
+        if (!secim || !senaryo || !veriEl) { return; }
+        var veri;
+        try { veri = JSON.parse(veriEl.textContent) || {}; }
+        catch (e) { return; }
+        var kutu = document.getElementById('sahneKutu');
+        var bilgi = document.getElementById('sahneBilgi');
+        var varsayilan = bilgi.textContent;
+
+        function sahneler() { return veri[senaryo.value] || []; }
+
+        function doldur() {
+            secim.length = 1;   // yalnızca "Sahne seçin…" kalsın
+            sahneler().forEach(function (s, i) { secim.add(new Option(s.baslik, String(i))); });
+            kutu.classList.toggle('d-none', !sahneler().length);
+            bilgi.textContent = varsayilan;
+        }
+
+        secim.addEventListener('change', function () {
+            var s = sahneler()[secim.value];
+            if (!s) { bilgi.textContent = varsayilan; return; }
+            var yeni = 0;
+            s.oyuncular.forEach(function (id) {
+                var kutucuk = document.querySelector('input[name="katilimcilar"][value="' + Number(id) + '"]');
+                if (kutucuk && !kutucuk.checked) { kutucuk.checked = true; yeni++; }
+            });
+            var mesaj = s.oyuncular.length
+                ? 'Bu sahnenin ' + s.oyuncular.length + ' oyuncusu işaretli (' + yeni + ' yeni).'
+                : 'Bu sahnede işaretlenecek oyuncu yok.';
+            if (s.oyuncusuz.length) { mesaj += ' Oyuncusu atanmamış: ' + s.oyuncusuz.join(', ') + '.'; }
+            bilgi.textContent = mesaj;
+        });
+        senaryo.addEventListener('change', doldur);
+        doldur();
     }
 })();
