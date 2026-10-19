@@ -20,6 +20,7 @@
     --sa-gold-dim: rgba(201, 162, 75, 0.30);
     --sa-crimson: #8c1d2c;
     --sa-crimson-bright: #b8313f;
+    --sa-crimson-text: #e0646f;   /* koyu zeminde metin için (≥ 4.5:1) */
 
     /* Metin */
     --sa-text: #efe7d6;          /* afiş kâğıdı beyazı */
@@ -72,7 +73,7 @@ h1, h2, h3, h4, h5, .sa-display {
 .sa-display { line-height: 1.04; }
 
 .text-gold { color: var(--sa-gold) !important; }
-.text-crimson { color: var(--sa-crimson-bright) !important; }
+.text-crimson { color: var(--sa-crimson-text) !important; }
 .text-muted, .text-secondary { color: var(--sa-text-muted) !important; }
 
 /* Oyma majüskül üst-etiket */
@@ -262,7 +263,7 @@ a { text-decoration: none; color: var(--sa-gold); }
 /* Kızıl uyarı butonu (yıkıcı eylem) */
 .btn-crimson {
     background: transparent;
-    color: var(--sa-crimson-bright);
+    color: var(--sa-crimson-text);
     border: 1px solid rgba(184, 49, 63, 0.55);
 }
 .btn-crimson::before {
@@ -294,7 +295,7 @@ a { text-decoration: none; color: var(--sa-gold); }
     color: var(--sa-text);
     padding: 0.65rem 0.9rem;
 }
-.form-control::placeholder { color: rgba(156,146,133,0.7); }
+.form-control::placeholder { color: var(--sa-text-muted); }
 /* iOS yakınlaştırmasın */
 @media (max-width: 767.98px) {
     .form-control-sm, .form-select-sm { font-size: 16px; }
