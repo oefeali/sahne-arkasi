@@ -37,11 +37,85 @@
         <a class="navbar-brand" href="{% url 'sahne:dashboard' %}">
             <img src="{% static 'sahne/img/logo.svg' %}" alt="" width="30" height="30" class="sa-mark"> SAHNE ARKASI
         </a>
-        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
-                data-bs-target="#anaMenu" aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat{% if okunmamis_mesaj %} (okunmamış mesaj var){% endif %}">
-            <span class="navbar-toggler-icon"></span>
-            {% if okunmamis_mesaj %}<span class="sa-nokta" aria-hidden="true"></span>{% endif %}
-        </button>
+        {# Zil + avatar telefonda da başlıkta; geniş ekranda bölüm listesinden sonra (order-xl-last). Menüyü telefonda alt çubuktaki "Daha fazla" açar. #}
+        <div class="d-flex align-items-center gap-2 gap-xl-3 ms-auto ms-xl-3 sa-nav-ikonlar order-xl-last">
+            {% if aktif_topluluk %}
+            <!-- Bildirim menüsü -->
+            <div class="dropdown">
+                <button type="button" class="btn btn-text position-relative p-1" title="Bildirimler" aria-label="Bildirimler"
+                        data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                    <i class="bi bi-bell fs-5 text-gold" aria-hidden="true"></i>
+                    {% if yaklasan_prova_sayisi %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge text-bg-danger">
+                        {{ yaklasan_prova_sayisi }}<span class="visually-hidden">yaklaşan prova</span>
+                    </span>
+                    {% endif %}
+                </button>
+                <div class="dropdown-menu dropdown-menu-end dropdown-menu-dark sa-bildirim-menu p-0">
+                    <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                        <span class="sa-overline mb-0">Bildirimler</span>
+                        {% if yaklasan_prova_sayisi %}<span class="badge text-bg-danger">{{ yaklasan_prova_sayisi }} yaklaşan</span>{% endif %}
+                    </div>
+                    <div class="sa-bildirim-liste">
+                        {% for prova in yaklasan_provalar %}
+                        <a class="dropdown-item d-flex gap-2 align-items-start py-2" href="{% url 'sahne:prova_detay' prova.pk %}">
+                            <i class="bi bi-clock-history text-gold mt-1" aria-hidden="true"></i>
+                            <span class="flex-grow-1 sa-wrap">
+                                <span class="d-block fw-semibold text-white">{{ prova.baslik }}</span>
+                                <span class="d-block small text-muted">{{ prova.tarih|date:"d M" }} · {{ prova.saat|time:"H:i" }}{% if prova.yer %} · {{ prova.yer }}{% endif %}</span>
+                                <span class="d-block small text-crimson" data-prova-baslangic="{{ prova.baslangic|date:'c' }}"></span>
+                            </span>
+                        </a>
+                        {% empty %}
+                        <div class="px-3 py-4 text-center text-muted small">
+                            <i class="bi bi-bell-slash d-block fs-4 mb-1 text-gold" aria-hidden="true"></i>
+                            Yaklaşan prova yok.
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="border-top">
+                        <button type="button" id="bildirimIzin" class="dropdown-item d-flex align-items-center gap-2 py-2">
+                            <i class="bi bi-app-indicator text-gold" aria-hidden="true"></i> <span id="bildirimIzinMetin">Tarayıcı bildirimlerini aç</span>
+                        </button>
+                        <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'sahne:prova_takvim' %}">
+                            <i class="bi bi-calendar3 text-gold" aria-hidden="true"></i> Takvime git
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Kullanıcı menüsü -->
+            <div class="dropdown">
+                <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle"
+                   data-bs-toggle="dropdown" aria-expanded="false" aria-label="Kullanıcı menüsü">
+                    <span class="sa-avatar">{{ user|bas_harfler }}</span>
+                    <span class="d-none d-xxl-inline">
+                        <span class="d-block text-white sa-tight">{{ user.profil.goruntulenecek_ad }}</span>
+                        {% if uyelik %}<span class="badge {{ uyelik|rol_rozet }}">{{ uyelik.get_rol_display }}</span>{% endif %}
+                    </span>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+                    <li><span class="dropdown-item-text small text-muted">@{{ user.username }}</span></li>
+                    {% if yonetmen %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'sahne:prova_olustur' %}"><i class="bi bi-plus-circle" aria-hidden="true"></i> Prova Planla</a></li>
+                    <li><a class="dropdown-item" href="{% url 'sahne:senaryo_olustur' %}"><i class="bi bi-upload" aria-hidden="true"></i> Senaryo Yükle</a></li>
+                    <li><a class="dropdown-item" href="{% url 'sahne:duyuru_olustur' %}"><i class="bi bi-megaphone" aria-hidden="true"></i> Duyuru Yap</a></li>
+                    <li><a class="dropdown-item" href="{% url 'sahne:gorev_olustur' %}"><i class="bi bi-list-check" aria-hidden="true"></i> Görev Ekle</a></li>
+                    {% endif %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'sahne:profil' %}"><i class="bi bi-person-gear" aria-hidden="true"></i> Profilim</a></li>
+                    {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i> Yönetim Paneli</a></li>{% endif %}
+                    <li>
+                        <form method="post" action="{% url 'sahne:cikis' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Çıkış Yap</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
         <div class="collapse navbar-collapse" id="anaMenu">
             {% if aktif_topluluk %}
             <ul class="navbar-nav me-auto mb-2 mb-xl-0">
@@ -84,82 +158,7 @@
                         <li><a class="dropdown-item" href="{% url 'sahne:topluluk_baslangic' %}"><i class="bi bi-plus-circle" aria-hidden="true"></i> Topluluk kur / katıl</a></li>
                     </ul>
                 </div>
-
-                <!-- Bildirim menüsü -->
-                <div class="dropdown">
-                    <button type="button" class="btn btn-text position-relative p-1" title="Bildirimler" aria-label="Bildirimler"
-                            data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                        <i class="bi bi-bell fs-5 text-gold" aria-hidden="true"></i>
-                        {% if yaklasan_prova_sayisi %}
-                        <span class="position-absolute top-0 start-100 translate-middle badge text-bg-danger">
-                            {{ yaklasan_prova_sayisi }}<span class="visually-hidden">yaklaşan prova</span>
-                        </span>
-                        {% endif %}
-                    </button>
-                    <div class="dropdown-menu dropdown-menu-end dropdown-menu-dark sa-bildirim-menu p-0">
-                        <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
-                            <span class="sa-overline mb-0">Bildirimler</span>
-                            {% if yaklasan_prova_sayisi %}<span class="badge text-bg-danger">{{ yaklasan_prova_sayisi }} yaklaşan</span>{% endif %}
-                        </div>
-                        <div class="sa-bildirim-liste">
-                            {% for prova in yaklasan_provalar %}
-                            <a class="dropdown-item d-flex gap-2 align-items-start py-2" href="{% url 'sahne:prova_detay' prova.pk %}">
-                                <i class="bi bi-clock-history text-gold mt-1" aria-hidden="true"></i>
-                                <span class="flex-grow-1 sa-wrap">
-                                    <span class="d-block fw-semibold text-white">{{ prova.baslik }}</span>
-                                    <span class="d-block small text-muted">{{ prova.tarih|date:"d M" }} · {{ prova.saat|time:"H:i" }}{% if prova.yer %} · {{ prova.yer }}{% endif %}</span>
-                                    <span class="d-block small text-crimson" data-prova-baslangic="{{ prova.baslangic|date:'c' }}"></span>
-                                </span>
-                            </a>
-                            {% empty %}
-                            <div class="px-3 py-4 text-center text-muted small">
-                                <i class="bi bi-bell-slash d-block fs-4 mb-1 text-gold" aria-hidden="true"></i>
-                                Yaklaşan prova yok.
-                            </div>
-                            {% endfor %}
-                        </div>
-                        <div class="border-top">
-                            <button type="button" id="bildirimIzin" class="dropdown-item d-flex align-items-center gap-2 py-2">
-                                <i class="bi bi-app-indicator text-gold" aria-hidden="true"></i> <span id="bildirimIzinMetin">Tarayıcı bildirimlerini aç</span>
-                            </button>
-                            <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'sahne:prova_takvim' %}">
-                                <i class="bi bi-calendar3 text-gold" aria-hidden="true"></i> Takvime git
-                            </a>
-                        </div>
-                    </div>
-                </div>
                 {% endif %}
-
-                <!-- Kullanıcı menüsü -->
-                <div class="dropdown">
-                    <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle"
-                       data-bs-toggle="dropdown" aria-expanded="false" aria-label="Kullanıcı menüsü">
-                        <span class="sa-avatar">{{ user|bas_harfler }}</span>
-                        <span class="d-inline d-xl-none d-xxl-inline">
-                            <span class="d-block text-white sa-tight">{{ user.profil.goruntulenecek_ad }}</span>
-                            {% if uyelik %}<span class="badge {{ uyelik|rol_rozet }}">{{ uyelik.get_rol_display }}</span>{% endif %}
-                        </span>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
-                        <li><span class="dropdown-item-text small text-muted">@{{ user.username }}</span></li>
-                        {% if yonetmen %}
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{% url 'sahne:prova_olustur' %}"><i class="bi bi-plus-circle" aria-hidden="true"></i> Prova Planla</a></li>
-                        <li><a class="dropdown-item" href="{% url 'sahne:senaryo_olustur' %}"><i class="bi bi-upload" aria-hidden="true"></i> Senaryo Yükle</a></li>
-                        <li><a class="dropdown-item" href="{% url 'sahne:duyuru_olustur' %}"><i class="bi bi-megaphone" aria-hidden="true"></i> Duyuru Yap</a></li>
-                        <li><a class="dropdown-item" href="{% url 'sahne:gorev_olustur' %}"><i class="bi bi-list-check" aria-hidden="true"></i> Görev Ekle</a></li>
-                        {% endif %}
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{% url 'sahne:profil' %}"><i class="bi bi-person-gear" aria-hidden="true"></i> Profilim</a></li>
-                        {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i> Yönetim Paneli</a></li>{% endif %}
-                        <li>
-                            <form method="post" action="{% url 'sahne:cikis' %}">
-                                {% csrf_token %}
-                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Çıkış Yap</button>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
             </div>
         </div>
     </div>

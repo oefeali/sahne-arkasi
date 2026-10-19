@@ -25,8 +25,11 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
 - [x] 2.2 Safe areas: `viewport-fit=cover`, bar padding `env(safe-area-inset-bottom)`, body bottom padding so the footer and the last
   button are never under the bar; toasts move above the bar. Done when: browser check at 375 px (last element reachable).
   *(2026-10-19: `viewport-fit=cover` tested; top bars pad for `safe-area-inset-top`. Browser check NOT done — preview declined.)*
-- [ ] 2.3 Header on phones: brand + bell + avatar only; the long section list lives behind "Daha fazla". Done when: browser check; desktop
+- [x] 2.3 Header on phones: brand + bell + avatar only; the long section list lives behind "Daha fazla". Done when: browser check; desktop
   unchanged.
+  *(2026-10-19: bell + avatar moved out of the collapse (`order-xl-last` keeps the desktop order); the hamburger is gone because "Daha
+  fazla" opens the same menu and users without a troupe have nothing to collapse; the troupe switcher stays in the menu. Template and
+  CSS tested; browser check NOT done — preview declined.)*
 
 ### 3. Touch and forms
 - [x] 3.1 Touch targets ≥ 44 × 44 px on phones (`.btn-sm`, icon buttons, dropdown items, tabs). Done when: browser check of computed sizes.
