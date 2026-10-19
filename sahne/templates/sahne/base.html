@@ -205,6 +205,19 @@
     </div>
 </footer>
 
+{% if user.is_authenticated and aktif_topluluk %}
+{# Telefonda uygulama gibi alt sekmeler (GR-03 m4); geniş ekranda üst menü yeter #}
+{% with ad=request.resolver_match.url_name %}
+<nav class="sa-alt-sekmeler d-xl-none" aria-label="Alt sekmeler">
+    <a href="{% url 'sahne:dashboard' %}"{% if ad == 'dashboard' %} aria-current="page"{% endif %}><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Panel</span></a>
+    <a href="{% url 'sahne:prova_takvim' %}"{% if ad == 'prova_takvim' %} aria-current="page"{% endif %}><i class="bi bi-calendar3" aria-hidden="true"></i><span>Takvim</span></a>
+    <a href="{% url 'sahne:prova_listesi' %}"{% if ad == 'prova_listesi' or ad == 'prova_detay' or ad == 'prova_olustur' or ad == 'prova_duzenle' %} aria-current="page"{% endif %}><i class="bi bi-list-ul" aria-hidden="true"></i><span>Provalar</span></a>
+    <a href="{% url 'sahne:sohbet' %}"{% if ad == 'sohbet' %} aria-current="page"{% endif %}><i class="bi bi-chat-dots" aria-hidden="true"></i><span>Sohbet</span>{% if okunmamis_mesaj %}<span class="badge text-bg-danger">{% if okunmamis_mesaj > 99 %}99+{% else %}{{ okunmamis_mesaj }}{% endif %}<span class="visually-hidden"> okunmamış mesaj</span></span>{% endif %}</a>
+    <button type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu" aria-controls="anaMenu" aria-expanded="false"><i class="bi bi-three-dots" aria-hidden="true"></i><span>Daha fazla</span></button>
+</nav>
+{% endwith %}
+{% endif %}
+
 <!-- Django mesajları → toast -->
 {% if messages %}
 <div class="sa-toast-wrap" role="region" aria-label="Bildirimler">

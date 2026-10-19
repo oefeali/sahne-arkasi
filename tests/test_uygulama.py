@@ -5,6 +5,9 @@ from django.conf import settings
 from django.contrib.staticfiles import finders
 from django.urls import reverse
 
+from sahne.models import Mesaj
+from tests.conftest import istemci
+
 
 def manifest(client):
     yanit = client.get('/manifest.webmanifest')
@@ -68,3 +71,38 @@ class TestCevrimdisi:
         assert 'bağlantı' in govde.lower()
         for kisisel in (yonetmen.username, yonetmen.first_name, prova.baslik, 'Çıkış'):
             assert kisisel not in govde
+
+
+def alt_sekmeler(c, ad='sahne:dashboard'):
+    govde = c.get(reverse(ad)).content.decode()
+    if 'aria-label="Alt sekmeler"' not in govde:
+        return None
+    return govde.split('aria-label="Alt sekmeler"', 1)[1].split('</nav>', 1)[0]
+
+
+class TestAltSekmeler:
+    """GR-03 kilometre taşı 4: telefonda uygulama gibi alt sekme çubuğu."""
+
+    def test_ana_bolumler_tek_dokunusta(self, oyuncu_c):
+        cubuk = alt_sekmeler(oyuncu_c)
+        for ad in ('sahne:dashboard', 'sahne:prova_takvim', 'sahne:prova_listesi', 'sahne:sohbet'):
+            assert f'href="{reverse(ad)}"' in cubuk
+        # "Daha fazla" mevcut menüyü açar (satır içi betik yok)
+        assert 'data-bs-target="#anaMenu"' in cubuk and 'Daha fazla' in cubuk and 'onclick' not in cubuk
+
+    def test_etkin_sekme_isaretlenir(self, oyuncu_c, prova):
+        assert alt_sekmeler(oyuncu_c).count('aria-current="page"') == 1
+        cubuk = alt_sekmeler(oyuncu_c, 'sahne:prova_takvim')
+        assert f'href="{reverse("sahne:prova_takvim")}" aria-current="page"' in cubuk
+        govde = oyuncu_c.get(reverse('sahne:prova_detay', args=[prova.pk])).content.decode()
+        assert f'href="{reverse("sahne:prova_listesi")}" aria-current="page"' in govde
+        assert 'aria-current' not in alt_sekmeler(oyuncu_c, 'sahne:profil')
+
+    def test_okunmamis_rozeti(self, oyuncu_c, oyuncu2, topluluk):
+        assert 'okunmamış mesaj' not in alt_sekmeler(oyuncu_c)
+        Mesaj.objects.create(topluluk=topluluk, yazar=oyuncu2, metin='a')
+        assert '1<span class="visually-hidden"> okunmamış mesaj</span>' in alt_sekmeler(oyuncu_c)
+
+    def test_toplulugu_olmayana_ve_misafire_yok(self, client, yabanci):
+        assert alt_sekmeler(istemci(yabanci), 'sahne:topluluk_baslangic') is None
+        assert alt_sekmeler(client, 'sahne:anasayfa') is None

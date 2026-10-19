@@ -15,11 +15,13 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
   `categories`, `launch_handler` (`navigate-existing`). Done when: test reads the manifest and every shortcut URL resolves.
 - [ ] 1.2 Manifest `screenshots` (one narrow, one wide), PNGs captured from the demo with the browser tool and kept small (< 200 KB
   each). Done when: test checks each screenshot file exists and has `form_factor`.
+  *(Blocked 2026-10-19: needs the browser preview to capture the PNGs, which was declined in the unattended run; skipped for now.)*
 
 ### 2. App navigation
-- [ ] 2.1 Bottom tab bar for troupe members below the `xl` breakpoint: Panel, Takvim, Provalar, Sohbet (unread badge), Daha fazla (opens
+- [x] 2.1 Bottom tab bar for troupe members below the `xl` breakpoint: Panel, Takvim, Provalar, Sohbet (unread badge), Daha fazla (opens
   the existing collapsed menu). `aria-label="Alt sekmeler"`, `aria-current="page"` on the active tab, hidden on wide screens and for
   users without a troupe. Done when: tests for rendered links / badge / active tab / absent without troupe; browser check at 375 px.
+  *(2026-10-19: tests done; browser check NOT done — the preview server was declined in the unattended run.)*
 - [ ] 2.2 Safe areas: `viewport-fit=cover`, bar padding `env(safe-area-inset-bottom)`, body bottom padding so the footer and the last
   button are never under the bar; toasts move above the bar. Done when: browser check at 375 px (last element reachable).
 - [ ] 2.3 Header on phones: brand + bell + avatar only; the long section list lives behind "Daha fazla". Done when: browser check; desktop

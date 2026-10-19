@@ -50,7 +50,7 @@ Slack, Trello, Notion gibi genel araçlar *tiyatro dilini* konuşmaz.
 | 🛠️ **Teknik ekip panosu** | Kanban tarzı görev panosu (kostüm, dekor, ışık, ses, aksesuar…); sorumlu, son tarih ve gecikme vurgusu. |
 | 🔔 **Hatırlatmalar** | Uygulama içi uyarılar, tarayıcı bildirimleri, **kişi başına ayrı ve asla tekrarlanmayan e-posta hatırlatmaları** ve Google/Apple/Outlook takvimine abone olunabilen gizli **iCal** adresi. |
 | 💬 **Topluluk sohbeti** | Her topluluğa bir sohbet odası: yeni mesajlar sayfa yenilenmeden birkaç saniyede gelir, menüde (ve kurulu uygulamanın simgesinde) **okunmamış rozeti**, mesajı yazan ya da yönetmen silebilir, gönderim hız sınırlıdır, ziyaretçi okur ama yazamaz. |
-| 📱 **Kurulabilir uygulama** | **PWA**: telefonun ana ekranına kurulur, kendi simgesiyle tam ekran açılır, statik dosyaları hız için saklar ve bağlantı yokken çevrimdışı sayfası gösterir — mağaza gerekmez. Kişisel sayfalar cihazda asla saklanmaz. |
+| 📱 **Kurulabilir uygulama** | **PWA**: telefonun ana ekranına kurulur, kendi simgesiyle tam ekran açılır, statik dosyaları hız için saklar ve bağlantı yokken çevrimdışı sayfası gösterir — mağaza gerekmez. Telefonda **alt sekme çubuğu** (Panel, Takvim, Provalar, Sohbet, Daha fazla) ana bölümlere tek dokunuşla götürür; simgeye basılı tutunca kısayollar çıkar. Kişisel sayfalar cihazda asla saklanmaz. |
 | 👀 **Ziyaretçi modu** | Herkese açık demo sitelerinde tek tıkla, parola paylaşmadan **salt okunur ziyaretçi girişi**. Ziyaretçi tüm ekranları gezebilir; yazma işlemleri, hesap sayfaları ve davet kodu **sunucu tarafında** engellenir. |
 | 🔐 **Hesap** | Kayıt, **kaba kuvvet kilidiyle** giriş, e-postayla parola sıfırlama, profil ve kendi kendine **hesap silme** (KVKK). |
 
