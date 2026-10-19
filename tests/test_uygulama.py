@@ -106,3 +106,8 @@ class TestAltSekmeler:
     def test_toplulugu_olmayana_ve_misafire_yok(self, client, yabanci):
         assert alt_sekmeler(istemci(yabanci), 'sahne:topluluk_baslangic') is None
         assert alt_sekmeler(client, 'sahne:anasayfa') is None
+
+    def test_guvenli_alan_icin_tam_ekran_viewport(self, oyuncu_c, client):
+        # iPhone çentiği / ana ekran çubuğu: env(safe-area-inset-*) ancak viewport-fit=cover ile değer alır
+        for c, ad in [(oyuncu_c, 'sahne:dashboard'), (client, 'sahne:anasayfa')]:
+            assert 'width=device-width, initial-scale=1.0, viewport-fit=cover' in c.get(reverse(ad)).content.decode()
