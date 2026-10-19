@@ -228,7 +228,9 @@ class TestDokunmaHedefleri:
             css = f.read()
         blok = css.split('/* Dokunma hedefleri ≥ 44 px */', 1)[1].split('\n}', 1)[0]
         assert '@media (max-width: 767.98px)' in blok
-        for secici in ('.btn-sm', '.dropdown-item', '.btn-close'):
+        # .btn 42.7 px, menü bağlantıları 34 px, alt bilgi 35 px, ziyaretçi şeridi 19 px ölçüldü (375 px tarayıcı denetimi)
+        for secici in ('.btn-sm', '.dropdown-item', '.btn-close', '.btn,', '.sa-navbar .nav-link',
+                       '.sa-footer a', '.sa-ziyaretci-bar a'):
             assert secici in blok
         assert 'min-height: 44px' in blok
 

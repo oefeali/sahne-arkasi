@@ -22,7 +22,8 @@ uses [Semantic Versioning](https://semver.org/).
 - **Install invite on the panel** (GR-03 milestone 4): when the browser can install the app — or on an iPhone, where it shows the
   *Paylaş → Ana Ekrana Ekle* steps — the panel shows a short card with a *Kur* button. Closing it hides it for good on that device; the
   footer button stays as a fallback, and nothing shows inside the installed app.
-- **Thumb-sized targets** (GR-03 milestone 4): on phones small buttons, menu items and close (×) buttons are at least 44 × 44 px.
+- **Thumb-sized targets** (GR-03 milestone 4): on phones every button, the links in the *Daha fazla* menu, the footer links, the guest
+  banner's sign-up link, menu items and close (×) buttons are at least 44 px tall (checked in the browser at 375 px).
 - **App shortcuts** (GR-03 milestone 4): long-pressing the installed app's icon offers *Takvim*, *Provalar* and *Sohbet*. Tapping the
   icon while the app is open reuses that window (`launch_handler`); the manifest also gains `display_override` and `categories`.
 - **Android app link, preparation** (GR-03 milestone 2): the site now serves `/.well-known/assetlinks.json`. Once an Android package
