@@ -111,3 +111,42 @@ class TestAltSekmeler:
         # iPhone çentiği / ana ekran çubuğu: env(safe-area-inset-*) ancak viewport-fit=cover ile değer alır
         for c, ad in [(oyuncu_c, 'sahne:dashboard'), (client, 'sahne:anasayfa')]:
             assert 'width=device-width, initial-scale=1.0, viewport-fit=cover' in c.get(reverse(ad)).content.decode()
+
+
+class TestMobilKlavye:
+    """GR-03 m4 / 3.3: telefonda doğru klavye, otomatik doldurma ve Enter tuşu etiketi."""
+
+    def test_hesap_formlari_otomatik_doldurma(self, db):
+        from sahne.forms import KayitFormu, KullaniciFormu, ProfilFormu
+
+        kayit = KayitFormu().fields
+        assert kayit['ad_soyad'].widget.attrs['autocomplete'] == 'name'
+        assert kayit['email'].widget.attrs['autocomplete'] == 'email'
+        kullanici = KullaniciFormu().fields
+        assert kullanici['first_name'].widget.attrs['autocomplete'] == 'given-name'
+        assert kullanici['last_name'].widget.attrs['autocomplete'] == 'family-name'
+        assert kullanici['email'].widget.attrs['autocomplete'] == 'email'
+        assert ProfilFormu().fields['sahne_adi'].widget.attrs['autocomplete'] == 'nickname'
+
+    def test_davet_kodu_buyuk_harf_klavyesi(self):
+        from sahne.forms import ToplulukKatilFormu
+
+        attrs = ToplulukKatilFormu().fields['kod'].widget.attrs
+        assert attrs['autocapitalize'] == 'characters' and attrs['spellcheck'] == 'false'
+        assert attrs['enterkeyhint'] == 'go'
+
+    def test_prova_tekrar_sayisal_klavye(self, topluluk):
+        from sahne.forms import ProvaFormu
+
+        assert ProvaFormu(topluluk=topluluk).fields['tekrar_hafta'].widget.attrs['inputmode'] == 'numeric'
+
+    def test_sohbet_dokunmatikte_enter_yeni_satir(self):
+        # main.js dokunmatikte Enter'ı yeni satıra bırakır; klavye "Gönder" dememeli
+        from sahne.forms import MesajFormu
+
+        assert 'enterkeyhint' not in MesajFormu().fields['metin'].widget.attrs
+
+    def test_giris_sayfasi(self, client, db):
+        html = client.get(reverse('sahne:giris')).content.decode()
+        assert 'autocapitalize="none"' in html and 'spellcheck="false"' in html
+        assert 'enterkeyhint="go"' in html

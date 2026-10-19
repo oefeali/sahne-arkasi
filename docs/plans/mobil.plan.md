@@ -32,8 +32,9 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
 - [ ] 3.1 Touch targets ≥ 44 × 44 px on phones (`.btn-sm`, icon buttons, dropdown items, tabs). Done when: browser check of computed sizes.
 - [ ] 3.2 Inputs at 16 px on phones (no iOS zoom); tap feedback (`:active`), `-webkit-tap-highlight-color: transparent`. Done when: CSS
   rule present; browser check.
-- [ ] 3.3 `inputmode` / `autocomplete` / `enterkeyhint` on the forms (login, sign-up, profile, rehearsal, chat). Done when: form tests check
+- [x] 3.3 `inputmode` / `autocomplete` / `enterkeyhint` on the forms (login, sign-up, profile, rehearsal, chat). Done when: form tests check
   the widget attributes.
+  *(2026-10-19: chat keeps the default Enter key — on touch screens Enter adds a new line, so "send" would mislead.)*
 
 ### 4. Connection and motion
 - [ ] 4.1 Connection indicator: `role="status"` line "Bağlantı yok — sayfalar açılmayabilir" / "Bağlantı geri geldi" on `offline`/`online`.

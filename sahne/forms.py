@@ -84,9 +84,11 @@ def uye_etiketi(kullanici):
 class KayitFormu(BootstrapFormMixin, UserCreationForm):
     """Kayıt formu. Rol seçilemez: roller topluluk içinde yönetmence atanır."""
 
-    ad_soyad = forms.CharField(label='Ad Soyad', max_length=150)
+    ad_soyad = forms.CharField(
+        label='Ad Soyad', max_length=150, widget=forms.TextInput(attrs={'autocomplete': 'name'})
+    )
     email = forms.EmailField(
-        label='E-posta',
+        label='E-posta', widget=forms.EmailInput(attrs={'autocomplete': 'email'}),
         help_text='Parola sıfırlama ve prova hatırlatmaları için kullanılır.',
     )
 
@@ -199,6 +201,11 @@ class KullaniciFormu(BootstrapFormMixin, forms.ModelForm):
         model = User
         fields = ['first_name', 'last_name', 'email']
         labels = {'first_name': 'Ad', 'last_name': 'Soyad', 'email': 'E-posta'}
+        widgets = {
+            'first_name': forms.TextInput(attrs={'autocomplete': 'given-name'}),
+            'last_name': forms.TextInput(attrs={'autocomplete': 'family-name'}),
+            'email': forms.EmailInput(attrs={'autocomplete': 'email'}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -217,7 +224,10 @@ class ProfilFormu(BootstrapFormMixin, forms.ModelForm):
         model = Profil
         fields = ['sahne_adi', 'biyografi']
         labels = {'sahne_adi': 'Sahne adı', 'biyografi': 'Biyografi'}
-        widgets = {'biyografi': forms.Textarea(attrs={'rows': 4})}
+        widgets = {
+            'sahne_adi': forms.TextInput(attrs={'autocomplete': 'nickname'}),
+            'biyografi': forms.Textarea(attrs={'rows': 4}),
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -264,6 +274,7 @@ class ToplulukKatilFormu(BootstrapFormMixin, forms.Form):
         label='Davet kodu', max_length=20,
         widget=forms.TextInput(attrs={
             'placeholder': 'ör. K7QM2XPD', 'autocomplete': 'off',
+            'autocapitalize': 'characters', 'spellcheck': 'false', 'enterkeyhint': 'go',
             'style': 'text-transform:uppercase; letter-spacing:0.2em;',
         }),
     )
@@ -314,6 +325,7 @@ class SenaryoFormu(BootstrapFormMixin, forms.ModelForm):
 class ProvaFormu(BootstrapFormMixin, forms.ModelForm):
     tekrar_hafta = forms.IntegerField(
         label='Haftalık tekrar', min_value=0, max_value=12, initial=0, required=False,
+        widget=forms.NumberInput(attrs={'inputmode': 'numeric'}),
         help_text='Aynı prova, kaç hafta daha aynı gün ve saatte tekrarlansın? (0 = tek seferlik)',
     )
     cakismayi_yoksay = forms.BooleanField(
