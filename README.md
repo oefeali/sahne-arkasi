@@ -17,6 +17,8 @@ Plan rehearsals, collect RSVPs, share versioned scripts, drill your own lines, a
 ### 🎭 [**Live demo → sahne-arkasi.onrender.com**](https://sahne-arkasi.onrender.com)
 
 Press **“Ziyaretçi olarak gez”** (browse as guest) — no sign-up, no password, read-only.
+📱 **Android app:** a signed `.apk` (no store needed) — see [android/README.md](android/README.md).
+
 📱 **Install it as an app:** Android/desktop Chrome or Edge — *“Uygulamayı yükle”* at the bottom of the page (or the browser menu →
 *Install app*); iPhone — Safari *Share → Add to Home Screen*.
 <sub>Free hosting: after a quiet period the first load can take about a minute while the server wakes up, and the demo data is rebuilt on

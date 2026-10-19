@@ -213,7 +213,7 @@ phones**. We'll know we're right when **the browser's installability check passe
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
 | 1 | Installable web app | Home-screen icon, full-screen launch, offline page | complete (1.2.0) | [Sprint 2](plans/sprint-2.plan.md) |
-| 2 | Android APK (TWA) | An installable `.apk` file without the store | pending (asset-links file ready; APK build waits for the download approval) | — |
+| 2 | Android APK (TWA) | An installable `.apk` file without the store | complete (unreleased; APK 1.0.0 built and verified, not yet run on a phone) | [Android](plans/android.plan.md) |
 | 3 | Push notifications | Rehearsal reminders and chat messages while the app is closed | complete (unreleased; reminders need `prova_hatirlat` scheduled) | [Push](plans/push.plan.md) |
 | 4 | Feels like a real mobile app | One-tap sections, thumb-sized targets, connection indicator, richer manifest, Lighthouse ≥ 90 | complete (unreleased) | [Mobil](plans/mobil.plan.md) |
 

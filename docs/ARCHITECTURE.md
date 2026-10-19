@@ -121,6 +121,8 @@ out unsubscribes the device in the browser so a shared phone stops receiving the
 - **No font-swap shift:** `--sa-display` falls back to *Cormorant Yedek*, two `@font-face` rules over local Georgia (regular and bold)
   with `size-adjust` measured against Cormorant, and `base.html` preloads the 600 weight; a late heading font no longer re-wraps
   lines (CLS). Android has no Georgia, so there the preload does the work.
+- **Android app** (GR-03 m2): a Trusted Web Activity built with Bubblewrap from the live web manifest — no second code base;
+  recipe, signing and pitfalls in [android/README.md](../android/README.md). Package `com.oefeali.sahnearkasi`, min API 24.
 - **Android app link** (GR-03 m2 preparation): `sayfalar.android_baglantilari` serves `/.well-known/assetlinks.json` from
   `SA_ANDROID_PAKET` and `SA_ANDROID_SHA256`; with either unset it returns `[]`, so no app can claim the site by accident.
 
