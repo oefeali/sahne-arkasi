@@ -1,0 +1,87 @@
+# Plan: Mobile app — feels like a real mobile app
+
+**Source PRD**: [GR-03](../REQUIREMENTS.md#gr-03--installable-mobile-app) milestone 4
+**Complexity**: Medium (templates, CSS, `main.js`, manifest view; no migration, no new dependency)
+
+**Sprint goal:** on a phone the installed app behaves like an app — one tap to every main section, thumb-sized targets, it tells you
+when the connection drops, and it installs with shortcuts and screenshots.
+
+This plan is worked through by the unattended run on the `otomatik/mobil` branch: the first unchecked step is the next job; a step is
+ticked only when its tests, ruff and the docs are done. Each step is one small commit.
+
+## Backlog
+### 1. Manifest
+- [ ] 1.1 Manifest `shortcuts` (Takvim, Provalar, Sohbet, with the 192 px icon), `display_override` (`standalone`, `minimal-ui`),
+  `categories`, `launch_handler` (`navigate-existing`). Done when: test reads the manifest and every shortcut URL resolves.
+- [ ] 1.2 Manifest `screenshots` (one narrow, one wide), PNGs captured from the demo with the browser tool and kept small (< 200 KB
+  each). Done when: test checks each screenshot file exists and has `form_factor`.
+
+### 2. App navigation
+- [ ] 2.1 Bottom tab bar for troupe members below the `xl` breakpoint: Panel, Takvim, Provalar, Sohbet (unread badge), Daha fazla (opens
+  the existing collapsed menu). `aria-label="Alt sekmeler"`, `aria-current="page"` on the active tab, hidden on wide screens and for
+  users without a troupe. Done when: tests for rendered links / badge / active tab / absent without troupe; browser check at 375 px.
+- [ ] 2.2 Safe areas: `viewport-fit=cover`, bar padding `env(safe-area-inset-bottom)`, body bottom padding so the footer and the last
+  button are never under the bar; toasts move above the bar. Done when: browser check at 375 px (last element reachable).
+- [ ] 2.3 Header on phones: brand + bell + avatar only; the long section list lives behind "Daha fazla". Done when: browser check; desktop
+  unchanged.
+
+### 3. Touch and forms
+- [ ] 3.1 Touch targets ≥ 44 × 44 px on phones (`.btn-sm`, icon buttons, dropdown items, tabs). Done when: browser check of computed sizes.
+- [ ] 3.2 Inputs at 16 px on phones (no iOS zoom); tap feedback (`:active`), `-webkit-tap-highlight-color: transparent`. Done when: CSS
+  rule present; browser check.
+- [ ] 3.3 `inputmode` / `autocomplete` / `enterkeyhint` on the forms (login, sign-up, profile, rehearsal, chat). Done when: form tests check
+  the widget attributes.
+
+### 4. Connection and motion
+- [ ] 4.1 Connection indicator: `role="status"` line "Bağlantı yok — sayfalar açılmayabilir" / "Bağlantı geri geldi" on `offline`/`online`.
+  Done when: template has the live region; browser check with the connection cut.
+- [ ] 4.2 `prefers-reduced-motion: reduce` disables transitions/animations; `theme-color` meta for light and dark `media`. Done when: CSS
+  rule present; template test for both metas.
+
+### 5. Install
+- [ ] 5.1 Install invite card on the panel (dismissible, remembered in `localStorage` with try/catch), uses `beforeinstallprompt`; the iOS
+  hint shows in the same card on iPhone. Footer button kept as fallback. Done when: template test; browser check.
+
+### 6. Quality gate
+- [ ] 6.1 Lighthouse mobile on `/` and `/panel/` (guest): performance, accessibility, best practices ≥ 90; fix what blocks it.
+- [ ] 6.2 Docs: CHANGELOG, README / README.tr feature rows, ARCHITECTURE (navigation), GR-03 milestone 4 → complete.
+
+## Design notes
+- **Two menus:** the bottom bar is a second `<nav>` with its own label and `d-xl-none`; on wide screens only the top menu exists. "Daha
+  fazla" is a `<button>` that toggles the existing `#anaMenu` collapse (Bootstrap data attributes, no inline script — CSP).
+- **Active tab:** from `request.resolver_match.url_name` in the template — no new context processor.
+- **Privacy:** the service worker still never caches pages; the connection indicator only listens to browser events.
+- **Guests:** the guest account is a member of the demo troupe, so it gets the bar too; the bar only links, it never writes.
+
+## Patterns to mirror
+| Category | Source | Pattern |
+|---|---|---|
+| Manifest | `sahne/views/sayfalar.py` `manifest` | `simge` helper, `static()` URLs |
+| Unread badge | `sahne/templates/sahne/base.html` *Sohbet* link | `badge text-bg-danger` + `visually-hidden` label, 99+ cap |
+| JS | `sahne/static/sahne/js/main.js` `uygulamayiBagla` | one function per feature, feature-detect, no inline script (CSP) |
+| Tests | `tests/test_uygulama.py` | client GET + assertions on the rendered HTML / JSON |
+
+## Validation
+```bash
+python -m pytest -q
+python -m ruff check .
+python manage.py makemigrations --check --dry-run
+```
+
+## İndirme onayı bekliyor
+Waiting for the maintainer's download approval; the unattended run does not start these.
+
+| Item | Tool / package | Official source | Approx. size | Why |
+|---|---|---|---|---|
+| Web Push (GR-02/03 m3) | `pywebpush` (pulls `py-vapid`, `http-ece`) | https://pypi.org/project/pywebpush/ | ~1 MB | Send VAPID-signed push messages (rehearsal reminders, chat) while the app is closed |
+| Android APK (GR-03 m2) | Bubblewrap CLI `@bubblewrap/cli` (needs Node.js) | https://github.com/GoogleChromeLabs/bubblewrap | ~50 MB with deps | Generates the Trusted Web Activity project and signs the `.apk` |
+| Android APK (GR-03 m2) | JDK 17 (Eclipse Temurin) | https://adoptium.net/ | ~190 MB | Required by Bubblewrap / Gradle |
+| Android APK (GR-03 m2) | Android SDK command-line tools | https://developer.android.com/studio#command-line-tools-only | ~150 MB (+ ~1 GB platform/build tools) | Builds and signs the APK |
+
+Download-free preparation allowed without approval: a `/.well-known/assetlinks.json` view (fingerprint from settings, empty list when
+unset) with tests; a push-subscription model/settings skeleton.
+
+## Acceptance
+- [ ] All backlog items done
+- [ ] Validation passes, coverage not below the previous run
+- [ ] Browser check at 375 px, dark theme, no console errors

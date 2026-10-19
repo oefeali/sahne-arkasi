@@ -157,6 +157,9 @@ every day, the browser bars waste screen space, and a lost connection shows the 
 ### Evidence
 - Observed 2026-10: phone visitors reported "Not Found" — caused by typing the address by hand.
 - Request from the maintainer (2026-10-19): "it should be an app instead of a site".
+- Request from the maintainer (2026-10-19, milestone 4): "focus on the mobile app until it reaches the level of a real mobile app, skip no
+  software standard". Observation: on a phone the installed app still behaves like a website — every section is behind the hamburger menu
+  (two taps, then a long list), small icon buttons are under 44 px, and a lost connection is only noticed when a page fails to load.
 
 ### Users
 - **Primary:** troupe members on Android phones and iPhones who open the app several times a week.
@@ -173,6 +176,13 @@ phones**. We'll know we're right when **the browser's installability check passe
 | Offline navigation shows the app's offline page | Yes | Browser check with the server stopped |
 | Private pages stored on the device | None | Service-worker rules + automated test of the offline page |
 | Members opening from the home screen | TBD | TBD — needs validation via a launch marker or interviews |
+| Main sections reachable in one tap on a phone (Panel, Takvim, Provalar, Sohbet, Daha fazla) | 5 of 5 | Automated test (bottom tab bar rendered for members) + browser check at 375 px |
+| Interactive targets in the bottom bar, header and forms on a phone | ≥ 44 × 44 px | Browser check (computed size) at 375 px |
+| Form fields that make iOS zoom in (font-size < 16 px) on a phone | 0 | CSS rule + browser check |
+| Lighthouse mobile — Performance / Accessibility / Best practices | ≥ 90 each | Lighthouse (mobile preset) on the public home page and the panel |
+| Accessibility on the pages touched | WCAG 2.2 AA | Labels, focus visible, contrast ≥ 4.5:1, `aria-current` on the active tab; browser check |
+| Connection lost / restored while a page is open | Announced within 1 s | Browser check (`offline` / `online` events, `role="status"`) |
+| Animations with `prefers-reduced-motion: reduce` | None | CSS rule + browser check |
 
 ### Scope
 **MVP**
@@ -180,20 +190,38 @@ phones**. We'll know we're right when **the browser's installability check passe
 - A service worker: static files cached for speed, pages always fetched live, an offline page when there is no connection.
 - An "install the app" button where the browser supports it; a short hint for iPhone (Share → Add to Home Screen).
 
+**Milestone 4 — feels like a real mobile app** (no new dependency)
+- Bottom tab bar on phones for members of a troupe: Panel, Takvim, Provalar, Sohbet (with the unread badge), Daha fazla (opens the full
+  menu). Active tab marked (`aria-current="page"`), safe-area insets respected (`env(safe-area-inset-*)`, `viewport-fit=cover`), content
+  never hidden behind the bar. Desktop layout unchanged.
+- Touch targets ≥ 44 px; inputs at 16 px on phones; correct `inputmode` / `autocomplete` / `enterkeyhint` on form fields.
+- Connection indicator: a status line when the connection drops and when it returns.
+- Manifest: `shortcuts` (Takvim, Provalar, Sohbet), `display_override`, `categories`, `screenshots` (narrow + wide), `launch_handler`.
+- In-app install invite (dismissible, remembered per device) instead of the footer-only button; iOS "Add to Home Screen" hint near it.
+- Tap feedback (`:active`), no grey tap flash, `prefers-reduced-motion` honoured, `theme-color` for light and dark.
+- Mobile performance: Lighthouse mobile ≥ 90 for performance, accessibility and best practices.
+
 **Out of scope**
 - Store listings and a native wrapper — an Android APK (Trusted Web Activity) can be built on top of this later; milestone 2.
-- Offline access to data / sync — pages contain private data and are never stored on the device.
+- Offline access to data / sync — pages contain private data and are never stored on the device. Keeping "the last pages you saw"
+  offline is an open question (see below), not part of milestone 4.
 - Push notifications — milestone 3 (shared with GR-02).
+- Milestones 2–3 need new downloads (Bubblewrap/JDK/Android SDK; `pywebpush`) — they wait for the maintainer's approval
+  ([plan](plans/mobil.plan.md), section "İndirme onayı bekliyor").
 
 ### Delivery milestones
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
 | 1 | Installable web app | Home-screen icon, full-screen launch, offline page | complete (1.2.0) | [Sprint 2](plans/sprint-2.plan.md) |
 | 2 | Android APK (TWA) | An installable `.apk` file without the store | pending | — |
-| 3 | Push notifications | Rehearsal reminders and chat messages while the app is closed | pending | — |
+| 3 | Push notifications | Rehearsal reminders and chat messages while the app is closed | pending (download approval) | — |
+| 4 | Feels like a real mobile app | One-tap sections, thumb-sized targets, connection indicator, richer manifest, Lighthouse ≥ 90 | in-progress | [Mobil](plans/mobil.plan.md) |
 
 ### Open questions
 - [ ] Is an APK needed at all once members can install from the browser?
+- [ ] Should the last few pages a member saw be readable offline? It conflicts with "private pages are never stored on the device"
+  (shared phones) — needs the maintainer's decision; until then only the app shell is cached.
+- [ ] Which four sections belong in the bottom bar for crew members (who rarely use the calendar)? Assumption: the same for everyone.
 
 ### Risks
 | Risk | Likelihood | Impact | Mitigation |
@@ -201,3 +229,5 @@ phones**. We'll know we're right when **the browser's installability check passe
 | Members see an old version after a deploy | Medium | Confusing UI | Cache name changes with every static-file change; static file names are content-hashed |
 | Private data left on a shared phone | Low | Privacy | Only static files and the offline page are cached, never pages |
 | iPhone has no install prompt | High | Fewer installs on iOS | Visible "Share → Add to Home Screen" hint on iPhone |
+| Bottom bar covers page content or the iPhone home indicator | Medium | Buttons unreachable | Body padding = bar height + `env(safe-area-inset-bottom)`; browser check at 375 px |
+| Two menus (top + bottom) confuse screen-reader users | Low | Accessibility | Distinct `aria-label`s; bottom bar hidden on wide screens, so only one is present at a time |
