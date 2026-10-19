@@ -24,6 +24,9 @@
     <!-- Bootstrap 5, Bootstrap Icons ve yazı tipleri: yerel (self-host) — dış CDN isteği yok -->
     <link rel="stylesheet" href="{% static 'sahne/vendor/bootstrap/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'sahne/vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+    <!-- Başlık yazı tipi CSS'i beklemeden insin: geç gelip satırları kaydırmasın -->
+    <link rel="preload" href="{% static 'sahne/vendor/fonts/cormorant-garamond-latin-600.woff2' %}" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{% static 'sahne/vendor/fonts/cormorant-garamond-latin-ext-600.woff2' %}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{% static 'sahne/vendor/fonts/fonts.css' %}">
     <link rel="stylesheet" href="{% static 'sahne/css/style.css' %}">
     {% block ekstra_head %}{% endblock %}

@@ -323,3 +323,22 @@ class TestAndroidVarlikBaglantilari:
         settings.SA_ANDROID_PAKET = 'com.ornek.sahne'
         settings.SA_ANDROID_SHA256 = []
         assert self.baglantilar(client) == []
+
+
+class TestYaziTipiKaymasi:
+    """GR-03 m4 / 6.1: yazı tipi geç gelince başlık satırları kaymasın (Lighthouse mobil CLS ana sayfada 0,13 ölçüldü)."""
+
+    def test_yedek_yazi_tipi_ayni_genislikte(self):
+        with open(finders.find('sahne/css/style.css'), encoding='utf-8') as f:
+            css = f.read()
+        assert "--sa-display: 'Cormorant Garamond', 'Cormorant Yedek', Georgia, serif;" in css
+        # Georgia'nın normal ve kalın kesimi Cormorant'tan farklı genişlikte: iki ayrı yüz, ikisi de ölçekli
+        yuzler = [y.split('}', 1)[0] for y in css.split("font-family: 'Cormorant Yedek'")[1:]]
+        assert len(yuzler) == 2 and all('size-adjust:' in y and 'local(' in y for y in yuzler)
+
+    def test_baslik_yazi_tipi_once_yuklenir(self, client):
+        govde = client.get(reverse('sahne:anasayfa')).content.decode()
+        for alt in ('latin', 'latin-ext'):
+            dosya = f'cormorant-garamond-{alt}-600.woff2'
+            assert finders.find(f'sahne/vendor/fonts/{dosya}')
+            assert f'<link rel="preload" href="{settings.STATIC_URL}sahne/vendor/fonts/{dosya}" as="font" type="font/woff2" crossorigin>' in govde

@@ -6,6 +6,19 @@
    tiyatro ışığı (marquee) motifleri. Bootstrap 5 üzerine giydirilmiştir.
    =========================================================================== */
 
+/* Cormorant gelene kadar aynı genişlikte Georgia: başlık satırları aynı yerden kırılır, sayfa kaymaz (CLS).
+   Oranlar Türkçe örnek metinle ölçüldü (Cormorant genişliği / Georgia genişliği); Georgia 600'ü kalın kesimle çizer. */
+@font-face {
+    font-family: 'Cormorant Yedek'; font-weight: 300 500;
+    src: local('Georgia');
+    size-adjust: 87.65%;
+}
+@font-face {
+    font-family: 'Cormorant Yedek'; font-weight: 600 900;
+    src: local('Georgia Bold'), local('Georgia-Bold');
+    size-adjust: 75.05%;
+}
+
 :root {
     /* Zemin & yüzeyler — neredeyse siyah, sıcak mürekkep tonu */
     --sa-bg: #0c0a0d;
@@ -34,7 +47,7 @@
     --sa-shadow: 0 24px 60px -32px rgba(0, 0, 0, 0.9);
 
     /* Yazı tipleri */
-    --sa-display: 'Cormorant Garamond', Georgia, serif;
+    --sa-display: 'Cormorant Garamond', 'Cormorant Yedek', Georgia, serif;
     --sa-engraved: 'Cinzel', Georgia, serif;     /* oyma majüskül */
     --sa-read: 'Crimson Pro', Georgia, serif;
     --sa-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
