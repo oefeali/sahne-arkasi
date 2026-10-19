@@ -231,3 +231,37 @@ class TestDokunmaHedefleri:
         for secici in ('.btn-sm', '.dropdown-item', '.btn-close'):
             assert secici in blok
         assert 'min-height: 44px' in blok
+
+
+def ust_cubuk(c, ad='sahne:dashboard'):
+    """Menü katlanmadan önce görünen başlık: telefonda yalnızca bu kısım görünür."""
+    govde = c.get(reverse(ad)).content.decode()
+    return govde.split('aria-label="Ana menü"', 1)[1].split('id="anaMenu"', 1)[0]
+
+
+class TestTelefonBasligi:
+    """GR-03 m4 / 2.3: telefonda başlıkta marka + zil + avatar; bölüm listesi "Daha fazla"nın arkasında."""
+
+    def test_zil_ve_avatar_menu_disinda(self, oyuncu_c):
+        ust = ust_cubuk(oyuncu_c)
+        assert 'aria-label="Bildirimler"' in ust and 'aria-label="Kullanıcı menüsü"' in ust
+        assert 'sa-topluluk-btn' not in ust and reverse('sahne:senaryo_listesi') not in ust
+
+    def test_ust_menu_dugmesi_yok_daha_fazla_acar(self, oyuncu_c, yabanci):
+        # Katlanan menüyü alt çubuktaki "Daha fazla" açar; topluluksuz kullanıcının katlanacak menüsü yok
+        assert 'navbar-toggler' not in ust_cubuk(oyuncu_c)
+        assert 'data-bs-target="#anaMenu"' in alt_sekmeler(oyuncu_c)
+        ust = ust_cubuk(istemci(yabanci), 'sahne:topluluk_baslangic')
+        assert 'navbar-toggler' not in ust and 'aria-label="Kullanıcı menüsü"' in ust
+
+    def test_genis_ekranda_sira_korunur(self, oyuncu_c):
+        # Masaüstünde zil + avatar yine en sağda (bölüm listesinden sonra)
+        assert 'sa-nav-ikonlar order-xl-last' in ust_cubuk(oyuncu_c)
+
+    def test_dar_telefonda_marka_kuculur(self):
+        with open(finders.find('sahne/css/style.css'), encoding='utf-8') as f:
+            css = f.read()
+        blok = css.split('@media (max-width: 400px) {', 1)[1].split('\n}', 1)[0]
+        assert '.sa-navbar .navbar-brand' in blok
+        blok = css.split('/* Başlık simgeleri ≥ 44 px', 1)[1].split('\n}', 1)[0]
+        assert '.sa-nav-ikonlar' in blok and 'min-height: 44px' in blok

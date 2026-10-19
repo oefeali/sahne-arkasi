@@ -26,6 +26,11 @@ uses [Semantic Versioning](https://semver.org/).
 - **App shortcuts** (GR-03 milestone 4): long-pressing the installed app's icon offers *Takvim*, *Provalar* and *Sohbet*. Tapping the
   icon while the app is open reuses that window (`launch_handler`); the manifest also gains `display_override` and `categories`.
 
+### Changed
+- **Phone header** (GR-03 milestone 4): on phones the top bar shows only the logo, the notification bell and your avatar — both at
+  least 44 × 44 px — so they are one tap away; the full section list and the troupe switcher open from *Daha fazla* in the bottom tabs,
+  which replaces the hamburger button. On very narrow phones the logo text shrinks so nothing overflows. Wide screens are unchanged.
+
 ### Fixed
 - **Reduced motion** (GR-03 milestone 4): with *reduce motion* switched on, the button shine, menu underlines and the blinking marquee
   lights on the home page now stay still too, and smooth scrolling is off. Browser controls and scrollbars are drawn dark

@@ -641,16 +641,16 @@ footer.sa-footer {
 .sa-publicbar { border-bottom: 1px solid var(--sa-line); background: rgba(12, 10, 13, 0.9); padding: 0.7rem 0; }
 .sa-publicbar .btn { white-space: nowrap; }
 .sa-publicbar > .container { gap: 0.75rem; }
-.sa-publicbar .navbar-brand { min-width: 0; margin-right: 0; }
-/* Dar telefonlarda (≤ 400px) logo + iki düğme sığsın; sayfa yatayda taşmasın */
+.sa-publicbar .navbar-brand, .sa-navbar .navbar-brand { min-width: 0; margin-right: 0; }
+/* Dar telefonlarda (≤ 400px) logo + iki düğme (ya da zil + avatar) sığsın; sayfa yatayda taşmasın */
 @media (max-width: 400px) {
-    .sa-publicbar .navbar-brand { font-size: 0.92rem; letter-spacing: 0.1em; gap: 0.4rem; }
-    .sa-publicbar .navbar-brand .sa-mark { width: 26px; height: 26px; }
+    .sa-publicbar .navbar-brand, .sa-navbar .navbar-brand { font-size: 0.92rem; letter-spacing: 0.1em; gap: 0.4rem; }
+    .sa-publicbar .navbar-brand .sa-mark, .sa-navbar .navbar-brand .sa-mark { width: 26px; height: 26px; }
     .sa-publicbar .btn { padding-left: 0.65rem; padding-right: 0.65rem; letter-spacing: 0.06em; }
 }
 @media (max-width: 350px) {
-    .sa-publicbar .navbar-brand { font-size: 0.8rem; letter-spacing: 0.06em; }
-    .sa-publicbar .navbar-brand .sa-mark { display: none; }
+    .sa-publicbar .navbar-brand, .sa-navbar .navbar-brand { font-size: 0.8rem; letter-spacing: 0.06em; }
+    .sa-publicbar .navbar-brand .sa-mark, .sa-navbar .navbar-brand .sa-mark { display: none; }
 }
 
 /* Avatar varyantları */
@@ -857,12 +857,6 @@ footer.sa-footer a { display: inline-block; padding: 0.55rem 0.15rem; }
 .sa-mesaj-ust { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; font-size: 0.82rem; margin-bottom: 0.15rem; }
 .sa-mesaj-sil { font-size: 0.85rem; color: var(--sa-text-muted); }
 .sa-sohbet textarea { resize: none; }
-/* Okunmamış mesaj: mobil menü düğmesinde nokta */
-.navbar-toggler { position: relative; }
-.sa-nokta {
-    position: absolute; top: 0.3rem; right: 0.3rem; width: 0.6rem; height: 0.6rem; border-radius: 50%;
-    background: var(--sa-crimson-bright); box-shadow: 0 0 0 2px var(--sa-bg);
-}
 @media (max-width: 575.98px) {
     .sa-sohbet-liste { height: calc(100dvh - 330px); min-height: 260px; padding: 0.75rem; }
     .sa-mesaj { max-width: 100%; }
@@ -902,3 +896,7 @@ footer.sa-footer a { display: inline-block; padding: 0.55rem 0.15rem; }
     padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
 }
 .sa-publicbar { padding-top: max(0.7rem, env(safe-area-inset-top)); }
+/* Başlık simgeleri ≥ 44 px: telefonda zil ve avatar başlıkta kalır (2.3) */
+@media (max-width: 1199.98px) {
+    .sa-nav-ikonlar > .dropdown > [data-bs-toggle] { min-width: 44px; min-height: 44px; justify-content: center; }
+}
