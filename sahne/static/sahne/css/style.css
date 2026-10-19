@@ -541,6 +541,17 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 }
 .sa-toast-wrap { position: fixed; right: 1rem; bottom: 1rem; z-index: 1080; display: flex; flex-direction: column; gap: 0.6rem; max-width: 360px; }
 .toast { border-radius: var(--sa-radius); }
+.sa-baglanti {
+    position: fixed; top: env(safe-area-inset-top, 0px); left: 0; right: 0; z-index: 1090;
+    text-align: center; pointer-events: none;
+}
+.sa-baglanti-mesaj {
+    display: inline-block; margin-top: 0.5rem; padding: 0.45rem 1rem;
+    background: var(--sa-bg-2); color: var(--sa-text); border: 1px solid var(--sa-line);
+    border-radius: var(--sa-radius); font-size: 0.875rem; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+.sa-baglanti-yok { border-color: #dc3545; }
+.sa-baglanti-var { border-color: var(--sa-gold); }
 .table { --bs-table-bg: transparent; --bs-table-color: var(--sa-text); --bs-table-border-color: var(--sa-line); }
 .table > :not(caption) > * > * { background-color: transparent; color: var(--sa-text); }
 

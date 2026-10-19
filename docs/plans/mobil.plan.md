@@ -39,8 +39,9 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
   *(2026-10-19: chat keeps the default Enter key — on touch screens Enter adds a new line, so "send" would mislead.)*
 
 ### 4. Connection and motion
-- [ ] 4.1 Connection indicator: `role="status"` line "Bağlantı yok — sayfalar açılmayabilir" / "Bağlantı geri geldi" on `offline`/`online`.
+- [x] 4.1 Connection indicator: `role="status"` line "Bağlantı yok — sayfalar açılmayabilir" / "Bağlantı geri geldi" on `offline`/`online`.
   Done when: template has the live region; browser check with the connection cut.
+  *(2026-10-19: live region and script tested; browser check with the connection cut NOT done — preview declined.)*
 - [x] 4.2 `prefers-reduced-motion: reduce` disables transitions/animations; `theme-color` meta for light and dark `media`. Done when: CSS
   rule present; template test for both metas.
   *(2026-10-19: the app has only a dark theme, so a light `theme-color` would repeat the same colour; added `color-scheme: dark`

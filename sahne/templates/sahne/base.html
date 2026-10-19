@@ -219,6 +219,9 @@
 {% endwith %}
 {% endif %}
 
+<!-- Bağlantı durumu (main.js doldurur; canlı bölge baştan var olmalı ki ekran okuyucu duyursun) -->
+<div id="baglantiDurumu" class="sa-baglanti" role="status" aria-live="polite"></div>
+
 <!-- Django mesajları → toast -->
 {% if messages %}
 <div class="sa-toast-wrap" role="region" aria-label="Bildirimler">

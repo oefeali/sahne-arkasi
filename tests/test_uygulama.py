@@ -185,3 +185,18 @@ class TestDokunmaVeYazi:
             css = f.read()
         assert '-webkit-tap-highlight-color: transparent' in css
         assert '.sa-alt-sekmeler > a:active' in css
+
+
+class TestBaglantiGostergesi:
+    """GR-03 m4 / 4.1: bağlantı kopunca/gelince ekran okuyucuya da duyurulan durum satırı."""
+
+    def test_canli_bolge_her_sayfada(self, client, oyuncu):
+        for c, url in ((client, '/'), (istemci(oyuncu), reverse('sahne:dashboard'))):
+            html = c.get(url).content.decode()
+            assert '<div id="baglantiDurumu" class="sa-baglanti" role="status" aria-live="polite"></div>' in html
+
+    def test_betik_olaylari_dinler(self):
+        with open(finders.find('sahne/js/main.js'), encoding='utf-8') as f:
+            js = f.read()
+        assert "addEventListener('offline'" in js and "addEventListener('online'" in js
+        assert 'Bağlantı yok — sayfalar açılmayabilir' in js and 'Bağlantı geri geldi' in js
