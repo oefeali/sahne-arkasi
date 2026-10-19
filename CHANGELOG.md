@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Push notifications** (GR-02/GR-03 milestone 3): *Bu cihazda bildirimleri aç* in the bell menu turns on phone notifications for
+  new troupe messages (author and the first 120 characters) and for rehearsal reminders, even when the app is closed. Notifications
+  from the same chat are grouped, tapping one opens the chat or the rehearsal, and logging out switches them off on that device. On
+  an iPhone the app must first be added to the home screen. The server needs a key pair (`python manage.py bildirim_anahtari` →
+  `SA_VAPID_ACIK`, `SA_VAPID_GIZLI`); without it nothing changes. New dependency: `pywebpush`.
 - **Bottom tab bar on phones** (GR-03 milestone 4): troupe members get app-style tabs at the bottom of the screen — *Panel*, *Takvim*,
   *Provalar*, *Sohbet* (with the unread badge) and *Daha fazla* (opens the full menu). The current tab is marked for screen readers
   (`aria-current`), each tab is at least 56 px tall, the bar respects the iPhone home-indicator area, and page content is never hidden

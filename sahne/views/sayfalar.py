@@ -91,6 +91,7 @@ def servis_calisani(request):
         'cevrimdisi': reverse('sahne:cevrimdisi'),
         'statik': settings.STATIC_URL,
         'statikler': [static(yol) for yol in ON_YUKLEME],
+        'simge': static('sahne/img/uygulama-192.png'),   # Web Push bildirimindeki simge
     }
     # Önbellek adı ön yükleme listesinden türer: statik dosya (özeti) değişince eski önbellek silinir
     ayar['surum'] = hashlib.sha256(json.dumps(ayar, sort_keys=True).encode()).hexdigest()[:12]

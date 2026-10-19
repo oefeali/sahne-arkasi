@@ -128,7 +128,7 @@ We believe **a chat room inside each troupe** will **keep day-to-day coordinatio
 |---|---|---|---|---|
 | 1 | Chat room | Members talk inside the app | complete (1.2.0) | [Sprint 2](plans/sprint-2.plan.md) |
 | 2 | Unread badge | The menu (and the installed app's icon) shows that something new was said | complete (1.3.0) | [Sprint 3](plans/sprint-3.plan.md) |
-| 3 | Push notifications | A message reaches members even when the app is closed | in-progress | [Push](plans/push.plan.md) |
+| 3 | Push notifications | A message reaches members even when the app is closed | complete (unreleased; server needs `SA_VAPID_*`) | [Push](plans/push.plan.md) |
 
 ### Open questions
 - [ ] Should announcements be posted into the chat automatically?
@@ -214,7 +214,7 @@ phones**. We'll know we're right when **the browser's installability check passe
 |---|---|---|---|---|
 | 1 | Installable web app | Home-screen icon, full-screen launch, offline page | complete (1.2.0) | [Sprint 2](plans/sprint-2.plan.md) |
 | 2 | Android APK (TWA) | An installable `.apk` file without the store | pending (asset-links file ready; APK build waits for the download approval) | — |
-| 3 | Push notifications | Rehearsal reminders and chat messages while the app is closed | in-progress (download approved 2026-10-19) | [Push](plans/push.plan.md) |
+| 3 | Push notifications | Rehearsal reminders and chat messages while the app is closed | complete (unreleased; reminders need `prova_hatirlat` scheduled) | [Push](plans/push.plan.md) |
 | 4 | Feels like a real mobile app | One-tap sections, thumb-sized targets, connection indicator, richer manifest, Lighthouse ≥ 90 | complete (unreleased) | [Mobil](plans/mobil.plan.md) |
 
 ### Open questions

@@ -5,3 +5,4 @@ whitenoise>=6.7
 psycopg[binary]>=3.2
 dj-database-url>=2.2
 python-dotenv>=1.0
+pywebpush>=2.0,<3          # Web Push bildirimleri (GR-02/03 m3)

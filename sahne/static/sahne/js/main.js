@@ -2,7 +2,7 @@
    - Yaklaşan prova hatırlatma modalını oturum başına bir kez açar
    - Provaya kalan süreyi canlı hesaplar
    - Django mesajlarını otomatik kapanan toast'lara dönüştürür
-   - Tarayıcı bildirimleri (Web Notifications API)
+   - Tarayıcı bildirimleri (Web Notifications API) ve Web Push aboneliği; çıkışta cihaz aboneliği bırakılır
    - data-onay: form göndermeden önce onay ister; data-kopyala: panoya kopyalar
    - Karakter ağacı: arama, "yalnızca benimkiler", dal daraltma
 */
@@ -23,6 +23,7 @@
         sohbetiBagla();
         uygulamayiBagla();
         baglantiyiIzle();
+        cikistaAboneligiBirak();
     });
 
     /* --- Yerel tarih anahtarı (UTC değil): gün değişimi yerel saate göre --- */
@@ -45,40 +46,115 @@
         var dugme = document.getElementById('bildirimIzin');
         var metin = document.getElementById('bildirimIzinMetin');
         if (!dugme) { return; }
+        // Web Push yalnızca sunucu anahtarı verdiyse (data-vapid) ve tarayıcı destekliyorsa
+        var push = !!dugme.dataset.vapid && 'serviceWorker' in navigator && 'PushManager' in window;
 
         if (!('Notification' in window)) {
-            if (metin) { metin.textContent = 'Tarayıcı bildirimi desteklenmiyor'; }
+            // iPhone'da bildirim yalnızca Ana Ekrana eklenmiş uygulamada çalışır
+            var ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+            if (metin) { metin.textContent = ios ? 'Bildirim için önce Ana Ekrana ekle' : 'Tarayıcı bildirimi desteklenmiyor'; }
             dugme.classList.add('disabled');
             return;
         }
 
+        function abonelik() {
+            if (!push) { return Promise.resolve(null); }
+            return navigator.serviceWorker.ready.then(function (kayit) { return kayit.pushManager.getSubscription(); });
+        }
+
         function etiketGuncelle() {
             if (!metin) { return; }
-            if (Notification.permission === 'granted') {
-                metin.textContent = 'Tarayıcı bildirimleri açık ✓';
-            } else if (Notification.permission === 'denied') {
+            if (Notification.permission === 'denied') {
                 metin.textContent = 'Bildirimler engelli (tarayıcı ayarı)';
-            } else {
-                metin.textContent = 'Tarayıcı bildirimlerini aç';
+                return;
             }
+            abonelik().then(function (s) {
+                if (s) {
+                    metin.textContent = 'Bildirimler bu cihazda açık · kapat';
+                } else if (push) {
+                    metin.textContent = 'Bu cihazda bildirimleri aç';
+                } else {
+                    metin.textContent = Notification.permission === 'granted' ? 'Tarayıcı bildirimleri açık ✓' : 'Tarayıcı bildirimlerini aç';
+                }
+            }).catch(function () { /* servis çalışanı yok: etiket olduğu gibi kalır */ });
         }
         etiketGuncelle();
 
         dugme.addEventListener('click', function () {
-            if (Notification.permission === 'default') {
-                Notification.requestPermission().then(function (izin) {
-                    etiketGuncelle();
-                    if (izin === 'granted') {
-                        new Notification('SAHNE ARKASI', { body: 'Prova hatırlatmaları artık açık.' });
-                        tarayiciBildirimleriGoster();
-                    }
-                });
-            } else if (Notification.permission === 'granted') {
-                new Notification('SAHNE ARKASI', {
-                    body: 'Bildirimler zaten açık. Yaklaşan provalar zilde listelenir.',
-                });
+            if (Notification.permission === 'denied') { return; }   // tarayıcı ayarından açılmalı (etiket söylüyor)
+            if (!push) {
+                if (Notification.permission === 'default') {
+                    Notification.requestPermission().then(function (izin) {
+                        etiketGuncelle();
+                        if (izin === 'granted') {
+                            new Notification('SAHNE ARKASI', { body: 'Prova hatırlatmaları artık açık.' });
+                            tarayiciBildirimleriGoster();
+                        }
+                    });
+                } else {
+                    new Notification('SAHNE ARKASI', { body: 'Bildirimler zaten açık. Yaklaşan provalar zilde listelenir.' });
+                }
+                return;
             }
-            // 'denied' durumunda kullanıcı tarayıcı ayarından açmalı (etiket bilgilendiriyor)
+            abonelik().then(function (s) {
+                if (s) {   // açık: bu cihazda kapat
+                    return s.unsubscribe().then(function () { return sunucuya(dugme.dataset.birak, s); });
+                }
+                return Notification.requestPermission().then(function (izin) {
+                    if (izin !== 'granted') { return; }
+                    return navigator.serviceWorker.ready.then(function (kayit) {
+                        return kayit.pushManager.subscribe({
+                            userVisibleOnly: true, applicationServerKey: anahtarBaytlari(dugme.dataset.vapid),
+                        });
+                    }).then(function (yeni) {
+                        // Sunucu kaydetmezse tarayıcıda da bırak: iki taraf aynı durumda kalsın
+                        return sunucuya(dugme.dataset.abone, yeni).catch(function (hata) {
+                            return yeni.unsubscribe().then(function () { throw hata; });
+                        });
+                    });
+                });
+            }).then(etiketGuncelle).catch(function () {
+                if (metin) { metin.textContent = 'Bildirim açılamadı, sonra tekrar dene'; }
+            });
+        });
+    }
+
+    /* Aboneliği sunucuya bildirir (form verisi + CSRF: Django'nun olağan yolu) */
+    function sunucuya(adres, s) {
+        var j = s.toJSON();
+        var anahtar = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        var veri = new FormData();
+        veri.append('csrfmiddlewaretoken', anahtar ? anahtar.value : '');
+        veri.append('endpoint', j.endpoint);
+        veri.append('p256dh', (j.keys || {}).p256dh || '');
+        veri.append('auth', (j.keys || {}).auth || '');
+        return fetch(adres, { method: 'POST', body: veri, credentials: 'same-origin' }).then(function (yanit) {
+            if (!yanit.ok) { throw new Error('HTTP ' + yanit.status); }
+        });
+    }
+
+    /* base64url (VAPID açık anahtarı) → bayt dizisi */
+    function anahtarBaytlari(b64) {
+        var ham = atob((b64 + '='.repeat((4 - b64.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+        var baytlar = new Uint8Array(ham.length);
+        for (var i = 0; i < ham.length; i++) { baytlar[i] = ham.charCodeAt(i); }
+        return baytlar;
+    }
+
+    /* --- Çıkışta bu cihazın aboneliğini bırak: paylaşılan telefonda bildirimler sonraki kişiye gitmesin --- */
+    function cikistaAboneligiBirak() {
+        var form = document.querySelector('form[data-cikis]');
+        if (!form || !('serviceWorker' in navigator) || !('PushManager' in window)) { return; }
+        form.addEventListener('submit', function (olay) {
+            olay.preventDefault();
+            var gitti = false;
+            function cik() { if (!gitti) { gitti = true; form.submit(); } }
+            var bekle = setTimeout(cik, 1500);   // bırakılamazsa çıkış yine de olur
+            navigator.serviceWorker.getRegistration()
+                .then(function (kayit) { return kayit && kayit.pushManager.getSubscription(); })
+                .then(function (s) { return s && s.unsubscribe(); })
+                .catch(function () { /* yoksay: sunucu, push servisi 410 dönünce kaydı siler */ })
+                .then(function () { clearTimeout(bekle); cik(); });
         });
     }
 

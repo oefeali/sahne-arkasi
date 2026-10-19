@@ -100,6 +100,13 @@ upper-casing (`i → İ`, `ı → I`) is handled explicitly.
 duplicate; a failing recipient doesn't stop the others and is retried next run. The iCal feed (`ical.py`, no dependencies, RFC 5545
 line folding and escaping) is authenticated by an unguessable per-user token that can be rotated from the profile page.
 
+**Web Push** (`bildirim.py`, GR-02/03 m3): a device's `PushSubscription` is stored as `BildirimAboneligi` (at most 10 per user;
+the same device moves to whoever switches it on last). The server POSTs to the address the browser gave it, so the form accepts
+only `https` endpoints on the known push services (FCM, Mozilla, Apple, WNS) — an SSRF guard. A chat message is pushed from a
+thread started after the transaction commits (the request never waits for push services); `prova_hatirlat` pushes synchronously
+and a push alone counts as delivered for the `Hatirlatma` record. 404/410 from a push service deletes the subscription; logging
+out unsubscribes the device in the browser so a shared phone stops receiving the previous user's notifications.
+
 ## Installable app & phone navigation
 
 - **PWA** (GR-03): the manifest is a view (`sayfalar.manifest`, URLs from `static()` so hashed names stay right) and `/sw.js` is served

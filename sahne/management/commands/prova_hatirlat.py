@@ -1,14 +1,14 @@
 """
-Yaklaşan provalar için katılımcılara e-posta hatırlatması gönderir.
+Yaklaşan provalar için katılımcılara e-posta ve (açtıkları cihazlara) bildirim hatırlatması gönderir.
 
 Kullanım:
     python manage.py prova_hatirlat              # önümüzdeki 24 saat
     python manage.py prova_hatirlat --saat 48    # önümüzdeki 48 saat
     python manage.py prova_hatirlat --dry-run    # göndermeden neyin gideceğini göster
 
-Her katılımcıya AYRI bir e-posta gider (adresler birbirine görünmez) ve gönderim
-`Hatirlatma` tablosuna kaydedilir; komut art arda çalıştırılsa da kimse aynı
-prova için ikinci kez e-posta almaz. Saatlik bir zamanlanmış görev (cron,
+Her katılımcıya AYRI bir e-posta gider (adresler birbirine görünmez); bildirim açtığı
+cihazlara Web Push da gider. Gönderim `Hatirlatma` tablosuna kaydedilir; komut art arda
+çalıştırılsa da kimse aynı prova için ikinci kez hatırlatma almaz. Saatlik bir zamanlanmış görev (cron,
 Windows Görev Zamanlayıcı, Render Cron Job) ile çalıştırılması önerilir.
 """
 import logging
@@ -19,6 +19,7 @@ from django.core.mail import EmailMessage, get_connection
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
+from sahne import bildirim
 from sahne.models import Hatirlatma, Prova
 
 logger = logging.getLogger(__name__)
@@ -48,7 +49,7 @@ def eposta_metni(prova):
 
 
 class Command(BaseCommand):
-    help = 'Yaklaşan provalar için katılımcılara (mükerrersiz) e-posta hatırlatması gönderir.'
+    help = 'Yaklaşan provalar için katılımcılara (mükerrersiz) e-posta ve bildirim hatırlatması gönderir.'
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -86,25 +87,37 @@ class Command(BaseCommand):
             # Başlıktaki satır sonu karakterleri e-posta başlığını bozar (ve enjekte edilebilir)
             konu = ' '.join(f'[{settings.SITE_ADI}] Yaklaşan prova: {prova.baslik}'.split())
             metin = eposta_metni(prova)
+            bildirim_govdesi = ' · '.join(filter(None, [
+                f'{prova.tarih:%d.%m} {prova.saat:%H:%M}', prova.yer, prova.senaryo and prova.senaryo.baslik,
+            ]))
             for kisi in prova.katilimcilar.all():
-                if not kisi.email or kisi.pk in zaten:
+                if kisi.pk in zaten:
                     atlanan += 1
                     continue
                 if deneme:
-                    self.stdout.write(f'  [dry-run] {kisi.email} ← {prova.baslik}')
+                    self.stdout.write(f'  [dry-run] {kisi.email or kisi.username} ← {prova.baslik}')
                     gonderilen += 1
                     continue
-                try:
-                    EmailMessage(konu, metin, to=[kisi.email], connection=baglanti).send()
-                except Exception:
-                    logger.exception('Hatırlatma gönderilemedi: %s → %s', prova.pk, kisi.pk)
-                    hatali += 1
+                ulasti = bildirim.gonder(
+                    [kisi], f'Yaklaşan prova: {prova.baslik}', bildirim_govdesi, prova.get_absolute_url(),
+                    etiket=f'prova-{prova.pk}',
+                ) > 0
+                if kisi.email:
+                    try:
+                        EmailMessage(konu, metin, to=[kisi.email], connection=baglanti).send()
+                        ulasti = True
+                    except Exception:
+                        logger.exception('Hatırlatma gönderilemedi: %s → %s', prova.pk, kisi.pk)
+                        hatali += 1
+                if not ulasti:
+                    if not kisi.email:   # e-postası yok, bildirimi de açık değil
+                        atlanan += 1
                     continue
                 Hatirlatma.objects.get_or_create(prova=prova, kullanici=kisi)
                 gonderilen += 1
 
         self.stdout.write(self.style.SUCCESS(
-            f'{len(provalar)} prova tarandı: {gonderilen} e-posta '
+            f'{len(provalar)} prova tarandı: {gonderilen} kişiye hatırlatma '
             f'{"planlandı" if deneme else "gönderildi"}, '
-            f'{atlanan} alıcı atlandı (e-postasız veya daha önce hatırlatıldı), {hatali} hata.'
+            f'{atlanan} alıcı atlandı (ulaşılacak yolu yok veya daha önce hatırlatıldı), {hatali} hata.'
         ))
