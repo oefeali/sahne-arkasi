@@ -100,6 +100,18 @@ upper-casing (`i → İ`, `ı → I`) is handled explicitly.
 duplicate; a failing recipient doesn't stop the others and is retried next run. The iCal feed (`ical.py`, no dependencies, RFC 5545
 line folding and escaping) is authenticated by an unguessable per-user token that can be rotated from the profile page.
 
+## Installable app & phone navigation
+
+- **PWA** (GR-03): the manifest is a view (`sayfalar.manifest`, URLs from `static()` so hashed names stay right) and `/sw.js` is served
+  from the root for a site-wide scope. The service worker caches **static files and the offline page only** — never HTML pages, which
+  hold private troupe data and may be on a shared phone.
+- **Two menus, one source:** below the `xl` breakpoint troupe members get a fixed bottom tab bar (`base.html`, `aria-label="Alt
+  sekmeler"`); its *Daha fazla* button toggles the same `#anaMenu` collapse the desktop shows inline, so there is no second menu to keep
+  in sync and no hamburger. The bell and avatar sit outside the collapse (`order-xl-last` keeps them at the right on desktop). The active
+  tab comes from `request.resolver_match.url_name` in the template.
+- **Phone behaviour in `main.js`**, one function per feature and no inline script (CSP): `baglantiyiIzle` (offline/online status line),
+  `uygulamayiBagla` (install invite via `beforeinstallprompt`, iOS hint; dismissal kept in `localStorage` inside `try`/`catch`).
+
 ## Settings
 
 `settings/base.py` is env-driven; `dev`, `prod`, `test` specialise it. `prod` **fails closed** (missing `DJANGO_SECRET_KEY` or hosts
