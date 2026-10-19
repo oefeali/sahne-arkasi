@@ -13,9 +13,10 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
 ### 1. Manifest
 - [x] 1.1 Manifest `shortcuts` (Takvim, Provalar, Sohbet, with the 192 px icon), `display_override` (`standalone`, `minimal-ui`),
   `categories`, `launch_handler` (`navigate-existing`). Done when: test reads the manifest and every shortcut URL resolves.
-- [ ] 1.2 Manifest `screenshots` (one narrow, one wide), PNGs captured from the demo with the browser tool and kept small (< 200 KB
+- [x] 1.2 Manifest `screenshots` (one narrow, one wide), PNGs captured from the demo with the browser tool and kept small (< 200 KB
   each). Done when: test checks each screenshot file exists and has `form_factor`.
-  *(Blocked 2026-10-19: needs the browser preview to capture the PNGs, which was declined in the unattended run; skipped for now.)*
+  *(2026-10-19, interactive session: captured from the demo director's panel at 375 × 812 and 1280 × 800. The wide PNG was 345 KB,
+  so both are WebP (27 KB, 65 KB); the test checks the WebP header, the declared size and the 200 KB budget.)*
 
 ### 2. App navigation
 - [x] 2.1 Bottom tab bar for troupe members below the `xl` breakpoint: Panel, Takvim, Provalar, Sohbet (unread badge), Daha fazla (opens

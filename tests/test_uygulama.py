@@ -39,6 +39,21 @@ class TestManifest:
             assert finders.find(simge['src'].removeprefix(settings.STATIC_URL)), simge['src']
         assert finders.find('sahne/img/apple-touch-icon.png')
 
+    def test_ekran_goruntuleri(self, client):
+        # GR-03 m4 / 1.2: kurulum penceresinde telefon (narrow) ve geniş ekran (wide) görüntüsü
+        goruntuler = manifest(client)['screenshots']
+        assert {g['form_factor'] for g in goruntuler} == {'narrow', 'wide'}
+        for g in goruntuler:
+            yol = finders.find(g['src'].removeprefix(settings.STATIC_URL))
+            assert yol, g['src']
+            with open(yol, 'rb') as f:
+                veri = f.read()
+            assert len(veri) < 200 * 1024, g['src']
+            # WebP (VP8X başlığı): tuval genişliği - 1 ve yüksekliği - 1, 24. bayttan itibaren 3'er bayt
+            assert veri[:4] == b'RIFF' and veri[8:16] == b'WEBPVP8X' and g['type'] == 'image/webp'
+            genislik, yukseklik = (int.from_bytes(veri[i:i + 3], 'little') + 1 for i in (24, 27))
+            assert g['sizes'] == f'{genislik}x{yukseklik}' and g['label']
+
     def test_sayfalar_manifeste_ve_ios_simgesine_baglanir(self, client, oyuncu_c):
         for c, ad in [(client, 'sahne:anasayfa'), (oyuncu_c, 'sahne:dashboard')]:
             govde = c.get(reverse(ad)).content.decode()
