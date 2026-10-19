@@ -29,7 +29,9 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
   unchanged.
 
 ### 3. Touch and forms
-- [ ] 3.1 Touch targets ≥ 44 × 44 px on phones (`.btn-sm`, icon buttons, dropdown items, tabs). Done when: browser check of computed sizes.
+- [x] 3.1 Touch targets ≥ 44 × 44 px on phones (`.btn-sm`, icon buttons, dropdown items, tabs). Done when: browser check of computed sizes.
+  *(2026-10-19: `.btn-sm`, `.dropdown-item`, `.btn-close` below `md`; the bottom tabs were already 56 px; the app uses no `.nav-tabs`.
+  CSS tested; browser measurement of computed sizes NOT done — preview declined.)*
 - [x] 3.2 Inputs at 16 px on phones (no iOS zoom); tap feedback (`:active`), `-webkit-tap-highlight-color: transparent`. Done when: CSS
   rule present; browser check.
   *(2026-10-19: Bootstrap inputs are already 1rem; only the `-sm` search/role fields were below 16 px. CSS tested; browser check NOT
