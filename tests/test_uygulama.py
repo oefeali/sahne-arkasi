@@ -256,12 +256,18 @@ def ust_cubuk(c, ad='sahne:dashboard'):
     return govde.split('aria-label="Ana menü"', 1)[1].split('id="anaMenu"', 1)[0]
 
 
+ZIL = '<span class="visually-hidden">Bildirimler</span>'
+KULLANICI = '<span class="visually-hidden">Kullanıcı menüsü</span>'
+
+
 class TestTelefonBasligi:
     """GR-03 m4 / 2.3: telefonda başlıkta marka + zil + avatar; bölüm listesi "Daha fazla"nın arkasında."""
 
     def test_zil_ve_avatar_menu_disinda(self, oyuncu_c):
         ust = ust_cubuk(oyuncu_c)
-        assert 'aria-label="Bildirimler"' in ust and 'aria-label="Kullanıcı menüsü"' in ust
+        assert ZIL in ust and KULLANICI in ust
+        # Görünen yazı (sayı, baş harfler) adın içinde kalsın diye aria-label yok (WCAG 2.5.3, Lighthouse)
+        assert 'aria-label="Bildirimler"' not in ust and 'aria-label="Kullanıcı menüsü"' not in ust
         assert 'sa-topluluk-btn' not in ust and reverse('sahne:senaryo_listesi') not in ust
 
     def test_ust_menu_dugmesi_yok_daha_fazla_acar(self, oyuncu_c, yabanci):
@@ -269,7 +275,7 @@ class TestTelefonBasligi:
         assert 'navbar-toggler' not in ust_cubuk(oyuncu_c)
         assert 'data-bs-target="#anaMenu"' in alt_sekmeler(oyuncu_c)
         ust = ust_cubuk(istemci(yabanci), 'sahne:topluluk_baslangic')
-        assert 'navbar-toggler' not in ust and 'aria-label="Kullanıcı menüsü"' in ust
+        assert 'navbar-toggler' not in ust and KULLANICI in ust
 
     def test_genis_ekranda_sira_korunur(self, oyuncu_c):
         # Masaüstünde zil + avatar yine en sağda (bölüm listesinden sonra)
