@@ -142,6 +142,13 @@ class TestDosya:
     def test_dosyasiz_senaryoda_indirme_404(self, yonetmen_c, senaryo):
         assert yonetmen_c.get(reverse('sahne:senaryo_dosya', args=[senaryo.pk])).status_code == 404
 
+    def test_diskten_kaybolan_dosya_404_verir(self, yonetmen_c):
+        """Kayıt dosyayı gösterse de dosya diskte yoksa 500 değil 404 döner."""
+        olustur(yonetmen_c, dosya=pdf_dosyasi())
+        s = Senaryo.objects.get(baslik='Yeni Oyun')
+        default_storage.delete(s.dosya.name)
+        assert yonetmen_c.get(reverse('sahne:senaryo_dosya', args=[s.pk])).status_code == 404
+
     def test_dosya_degisince_eski_dosya_surumde_korunur(self, yonetmen_c):
         olustur(yonetmen_c, dosya=pdf_dosyasi('v1.pdf'))
         s = Senaryo.objects.get(baslik='Yeni Oyun')
