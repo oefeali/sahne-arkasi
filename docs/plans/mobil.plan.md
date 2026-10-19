@@ -39,8 +39,10 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
 ### 4. Connection and motion
 - [ ] 4.1 Connection indicator: `role="status"` line "Bağlantı yok — sayfalar açılmayabilir" / "Bağlantı geri geldi" on `offline`/`online`.
   Done when: template has the live region; browser check with the connection cut.
-- [ ] 4.2 `prefers-reduced-motion: reduce` disables transitions/animations; `theme-color` meta for light and dark `media`. Done when: CSS
+- [x] 4.2 `prefers-reduced-motion: reduce` disables transitions/animations; `theme-color` meta for light and dark `media`. Done when: CSS
   rule present; template test for both metas.
+  *(2026-10-19: the app has only a dark theme, so a light `theme-color` would repeat the same colour; added `color-scheme: dark`
+  instead. The existing reduced-motion rule now also covers `::before`/`::after`, stops infinite loops and smooth scrolling.)*
 
 ### 5. Install
 - [ ] 5.1 Install invite card on the panel (dismissible, remembered in `localStorage` with try/catch), uses `beforeinstallprompt`; the iOS

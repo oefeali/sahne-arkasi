@@ -577,7 +577,10 @@ footer.sa-footer {
 ::-webkit-scrollbar-thumb:hover { background: #3d3346; }
 
 @media (prefers-reduced-motion: reduce) {
-    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+    *, *::before, *::after {
+        animation-duration: 0.001ms !important; animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important; scroll-behavior: auto !important;
+    }
     .sa-hero::before { animation: none; }
 }
 :focus-visible { outline: 2px solid var(--sa-gold); outline-offset: 2px; }

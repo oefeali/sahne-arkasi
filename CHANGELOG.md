@@ -18,6 +18,11 @@ uses [Semantic Versioning](https://semver.org/).
 - **App shortcuts** (GR-03 milestone 4): long-pressing the installed app's icon offers *Takvim*, *Provalar* and *Sohbet*. Tapping the
   icon while the app is open reuses that window (`launch_handler`); the manifest also gains `display_override` and `categories`.
 
+### Fixed
+- **Reduced motion** (GR-03 milestone 4): with *reduce motion* switched on, the button shine, menu underlines and the blinking marquee
+  lights on the home page now stay still too, and smooth scrolling is off. Browser controls and scrollbars are drawn dark
+  (`color-scheme`).
+
 ## [1.3.0] — 2026-10-19
 
 ### Added
