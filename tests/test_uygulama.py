@@ -21,6 +21,16 @@ class TestManifest:
         assert {'192x192', '512x512'} <= {i['sizes'] for i in m['icons']}
         assert any(i.get('purpose') == 'maskable' for i in m['icons'])
 
+    def test_kisayollar_ve_uygulama_davranisi(self, client):
+        m = manifest(client)
+        hedefler = {k['url'] for k in m['shortcuts']}
+        assert hedefler == {reverse('sahne:prova_takvim'), reverse('sahne:prova_listesi'), reverse('sahne:sohbet')}
+        for k in m['shortcuts']:
+            assert k['name'] and k['short_name'] and k['icons'][0]['sizes'] == '192x192'
+        assert m['display_override'] == ['standalone', 'minimal-ui']
+        assert m['launch_handler'] == {'client_mode': 'navigate-existing'}
+        assert 'productivity' in m['categories']
+
     def test_simge_dosyalari_var(self, client):
         for simge in manifest(client)['icons']:
             assert finders.find(simge['src'].removeprefix(settings.STATIC_URL)), simge['src']

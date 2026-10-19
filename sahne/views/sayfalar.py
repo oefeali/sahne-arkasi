@@ -49,6 +49,18 @@ def manifest(request):
             simge('uygulama-512.png', '512x512'),
             simge('uygulama-maskable-512.png', '512x512', purpose='maskable'),
         ],
+        'display_override': ['standalone', 'minimal-ui'],
+        'launch_handler': {'client_mode': 'navigate-existing'},   # simgeye dokununca açık pencere kullanılır
+        'categories': ['productivity', 'entertainment'],
+        # Simgeye basılı tutunca çıkan kısayollar
+        'shortcuts': [
+            {'name': ad, 'short_name': kisa, 'url': reverse(url_adi), 'icons': [simge('uygulama-192.png', '192x192')]}
+            for ad, kisa, url_adi in [
+                ('Prova takvimi', 'Takvim', 'sahne:prova_takvim'),
+                ('Provalar', 'Provalar', 'sahne:prova_listesi'),
+                ('Topluluk sohbeti', 'Sohbet', 'sahne:sohbet'),
+            ]
+        ],
     }, content_type='application/manifest+json', json_dumps_params={'ensure_ascii': False})
 
 

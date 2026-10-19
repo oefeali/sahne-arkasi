@@ -11,7 +11,7 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
 
 ## Backlog
 ### 1. Manifest
-- [ ] 1.1 Manifest `shortcuts` (Takvim, Provalar, Sohbet, with the 192 px icon), `display_override` (`standalone`, `minimal-ui`),
+- [x] 1.1 Manifest `shortcuts` (Takvim, Provalar, Sohbet, with the 192 px icon), `display_override` (`standalone`, `minimal-ui`),
   `categories`, `launch_handler` (`navigate-existing`). Done when: test reads the manifest and every shortcut URL resolves.
 - [ ] 1.2 Manifest `screenshots` (one narrow, one wide), PNGs captured from the demo with the browser tool and kept small (< 200 KB
   each). Done when: test checks each screenshot file exists and has `form_factor`.
