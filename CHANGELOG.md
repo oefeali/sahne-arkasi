@@ -41,6 +41,9 @@ uses [Semantic Versioning](https://semver.org/).
 - **Readable red text and placeholders** (WCAG 2.2 AA, 1.4.3): red text (`text-crimson`) and the red *delete* buttons were 3:1 on the
   dark background; they now use a lighter red (`--sa-crimson-text`, at least 5:1). Placeholder hints in form fields lose their
   transparency (3.5:1 → above 5:1). A test checks the text colours in `style.css` against every dark surface.
+- **Visible keyboard focus on the character tree** (WCAG 2.2 AA, 2.4.7): the script link at the top of the character tree has
+  cut corners that also cut off its focus ring, so keyboard users could not see it was selected; the corners now drop while it has
+  focus, as the gold buttons already did.
 
 ## [1.3.0] — 2026-10-19
 

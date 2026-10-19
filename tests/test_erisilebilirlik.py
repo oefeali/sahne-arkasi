@@ -163,3 +163,23 @@ def test_metin_rengi_yeterli_kontrastta(secici):
 def test_kontrast_hesabi():
     assert round(_kontrast((0, 0, 0), (255, 255, 255)), 1) == 21.0
     assert _rgb('rgba(255, 255, 255, 0.5)', (0, 0, 0)) == (127.5, 127.5, 127.5)
+
+
+# Odak görünürlüğü (WCAG 2.4.7): clip-path dış çizgiyi (outline) keser; pahlı, odaklanabilen öğe odakta pahını bırakmalı
+ODAKLANMAYAN_PAHLILAR = {'.sa-step'}   # anasayfadaki adım numaraları: <div>, odak almaz
+
+
+def test_pahli_ogenin_odak_halkasi_kesilmez():
+    pahlilar = {
+        s.strip()
+        for m in re.finditer(r'(?m)^([^{}@/\n][^{}\n]*)\{([^}]*)\}', CSS) if 'clip-path: polygon' in m.group(2)
+        for s in m.group(1).split(',')
+    }
+    pahsiz_odak = {
+        s.strip()
+        for m in re.finditer(r'(?m)^([^{}\n]*:focus-visible[^{}\n]*)\{([^}]*)\}', CSS) if 'clip-path: none' in m.group(2)
+        for s in m.group(1).split(',')
+    }
+    assert pahlilar, 'pahlı öğe bulunamadı: düzenli ifade CSS ile uyuşmuyor'
+    eksik = {s for s in pahlilar - ODAKLANMAYAN_PAHLILAR if f'{s}:focus-visible' not in pahsiz_odak}
+    assert eksik == set()

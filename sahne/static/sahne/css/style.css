@@ -606,9 +606,9 @@ footer.sa-footer {
     .sa-hero::before { animation: none; }
 }
 :focus-visible { outline: 2px solid var(--sa-gold); outline-offset: 2px; }
-/* clip-path odak halkasını kestiği için, odaklanan pahlı butonda pah kalkar */
+/* clip-path odak halkasını kestiği için, odaklanan pahlı butonda/bağlantıda pah kalkar */
 .btn:focus-visible { outline: 2px solid var(--sa-gold-soft); outline-offset: 3px; }
-.btn-gold:focus-visible, .btn-primary:focus-visible { clip-path: none; }
+.btn-gold:focus-visible, .btn-primary:focus-visible, .sa-tree-root:focus-visible { clip-path: none; }
 
 /* ===========================================================================
    v1.0 eklemeleri: erişilebilirlik, genel yardımcılar, yeni bileşenler
