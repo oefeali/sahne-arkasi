@@ -10,6 +10,8 @@ uses [Semantic Versioning](https://semver.org/).
   *Provalar*, *Sohbet* (with the unread badge) and *Daha fazla* (opens the full menu). The current tab is marked for screen readers
   (`aria-current`), each tab is at least 56 px tall, the bar respects the iPhone home-indicator area, and page content is never hidden
   under it. Wide screens keep the top menu only.
+- **Full-screen safe areas** (GR-03 milestone 4): the page uses `viewport-fit=cover`, so the installed app fills the screen around the
+  iPhone notch; the top bars pad for the status bar and messages (toasts) appear above the bottom tabs.
 - **App shortcuts** (GR-03 milestone 4): long-pressing the installed app's icon offers *Takvim*, *Provalar* and *Sohbet*. Tapping the
   icon while the app is open reuses that window (`launch_handler`); the manifest also gains `display_override` and `categories`.
 

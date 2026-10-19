@@ -867,4 +867,11 @@ footer.sa-footer a { display: inline-block; padding: 0.55rem 0.15rem; }
 /* Son içerik ve alt bilgi çubuğun altında kalmasın */
 @media (max-width: 1199.98px) {
     body:has(> .sa-alt-sekmeler) { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+    body:has(> .sa-alt-sekmeler) .sa-toast-wrap { bottom: calc(56px + env(safe-area-inset-bottom) + 1rem); }
 }
+/* viewport-fit=cover: üst çubuklar çentiğin / durum çubuğunun altına girmesin */
+.sa-navbar {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+    padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);
+}
+.sa-publicbar { padding-top: max(0.7rem, env(safe-area-inset-top)); }

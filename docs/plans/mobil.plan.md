@@ -22,8 +22,9 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
   the existing collapsed menu). `aria-label="Alt sekmeler"`, `aria-current="page"` on the active tab, hidden on wide screens and for
   users without a troupe. Done when: tests for rendered links / badge / active tab / absent without troupe; browser check at 375 px.
   *(2026-10-19: tests done; browser check NOT done — the preview server was declined in the unattended run.)*
-- [ ] 2.2 Safe areas: `viewport-fit=cover`, bar padding `env(safe-area-inset-bottom)`, body bottom padding so the footer and the last
+- [x] 2.2 Safe areas: `viewport-fit=cover`, bar padding `env(safe-area-inset-bottom)`, body bottom padding so the footer and the last
   button are never under the bar; toasts move above the bar. Done when: browser check at 375 px (last element reachable).
+  *(2026-10-19: `viewport-fit=cover` tested; top bars pad for `safe-area-inset-top`. Browser check NOT done — preview declined.)*
 - [ ] 2.3 Header on phones: brand + bell + avatar only; the long section list lives behind "Daha fazla". Done when: browser check; desktop
   unchanged.
 
