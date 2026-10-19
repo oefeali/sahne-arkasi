@@ -37,6 +37,11 @@ uses [Semantic Versioning](https://semver.org/).
   which replaces the hamburger button. On very narrow phones the logo text shrinks so nothing overflows. Wide screens are unchanged.
 
 ### Fixed
+- **No jump while the heading font loads** (GR-03 milestone 4): on a slow phone connection the home page heading used to redraw on
+  fewer lines when its font arrived, pushing the page up (Lighthouse mobile layout shift 0.13). The stand-in font now takes the same
+  width and the heading font is fetched first; the shift is now 0.0002.
+- **Screen-reader names match what you see** (GR-03 milestone 4): the notification bell and the user menu are now read with their
+  visible count and initials (for example *Bildirimler 2 yaklaşan prova*), as WCAG 2.5.3 asks.
 - **Reduced motion** (GR-03 milestone 4): with *reduce motion* switched on, the button shine, menu underlines and the blinking marquee
   lights on the home page now stay still too, and smooth scrolling is off. Browser controls and scrollbars are drawn dark
   (`color-scheme`).

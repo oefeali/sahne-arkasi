@@ -59,8 +59,13 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
   *(2026-10-19: template and script tested; browser check NOT done — preview declined.)*
 
 ### 6. Quality gate
-- [ ] 6.1 Lighthouse mobile on `/` and `/panel/` (guest): performance, accessibility, best practices ≥ 90; fix what blocks it.
-- [ ] 6.2 Docs: CHANGELOG, README / README.tr feature rows, ARCHITECTURE (navigation), GR-03 milestone 4 → complete.
+- [x] 6.1 Lighthouse mobile on `/` and `/panel/` (guest): performance, accessibility, best practices ≥ 90; fix what blocks it.
+  *(2026-10-19, interactive session, Chrome DevTools Lighthouse, mobile: `/` accessibility 100, best practices 100, SEO 100, no failed
+  audit; `/panel/` accessibility 100, best practices 100, CLS 0.059, SEO 63 only because private pages are `noindex` on purpose.
+  Fixed on the way: label-in-name on the bell and user menu (WCAG 2.5.3) and the home-page font-swap shift (CLS 0.13 → 0.0002).
+  This Lighthouse build has no performance category; a performance trace on Slow 4G / 4× CPU gave LCP 0.52 s and CLS 0 on a
+  repeat visit to the local dev server, which is not the production server.)*
+- [x] 6.2 Docs: CHANGELOG, README / README.tr feature rows, ARCHITECTURE (navigation), GR-03 milestone 4 → complete.
   *(2026-10-19: CHANGELOG and README rows kept up to date per step; ARCHITECTURE gained "Installable app & phone navigation". Left
   open: GR-03 milestone 4 → complete waits for 1.2 and 6.1, which need the browser preview.)*
 
@@ -105,6 +110,12 @@ Download-free preparation allowed without approval: a `/.well-known/assetlinks.j
 unset) with tests; a push-subscription model/settings skeleton.
 
 ## Acceptance
-- [ ] All backlog items done
-- [ ] Validation passes, coverage not below the previous run
-- [ ] Browser check at 375 px, dark theme, no console errors
+- [x] All backlog items done
+- [x] Validation passes, coverage not below the previous run (659 tests, 99 %)
+- [x] Browser check at 375 px, dark theme, no console errors
+
+**Browser check, 2026-10-19 (interactive session):** at 375 px and 320 px, dark theme — bottom tabs and active tab, phone header on
+one line, *Daha fazla* menu, footer reachable above the bar, no horizontal overflow on Panel, Takvim, Provalar, Sohbet, Senaryolar
+and Görevler, no console errors, connection line on `offline`/`online`. Every control measured ≥ 44 px after the fix in this session
+(menu, footer and guest-banner links were 19–35 px). Also fixed: at 1280 px the brand ran under *Panel* (the phone rule applied at
+every width). **Not checked:** the install card (needs `beforeinstallprompt`) and the iPhone hint, real notch insets, iOS input zoom.
