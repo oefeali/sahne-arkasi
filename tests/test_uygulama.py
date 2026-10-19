@@ -218,3 +218,16 @@ class TestKurulumDaveti:
             js = f.read()
         assert "getElementById('kurulumDaveti')" in js
         assert "'sa-kurulum-kapatildi'" in js
+
+
+class TestDokunmaHedefleri:
+    """GR-03 m4 / 3.1: telefonda küçük düğmeler, menü öğeleri ve kapat düğmeleri ≥ 44 × 44 px."""
+
+    def test_telefon_kurali(self):
+        with open(finders.find('sahne/css/style.css'), encoding='utf-8') as f:
+            css = f.read()
+        blok = css.split('/* Dokunma hedefleri ≥ 44 px */', 1)[1].split('\n}', 1)[0]
+        assert '@media (max-width: 767.98px)' in blok
+        for secici in ('.btn-sm', '.dropdown-item', '.btn-close'):
+            assert secici in blok
+        assert 'min-height: 44px' in blok
