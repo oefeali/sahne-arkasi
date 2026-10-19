@@ -12,6 +12,9 @@ uses [Semantic Versioning](https://semver.org/).
   under it. Wide screens keep the top menu only.
 - **Full-screen safe areas** (GR-03 milestone 4): the page uses `viewport-fit=cover`, so the installed app fills the screen around the
   iPhone notch; the top bars pad for the status bar and messages (toasts) appear above the bottom tabs.
+- **Phone keyboards and autofill** (GR-03 milestone 4): sign-up and profile fields tell the phone what they hold (name, e-mail,
+  nickname) so it can fill them in; the login user name no longer starts with a capital letter, the invite code opens an upper-case
+  keyboard, the weekly-repeat field opens a number pad, and the Enter key reads *Git* on the login and join forms.
 - **App shortcuts** (GR-03 milestone 4): long-pressing the installed app's icon offers *Takvim*, *Provalar* and *Sohbet*. Tapping the
   icon while the app is open reuses that window (`launch_handler`); the manifest also gains `display_override` and `categories`.
 
