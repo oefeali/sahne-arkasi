@@ -268,6 +268,15 @@ class TestTelefonBasligi:
         blok = css.split('/* Başlık simgeleri ≥ 44 px', 1)[1].split('\n}', 1)[0]
         assert '.sa-nav-ikonlar' in blok and 'min-height: 44px' in blok
 
+    def test_masaustunde_marka_daralmaz(self):
+        # 1280 px'te min-width: 0 markayı "Panel" bağlantısının altına itiyordu: yalnızca menü katlanırken (< xl) geçerli
+        with open(finders.find('sahne/css/style.css'), encoding='utf-8') as f:
+            css = f.read()
+        genel = [s for s in css.splitlines() if not s.startswith(' ') and '.sa-navbar .navbar-brand' in s and 'min-width: 0' in s]
+        assert genel == []
+        blok = css.split('/* Uygulama başlığı katlanınca marka daralabilir */', 1)[1].split('\n}', 1)[0]
+        assert '@media (max-width: 1199.98px)' in blok and '.sa-navbar .navbar-brand { min-width: 0' in blok
+
 
 class TestAndroidVarlikBaglantilari:
     """GR-03 m2 hazırlığı: Android uygulaması (TWA) siteyle bu dosya üzerinden eşleşir."""

@@ -645,7 +645,11 @@ footer.sa-footer {
 .sa-publicbar { border-bottom: 1px solid var(--sa-line); background: rgba(12, 10, 13, 0.9); padding: 0.7rem 0; }
 .sa-publicbar .btn { white-space: nowrap; }
 .sa-publicbar > .container { gap: 0.75rem; }
-.sa-publicbar .navbar-brand, .sa-navbar .navbar-brand { min-width: 0; margin-right: 0; }
+.sa-publicbar .navbar-brand { min-width: 0; margin-right: 0; }
+/* Uygulama başlığı katlanınca marka daralabilir */
+@media (max-width: 1199.98px) {
+    .sa-navbar .navbar-brand { min-width: 0; margin-right: 0; }
+}
 /* Dar telefonlarda (≤ 400px) logo + iki düğme (ya da zil + avatar) sığsın; sayfa yatayda taşmasın */
 @media (max-width: 400px) {
     .sa-publicbar .navbar-brand, .sa-navbar .navbar-brand { font-size: 0.92rem; letter-spacing: 0.1em; gap: 0.4rem; }
