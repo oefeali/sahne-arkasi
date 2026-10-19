@@ -25,7 +25,8 @@ uses [Semantic Versioning](https://semver.org/).
 - **Thumb-sized targets** (GR-03 milestone 4): on phones every button, the links in the *Daha fazla* menu, the footer links, the guest
   banner's sign-up link, menu items and close (×) buttons are at least 44 px tall (checked in the browser at 375 px).
 - **App shortcuts** (GR-03 milestone 4): long-pressing the installed app's icon offers *Takvim*, *Provalar* and *Sohbet*. Tapping the
-  icon while the app is open reuses that window (`launch_handler`); the manifest also gains `display_override` and `categories`.
+  icon while the app is open reuses that window (`launch_handler`); the manifest also gains `display_override` and `categories`, and the install dialog shows a phone and a
+  wide-screen screenshot of the panel (WebP, 27 KB and 65 KB).
 - **Android app link, preparation** (GR-03 milestone 2): the site now serves `/.well-known/assetlinks.json`. Once an Android package
   name and signing fingerprint are set (`SA_ANDROID_PAKET`, `SA_ANDROID_SHA256`), a Trusted Web Activity app opens the site full-screen
   without an address bar; until then the file is an empty list. Building the APK itself still waits for the download approval.

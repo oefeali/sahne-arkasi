@@ -52,6 +52,15 @@ def manifest(request):
         'display_override': ['standalone', 'minimal-ui'],
         'launch_handler': {'client_mode': 'navigate-existing'},   # simgeye dokununca açık pencere kullanılır
         'categories': ['productivity', 'entertainment'],
+        # Kurulum penceresindeki görüntüler (demo verisiyle yönetmen paneli)
+        'screenshots': [
+            {'src': static(f'sahne/img/{ad}'), 'sizes': boyut, 'type': 'image/webp',
+             'form_factor': bicim, 'label': etiket}
+            for ad, boyut, bicim, etiket in [
+                ('ekran-telefon.webp', '375x812', 'narrow', 'Telefonda panel: yaklaşan provalar ve alt sekmeler'),
+                ('ekran-genis.webp', '1280x800', 'wide', 'Geniş ekranda panel: provalar, duyurular ve topluluk özeti'),
+            ]
+        ],
         # Simgeye basılı tutunca çıkan kısayollar
         'shortcuts': [
             {'name': ad, 'short_name': kisa, 'url': reverse(url_adi), 'icons': [simge('uygulama-192.png', '192x192')]}
