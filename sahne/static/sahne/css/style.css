@@ -305,6 +305,9 @@ a { text-decoration: none; color: var(--sa-gold); }
     .btn-sm { min-height: 44px; padding-top: 0.8rem; padding-bottom: 0.8rem; }
     .dropdown-item { min-height: 44px; padding-top: 0.625rem; padding-bottom: 0.625rem; }
     .btn-close { min-width: 44px; min-height: 44px; }   /* simge ortalı arka plan: kutu büyür, simge aynı */
+    .btn, .sa-navbar .nav-link { min-height: 44px; }
+    .sa-navbar .nav-link { padding-top: 0.85rem; padding-bottom: 0.85rem; }
+    .sa-footer a, .sa-ziyaretci-bar a { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; }
 }
 .form-control:focus, .form-select:focus {
     background-color: rgba(255,255,255,0.04);
