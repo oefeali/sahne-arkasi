@@ -16,8 +16,6 @@ def profil_olustur(sender, instance, created, raw=False, **kwargs):
 
 def _dosyayi_sil_eger_kullanilmiyorsa(depolama, ad):
     """Aynı dosyaya başka bir kayıt (senaryo veya sürüm) bakmıyorsa diskten siler."""
-    if not ad:
-        return
     if (
         Senaryo.objects.filter(dosya=ad).exists()
         or SenaryoSurum.objects.filter(dosya=ad).exists()
