@@ -58,6 +58,12 @@ class TestDiff:
         assert len(f.satirlar) < 15                       # 40 satırın tamamı gösterilmez
         assert (f.eklenen, f.silinen) == (1, 1)
 
+    def test_cok_uzun_ayni_metinler_aynidir_der(self, monkeypatch):
+        monkeypatch.setattr('sahne.diff.MAKS_SATIR', 3)
+        f = satir_farki('a\nb\nc\nd', 'a\nb\nc\nd')
+        assert [s.html for s in f.satirlar] == ['Metinler aynı.']
+        assert (f.eklenen, f.silinen, f.degisti_mi) == (0, 0, False)
+
     def test_satir_numaralari(self):
         f = satir_farki('a\nb', 'a\nX\nb')
         ekleme = next(s for s in f.satirlar if s.tur == 'add')
