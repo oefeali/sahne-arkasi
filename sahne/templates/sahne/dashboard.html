@@ -9,13 +9,14 @@
         <h1 class="sa-display display-5 mt-2 mb-1">Merhaba, {{ user.profil.goruntulenecek_ad }}.</h1>
         <p class="text-muted mb-0">Bugün {% now "d F Y, l" %} — sahne senin.</p>
     </div>
-    {% if yonetmen %}
     <div class="d-flex flex-wrap gap-2">
+        {% if yonetmen %}
         <a href="{% url 'sahne:prova_olustur' %}" class="btn btn-gold"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Prova Planla</a>
         <a href="{% url 'sahne:senaryo_olustur' %}" class="btn btn-outline-gold"><i class="bi bi-upload" aria-hidden="true"></i> Senaryo</a>
         <a href="{% url 'sahne:duyuru_olustur' %}" class="btn btn-ghost"><i class="bi bi-megaphone" aria-hidden="true"></i> Duyuru</a>
+        {% endif %}
+        <a href="{% url 'sahne:sohbet' %}" class="btn btn-ghost"><i class="bi bi-chat-dots" aria-hidden="true"></i> Sohbet{% if okunmamis_mesaj %} <span class="badge text-bg-danger">{{ okunmamis_mesaj }}<span class="visually-hidden"> okunmamış mesaj</span></span>{% endif %}</a>
     </div>
-    {% endif %}
 </div>
 
 {% if yaklasan_provalar %}
