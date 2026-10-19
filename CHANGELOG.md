@@ -15,6 +15,8 @@ uses [Semantic Versioning](https://semver.org/).
 - **Phone keyboards and autofill** (GR-03 milestone 4): sign-up and profile fields tell the phone what they hold (name, e-mail,
   nickname) so it can fill them in; the login user name no longer starts with a capital letter, the invite code opens an upper-case
   keyboard, the weekly-repeat field opens a number pad, and the Enter key reads *Git* on the login and join forms.
+- **No zoom on small fields, tap feedback** (GR-03 milestone 4): the script search, character-tree search and role picker use 16 px
+  text on phones, so iPhone no longer zooms in when they are tapped; bottom tabs light up gold while pressed instead of the grey tap box.
 - **App shortcuts** (GR-03 milestone 4): long-pressing the installed app's icon offers *Takvim*, *Provalar* and *Sohbet*. Tapping the
   icon while the app is open reuses that window (`launch_handler`); the manifest also gains `display_override` and `categories`.
 
