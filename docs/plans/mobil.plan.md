@@ -60,6 +60,8 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
 ### 6. Quality gate
 - [ ] 6.1 Lighthouse mobile on `/` and `/panel/` (guest): performance, accessibility, best practices ≥ 90; fix what blocks it.
 - [ ] 6.2 Docs: CHANGELOG, README / README.tr feature rows, ARCHITECTURE (navigation), GR-03 milestone 4 → complete.
+  *(2026-10-19: CHANGELOG and README rows kept up to date per step; ARCHITECTURE gained "Installable app & phone navigation". Left
+  open: GR-03 milestone 4 → complete waits for 1.2 and 6.1, which need the browser preview.)*
 
 ## Design notes
 - **Two menus:** the bottom bar is a second `<nav>` with its own label and `d-xl-none`; on wide screens only the top menu exists. "Daha
