@@ -1,11 +1,13 @@
 """WCAG 2.2 AA: sayfaların HTML'inde ekran okuyucunun ihtiyaç duyduğu temel şeyler.
 
 Tarayıcısız, yalnızca işlenmiş HTML üzerinde: görsellerde alt metin, düğme ve bağlantılarda erişilebilir ad,
-form alanlarında etiket, sayfa başına benzersiz id.
+form alanlarında etiket, sayfa başına benzersiz id; style.css'teki metin renklerinin kontrastı.
 """
+import re
 from html.parser import HTMLParser
 
 import pytest
+from django.conf import settings
 from django.test import Client
 from django.urls import reverse
 
@@ -116,3 +118,48 @@ class TestDenetci:
             '<input type="hidden" name="csrf"><textarea aria-label="Mesaj"></textarea><button>Gönder</button>'
         )
         assert Denetci().denetle(html) == []
+
+
+# ---------------------------------------------------------------------------
+# Metin kontrastı (WCAG 1.4.3, en az 4.5:1): style.css'teki metin renkleri koyu yüzeylerin hepsinde
+# ---------------------------------------------------------------------------
+CSS = (settings.BASE_DIR / 'sahne' / 'static' / 'sahne' / 'css' / 'style.css').read_text(encoding='utf-8')
+YUZEYLER = ('--sa-bg', '--sa-surface', '--sa-surface-2')
+METIN_KURALLARI = (
+    '.text-muted, .text-secondary', '.text-gold', '.text-crimson', '.btn-crimson',
+    '.form-control::placeholder', '.form-text', '.sa-diff-eq', '.sa-empty',
+)
+
+
+def _rgb(deger, zemin=None):
+    """'#rrggbb', 'var(--x)' ya da 'rgba(r, g, b, a)' → (r, g, b); saydam renk zeminle karıştırılır."""
+    deger = deger.replace('!important', '').strip()
+    if deger.startswith('var('):
+        return _rgb(re.search(rf'{re.escape(deger[4:-1])}:\s*([^;]+);', CSS).group(1), zemin)
+    if deger.startswith('#'):
+        return tuple(int(deger[i:i + 2], 16) for i in (1, 3, 5))
+    *renk, alfa = (float(x) for x in re.findall(r'[\d.]+', deger))
+    return tuple(alfa * r + (1 - alfa) * z for r, z in zip(renk, zemin, strict=True))
+
+
+def _kontrast(a, b):
+    def parlaklik(rgb):
+        k = [x / 255 for x in rgb]
+        k = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in k]
+        return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2]
+    a, b = sorted((parlaklik(a), parlaklik(b)), reverse=True)
+    return (a + 0.05) / (b + 0.05)
+
+
+@pytest.mark.parametrize('secici', METIN_KURALLARI)
+def test_metin_rengi_yeterli_kontrastta(secici):
+    govde = re.search(rf'(?m)^{re.escape(secici)}\s*\{{([^}}]*)\}}', CSS).group(1)
+    renk = re.search(r'(?<![-\w])color:\s*([^;]+);', govde).group(1)
+    for yuzey in YUZEYLER:
+        zemin = _rgb(f'var({yuzey})')
+        assert _kontrast(_rgb(renk, zemin), zemin) >= 4.5, f'{secici} {yuzey} üzerinde okunmuyor'
+
+
+def test_kontrast_hesabi():
+    assert round(_kontrast((0, 0, 0), (255, 255, 255)), 1) == 21.0
+    assert _rgb('rgba(255, 255, 255, 0.5)', (0, 0, 0)) == (127.5, 127.5, 127.5)

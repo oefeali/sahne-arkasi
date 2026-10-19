@@ -38,6 +38,9 @@ uses [Semantic Versioning](https://semver.org/).
 - **Reduced motion** (GR-03 milestone 4): with *reduce motion* switched on, the button shine, menu underlines and the blinking marquee
   lights on the home page now stay still too, and smooth scrolling is off. Browser controls and scrollbars are drawn dark
   (`color-scheme`).
+- **Readable red text and placeholders** (WCAG 2.2 AA, 1.4.3): red text (`text-crimson`) and the red *delete* buttons were 3:1 on the
+  dark background; they now use a lighter red (`--sa-crimson-text`, at least 5:1). Placeholder hints in form fields lose their
+  transparency (3.5:1 → above 5:1). A test checks the text colours in `style.css` against every dark surface.
 
 ## [1.3.0] — 2026-10-19
 
