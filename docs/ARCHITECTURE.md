@@ -111,6 +111,8 @@ line folding and escaping) is authenticated by an unguessable per-user token tha
   tab comes from `request.resolver_match.url_name` in the template.
 - **Phone behaviour in `main.js`**, one function per feature and no inline script (CSP): `baglantiyiIzle` (offline/online status line),
   `uygulamayiBagla` (install invite via `beforeinstallprompt`, iOS hint; dismissal kept in `localStorage` inside `try`/`catch`).
+- **Android app link** (GR-03 m2 preparation): `sayfalar.android_baglantilari` serves `/.well-known/assetlinks.json` from
+  `SA_ANDROID_PAKET` and `SA_ANDROID_SHA256`; with either unset it returns `[]`, so no app can claim the site by accident.
 
 ## Settings
 

@@ -265,3 +265,29 @@ class TestTelefonBasligi:
         assert '.sa-navbar .navbar-brand' in blok
         blok = css.split('/* Başlık simgeleri ≥ 44 px', 1)[1].split('\n}', 1)[0]
         assert '.sa-nav-ikonlar' in blok and 'min-height: 44px' in blok
+
+
+class TestAndroidVarlikBaglantilari:
+    """GR-03 m2 hazırlığı: Android uygulaması (TWA) siteyle bu dosya üzerinden eşleşir."""
+
+    def baglantilar(self, client):
+        yanit = client.get('/.well-known/assetlinks.json')
+        assert yanit.status_code == 200 and yanit['Content-Type'] == 'application/json'
+        return json.loads(yanit.content)
+
+    def test_ayar_yoksa_bos_liste(self, client):
+        assert self.baglantilar(client) == []
+
+    def test_paket_ve_parmak_izi_ayarlaninca_eslesme_bildirilir(self, client, settings):
+        settings.SA_ANDROID_PAKET = 'com.ornek.sahne'
+        settings.SA_ANDROID_SHA256 = ['AA:BB', 'CC:DD']
+        assert self.baglantilar(client) == [{
+            'relation': ['delegate_permission/common.handle_all_urls'],
+            'target': {'namespace': 'android_app', 'package_name': 'com.ornek.sahne',
+                       'sha256_cert_fingerprints': ['AA:BB', 'CC:DD']},
+        }]
+
+    def test_parmak_izi_olmadan_eslesme_yok(self, client, settings):
+        settings.SA_ANDROID_PAKET = 'com.ornek.sahne'
+        settings.SA_ANDROID_SHA256 = []
+        assert self.baglantilar(client) == []

@@ -163,6 +163,11 @@ SA_MAKS_METIN_KARAKTER = int(env('SA_MAKS_METIN_KARAKTER', '500000'))  # senaryo
 SA_ZIYARETCI_KULLANICI = 'ziyaretci'
 SA_ZIYARETCI_MODU = env_bool('SA_ZIYARETCI_MODU', env_bool('SA_DEMO_YUKLE', False))
 
+# Android uygulaması (TWA, GR-03 m2): paket adı ve imza sertifikasının SHA-256 parmak izleri
+# (virgülle ayrılır). İkisi de verilince /.well-known/assetlinks.json uygulamayı siteyle eşler.
+SA_ANDROID_PAKET = env('SA_ANDROID_PAKET', '')
+SA_ANDROID_SHA256 = env_list('SA_ANDROID_SHA256')
+
 # Ters vekil (reverse proxy) arkasındaysa istemci IP'si X-Forwarded-For'dan alınır.
 # Başlığın SOL tarafını istemci istediği gibi yazabilir; yalnızca güvenilir vekillerin
 # eklediği SAĞ taraf güvenilirdir. SA_VEKIL_SAYISI: sizinle istemci arasındaki, başlığa

@@ -63,6 +63,11 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
   *(2026-10-19: CHANGELOG and README rows kept up to date per step; ARCHITECTURE gained "Installable app & phone navigation". Left
   open: GR-03 milestone 4 → complete waits for 1.2 and 6.1, which need the browser preview.)*
 
+### 7. Download-free preparation
+- [x] 7.1 `/.well-known/assetlinks.json` view from `SA_ANDROID_PAKET` / `SA_ANDROID_SHA256` (empty list when either is unset). Done
+  when: tests for unset, set, and package-without-fingerprint; `.env.example`, README rows, ARCHITECTURE.
+  *(2026-10-19: done. Browser preview declined again in this run, so 1.2 and 6.1 stay blocked.)*
+
 ## Design notes
 - **Two menus:** the bottom bar is a second `<nav>` with its own label and `d-xl-none`; on wide screens only the top menu exists. "Daha
   fazla" is a `<button>` that toggles the existing `#anaMenu` collapse (Bootstrap data attributes, no inline script — CSP).

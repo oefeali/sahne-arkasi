@@ -25,6 +25,9 @@ uses [Semantic Versioning](https://semver.org/).
 - **Thumb-sized targets** (GR-03 milestone 4): on phones small buttons, menu items and close (×) buttons are at least 44 × 44 px.
 - **App shortcuts** (GR-03 milestone 4): long-pressing the installed app's icon offers *Takvim*, *Provalar* and *Sohbet*. Tapping the
   icon while the app is open reuses that window (`launch_handler`); the manifest also gains `display_override` and `categories`.
+- **Android app link, preparation** (GR-03 milestone 2): the site now serves `/.well-known/assetlinks.json`. Once an Android package
+  name and signing fingerprint are set (`SA_ANDROID_PAKET`, `SA_ANDROID_SHA256`), a Trusted Web Activity app opens the site full-screen
+  without an address bar; until then the file is an empty list. Building the APK itself still waits for the download approval.
 
 ### Changed
 - **Phone header** (GR-03 milestone 4): on phones the top bar shows only the logo, the notification bell and your avatar — both at

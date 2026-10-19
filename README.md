@@ -131,6 +131,7 @@ Everything is configured through environment variables (a `.env` file is read lo
 | `SA_MEDIA_YOLU`, `SA_MAKS_DOSYA_MB` | Where uploaded script files live; max size |
 | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | SMTP for password resets and reminders (console backend by default) |
 | `SA_ZIYARETCI_MODU` | Enables the passwordless read-only guest login (defaults to on when `SA_DEMO_YUKLE=1`) |
+| `SA_ANDROID_PAKET`, `SA_ANDROID_SHA256` | Android app (TWA) package name and signing-certificate fingerprints served at `/.well-known/assetlinks.json` (empty list when unset) |
 | `SITE_*` | Site name/URL and the controller details shown on the privacy (KVKK) page |
 
 ## Architecture at a glance

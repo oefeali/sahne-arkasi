@@ -19,6 +19,7 @@ urlpatterns = [
     path('manifest.webmanifest', sayfalar.manifest, name='manifest'),
     path('sw.js', sayfalar.servis_calisani, name='servis_calisani'),
     path('cevrimdisi/', sayfalar.cevrimdisi, name='cevrimdisi'),
+    path('.well-known/assetlinks.json', sayfalar.android_baglantilari, name='android_baglantilari'),
 
     # Topluluk sohbeti
     path('sohbet/', sohbet.sohbet, name='sohbet'),
