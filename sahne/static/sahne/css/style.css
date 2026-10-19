@@ -833,6 +833,12 @@ footer.sa-footer a { display: inline-block; padding: 0.55rem 0.15rem; }
 .sa-mesaj-ust { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; font-size: 0.82rem; margin-bottom: 0.15rem; }
 .sa-mesaj-sil { font-size: 0.85rem; color: var(--sa-text-muted); }
 .sa-sohbet textarea { resize: none; }
+/* Okunmamış mesaj: mobil menü düğmesinde nokta */
+.navbar-toggler { position: relative; }
+.sa-nokta {
+    position: absolute; top: 0.3rem; right: 0.3rem; width: 0.6rem; height: 0.6rem; border-radius: 50%;
+    background: var(--sa-crimson-bright); box-shadow: 0 0 0 2px var(--sa-bg);
+}
 @media (max-width: 575.98px) {
     .sa-sohbet-liste { height: calc(100dvh - 330px); min-height: 260px; padding: 0.75rem; }
     .sa-mesaj { max-width: 100%; }

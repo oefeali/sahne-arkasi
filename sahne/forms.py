@@ -324,7 +324,7 @@ class ProvaFormu(BootstrapFormMixin, forms.ModelForm):
         model = Prova
         fields = [
             'baslik', 'tarih', 'saat', 'bitis_saati', 'yer',
-            'senaryo', 'katilimcilar', 'aciklama',
+            'senaryo', 'sahne', 'katilimcilar', 'aciklama',
         ]
         widgets = {
             'tarih': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),

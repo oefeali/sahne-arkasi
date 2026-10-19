@@ -242,18 +242,24 @@
         var kutu = document.getElementById('sahneKutu');
         var bilgi = document.getElementById('sahneBilgi');
         var varsayilan = bilgi.textContent;
+        var secili = secim.getAttribute('data-secili') || '';   // kayıtlı sahne (düzenleme formu)
 
         function sahneler() { return veri[senaryo.value] || []; }
 
         function doldur() {
             secim.length = 1;   // yalnızca "Sahne seçin…" kalsın
-            sahneler().forEach(function (s, i) { secim.add(new Option(s.baslik, String(i))); });
-            kutu.classList.toggle('d-none', !sahneler().length);
+            sahneler().forEach(function (s) { secim.add(new Option(s.baslik, s.baslik)); });
+            if (secili) {
+                // Senaryodaki başlık sonradan değişmiş olsa bile kayıtlı sahne kaybolmaz
+                if (!sahneler().some(function (s) { return s.baslik === secili; })) { secim.add(new Option(secili, secili)); }
+                secim.value = secili;
+            }
+            kutu.classList.toggle('d-none', secim.options.length < 2);
             bilgi.textContent = varsayilan;
         }
 
         secim.addEventListener('change', function () {
-            var s = sahneler()[secim.value];
+            var s = sahneler().filter(function (x) { return x.baslik === secim.value; })[0];
             if (!s) { bilgi.textContent = varsayilan; return; }
             var yeni = 0;
             s.oyuncular.forEach(function (id) {
@@ -266,7 +272,7 @@
             if (s.oyuncusuz.length) { mesaj += ' Oyuncusu atanmamış: ' + s.oyuncusuz.join(', ') + '.'; }
             bilgi.textContent = mesaj;
         });
-        senaryo.addEventListener('change', doldur);
+        senaryo.addEventListener('change', function () { secili = ''; doldur(); });   // sahne eski senaryoya aitti
         doldur();
     }
 
@@ -336,6 +342,11 @@
     function uygulamayiBagla() {
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(function () { /* desteklenmiyor: site yine çalışır */ });
+        }
+        // Kurulu uygulamanın simgesinde okunmamış mesaj sayısı (App Badging API, destekleyen tarayıcılarda)
+        if ('setAppBadge' in navigator) {
+            var okunmamis = Number(document.body.getAttribute('data-okunmamis') || 0);
+            (okunmamis ? navigator.setAppBadge(okunmamis) : navigator.clearAppBadge()).catch(function () {});
         }
         var kurulu = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
         var dugme = document.getElementById('uygulamaYukle');

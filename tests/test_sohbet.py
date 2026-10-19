@@ -2,7 +2,7 @@
 import pytest
 from django.urls import reverse
 
-from sahne.models import Mesaj
+from sahne.models import Mesaj, Uyelik
 from tests.conftest import istemci
 
 
@@ -100,6 +100,53 @@ class TestSilme:
         mesaj(topluluk, oyuncu)
         oyuncu.delete()
         assert not Mesaj.objects.exists()
+
+
+def okunmamis(c):
+    return c.get(reverse('sahne:dashboard')).context['okunmamis_mesaj']
+
+
+def isaret(kullanici):
+    return Uyelik.objects.get(kullanici=kullanici).son_okunan_mesaj
+
+
+class TestOkunmamis:
+    """GR-02 kilometre taşı 2: menüde okunmamış mesaj rozeti."""
+
+    def test_baskalarinin_yeni_mesajlari_sayilir(self, oyuncu_c, oyuncu, oyuncu2, topluluk, diger):
+        mesaj(topluluk, oyuncu2, 'a')
+        mesaj(topluluk, oyuncu2, 'b')
+        mesaj(topluluk, oyuncu, 'kendi mesajı sayılmaz')
+        mesaj(diger['topluluk'], diger['oyuncu'], 'başka topluluk sayılmaz')
+        assert okunmamis(oyuncu_c) == 2
+        govde = oyuncu_c.get(reverse('sahne:dashboard')).content.decode()
+        assert 'okunmamış mesaj' in govde and 'data-okunmamis="2"' in govde
+
+    def test_sohbeti_acmak_okundu_yapar(self, oyuncu_c, oyuncu, oyuncu2, topluluk):
+        m = mesaj(topluluk, oyuncu2)
+        yanit = oyuncu_c.get(reverse('sahne:sohbet'))
+        assert yanit.context['okunmamis_mesaj'] == 0          # açılan sayfanın rozeti de sıfır
+        assert isaret(oyuncu) == m.pk and okunmamis(oyuncu_c) == 0
+        mesaj(topluluk, oyuncu2)
+        assert okunmamis(oyuncu_c) == 1
+
+    def test_acik_sohbetteki_yoklama_okundu_yapar(self, oyuncu_c, oyuncu, oyuncu2, topluluk):
+        m = mesaj(topluluk, oyuncu2)
+        oyuncu_c.get(reverse('sahne:sohbet_yeni'), {'sonra': 0})
+        assert isaret(oyuncu) == m.pk
+
+    def test_isaret_geri_gitmez(self, oyuncu_c, oyuncu, oyuncu2, topluluk):
+        mesajlar = [mesaj(topluluk, oyuncu2, str(i)) for i in range(55)]
+        Uyelik.objects.filter(kullanici=oyuncu).update(son_okunan_mesaj=mesajlar[-1].pk)
+        oyuncu_c.get(reverse('sahne:sohbet_yeni'), {'sonra': 0})   # eski bir sekme: yalnızca ilk 50'yi alır
+        assert isaret(oyuncu) == mesajlar[-1].pk
+
+    def test_isaret_topluluk_basinadir(self, oyuncu_c, oyuncu, oyuncu2, topluluk, diger):
+        uye_ikinci = Uyelik.objects.create(kullanici=oyuncu, topluluk=diger['topluluk'], rol=Uyelik.OYUNCU)
+        mesaj(topluluk, oyuncu2)
+        oyuncu_c.get(reverse('sahne:sohbet'))
+        uye_ikinci.refresh_from_db()
+        assert uye_ikinci.son_okunan_mesaj == 0
 
 
 class TestYalitim:

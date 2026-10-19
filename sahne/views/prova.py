@@ -136,7 +136,7 @@ def prova_olustur(request):
                         aciklama=prova.aciklama,
                         tarih=prova.tarih + timedelta(weeks=hafta),
                         saat=prova.saat, bitis_saati=prova.bitis_saati,
-                        yer=prova.yer, senaryo=prova.senaryo,
+                        yer=prova.yer, senaryo=prova.senaryo, sahne=prova.sahne,
                         olusturan=request.user,
                     )
                     kopya.katilimcilar.set(prova.katilimcilar.all())

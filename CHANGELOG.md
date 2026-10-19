@@ -3,6 +3,17 @@
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] — 2026-10-19
+
+### Added
+- **Unread chat badge** (GR-02 milestone 2): the *Sohbet* menu item shows how many messages others wrote since you last read the chat,
+  the mobile menu button gets a red dot, and the installed app's icon shows the number where the browser supports the App Badging API.
+  Reading the chat (or having it open while new messages arrive) clears it. The read marker is kept per troupe membership
+  (`Uyelik.son_okunan_mesaj`), only ever moves forward, and is never written for the guest account.
+- **Rehearsals remember their scene** (GR-01 milestone 2): the scene picked on the rehearsal form is saved (`Prova.sahne`, migration
+  `0008`), shown on the rehearsal page and in the list, copied to weekly repeats, and kept when the rehearsal is edited (with or without
+  JavaScript). Demo rehearsals have scenes.
+
 ## [1.2.0] — 2026-10-19
 
 ### Added

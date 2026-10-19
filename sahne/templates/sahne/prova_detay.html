@@ -42,6 +42,7 @@
                     <div>
                         <span class="sa-overline">Çalışılacak Senaryo</span>
                         <div class="fw-bold mt-1">{{ prova.senaryo.baslik }} <span class="text-muted small">v{{ prova.senaryo.versiyon }}</span></div>
+                        {% if prova.sahne %}<div class="small text-gold mt-1"><i class="bi bi-bookmark" aria-hidden="true"></i> {{ prova.sahne }}</div>{% endif %}
                     </div>
                     <div class="d-flex gap-2">
                         <a href="{% url 'sahne:senaryo_repliklerim' prova.senaryo.pk %}?sadece=1" class="btn btn-ghost btn-sm">Repliklerim</a>

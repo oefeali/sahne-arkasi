@@ -211,13 +211,20 @@ class Command(BaseCommand):
             ('Fener Bekçisi — final sahnesi', 10, time(18, 30), time(20, 30), 'Stüdyo B',
              'Fener Bekçisi', ['hakan', 'ece', 'firat', 'tuna']),
         ]
+        # Sahne çalışmalarının çalışılacak sahnesi (senaryodaki başlıkla birebir)
+        sahneler = {
+            'Son Perde Öncesi — sahne 1 çalışması': '1. PERDE — 1. SAHNE',
+            'Son Perde Öncesi — sahne 2 çalışması': '1. PERDE — 2. SAHNE',
+            'Fener Bekçisi — mektup sahnesi': '1. PERDE — 1. SAHNE',
+            'Fener Bekçisi — final sahnesi': '1. PERDE — 2. SAHNE',
+        }
         sonuc = []
         for baslik, fark, baslangic, bitis, yer, sen, katilimcilar in tanim:
             prova, yeni = Prova.objects.get_or_create(
                 topluluk=topluluk, baslik=baslik, tarih=bugun + timedelta(days=fark),
                 defaults={
                     'saat': baslangic, 'bitis_saati': bitis, 'yer': yer,
-                    'senaryo': senaryolar[sen], 'olusturan': deniz,
+                    'senaryo': senaryolar[sen], 'sahne': sahneler.get(baslik, ''), 'olusturan': deniz,
                     'aciklama': 'Lütfen metinlerinizle ve zamanında gelin.',
                 },
             )

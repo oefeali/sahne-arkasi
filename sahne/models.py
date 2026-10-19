@@ -92,6 +92,8 @@ class Uyelik(models.Model):
     )
     rol = models.CharField(max_length=20, choices=ROL_SECENEKLERI, default=OYUNCU)
     katilma_tarihi = models.DateTimeField(auto_now_add=True)
+    # Bu toplulukta okunan son sohbet mesajının kimliği (okunmamış rozeti için; 0 = hiç)
+    son_okunan_mesaj = models.PositiveBigIntegerField(default=0, editable=False)
 
     class Meta:
         verbose_name = 'Üyelik'
@@ -250,6 +252,10 @@ class Prova(models.Model):
     senaryo = models.ForeignKey(
         Senaryo, on_delete=models.SET_NULL, null=True, blank=True,
         related_name='provalar'
+    )
+    sahne = models.CharField(
+        'Sahne', max_length=200, blank=True,
+        help_text='Çalışılacak sahne (ör. 1. PERDE — 2. SAHNE); senaryodaki başlıklardan seçilir.'
     )
     katilimcilar = models.ManyToManyField(
         User, related_name='provalar', blank=True, verbose_name='Katılımcılar'

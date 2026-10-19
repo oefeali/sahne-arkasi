@@ -101,6 +101,13 @@ class TestSalt_Okunur:
         assert topluluk.ad == 'Kandil Sahne'
         assert Uyelik.objects.filter(kullanici=ziyaretci, topluluk=topluluk).exists()
 
+    def test_sohbet_okuma_isareti_yazilmaz(self, ziyaretci, acik, topluluk, oyuncu):
+        Mesaj.objects.create(topluluk=topluluk, yazar=oyuncu, metin='x')
+        c = zc(ziyaretci)
+        assert c.get(reverse('sahne:sohbet')).context['okunmamis_mesaj'] == 0   # ziyaretçiye rozet yok
+        c.get(reverse('sahne:sohbet_yeni'), {'sonra': 0})
+        assert Uyelik.objects.get(kullanici=ziyaretci).son_okunan_mesaj == 0
+
     def test_silme_ve_yoklama_engellenir(self, ziyaretci, acik, prova, senaryo, gorev):
         c = zc(ziyaretci)
         c.post(reverse('sahne:prova_sil', args=[prova.pk]))

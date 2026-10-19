@@ -20,7 +20,7 @@ from sahne.models import (
     Uyelik,
     Yoklama,
 )
-from sahne.replikler import replikleri_isaretle
+from sahne.replikler import replikleri_isaretle, sahnelere_ayir
 
 
 class TestKorumalar:
@@ -141,6 +141,12 @@ class TestIcerik:
             assert len(sahneler) >= 2 and all(s['oyuncular'] for s in sahneler)
             assert set().union(*(s['oyuncular'] for s in sahneler)) == atanan
             assert set().union(*(s['oyuncusuz'] for s in sahneler)) <= atanmamis
+
+    def test_demo_provalarinin_sahnesi_senaryoda_vardir(self, demo):
+        sahneli = Prova.objects.exclude(sahne='').select_related('senaryo')
+        assert sahneli.count() == 4
+        for p in sahneli:
+            assert p.sahne in [b for b, _ in sahnelere_ayir(p.senaryo.icerik)], (p.baslik, p.sahne)
 
     def test_demo_metinleri_gercek_kisi_veya_telifli_eser_icermez(self, demo):
         yasak = ('Shakespeare', 'Çehov', 'Haldun Taner', 'Ebru', 'Hoca')

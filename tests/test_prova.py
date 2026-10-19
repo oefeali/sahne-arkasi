@@ -79,6 +79,38 @@ class TestSahneKadrosu:
         assert self.sahne_verisi(yonetmen_c, url)[prova.senaryo_id][0]['oyuncular'] == [karakter.oyuncu_id]
 
 
+class TestSahneKaydi:
+    """GR-01 kilometre taşı 2: prova, çalışılacak sahneyi hatırlar."""
+
+    SAHNE = '1. PERDE — 1. SAHNE'
+
+    def test_sahne_kaydedilir_ve_gosterilir(self, yonetmen_c, senaryo, oyuncu):
+        yonetmen_c.post(reverse('sahne:prova_olustur'),
+                        form(senaryo=senaryo.pk, sahne=self.SAHNE, katilimcilar=[oyuncu.pk]))
+        p = Prova.objects.get(baslik='Yeni prova')
+        assert p.sahne == self.SAHNE
+        assert self.SAHNE in istemci(oyuncu).get(p.get_absolute_url()).content.decode()
+        assert self.SAHNE in istemci(oyuncu).get(reverse('sahne:prova_listesi')).content.decode()
+
+    def test_haftalik_tekrarda_sahne_kopyalanir(self, yonetmen_c, senaryo):
+        yonetmen_c.post(reverse('sahne:prova_olustur'), form(tekrar_hafta=2, senaryo=senaryo.pk, sahne=self.SAHNE))
+        assert list(Prova.objects.values_list('sahne', flat=True)) == [self.SAHNE] * 3
+
+    def test_duzenleme_formu_kayitli_sahneyi_secili_getirir(self, yonetmen_c, prova):
+        prova.sahne = self.SAHNE
+        prova.save()
+        govde = yonetmen_c.get(reverse('sahne:prova_duzenle', args=[prova.pk])).content.decode()
+        assert f'<option value="{self.SAHNE}" selected>' in govde     # JS olmadan kaydetmek sahneyi silmez
+
+    def test_sahnesiz_prova_eskisi_gibi(self, yonetmen_c):
+        yonetmen_c.post(reverse('sahne:prova_olustur'), form())
+        assert Prova.objects.get(baslik='Yeni prova').sahne == ''
+
+    def test_cok_uzun_sahne_reddedilir(self, yonetmen_c):
+        yanit = yonetmen_c.post(reverse('sahne:prova_olustur'), form(sahne='x' * 201))
+        assert yanit.status_code == 200 and 'sahne' in yanit.context['form'].errors
+
+
 class TestOlusturma:
     def test_yonetmen_prova_olusturur(self, yonetmen_c, yonetmen, oyuncu, topluluk):
         yanit = yonetmen_c.post(reverse('sahne:prova_olustur'), form(katilimcilar=[oyuncu.pk]))

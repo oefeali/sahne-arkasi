@@ -27,7 +27,7 @@
     <link rel="stylesheet" href="{% static 'sahne/css/style.css' %}">
     {% block ekstra_head %}{% endblock %}
 </head>
-<body>
+<body{% if okunmamis_mesaj is not None %} data-okunmamis="{{ okunmamis_mesaj }}"{% endif %}>
 <a class="sa-skip" href="#icerik">İçeriğe geç</a>
 
 {% if user.is_authenticated %}
@@ -37,8 +37,9 @@
             <img src="{% static 'sahne/img/logo.svg' %}" alt="" width="30" height="30" class="sa-mark"> SAHNE ARKASI
         </a>
         <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
-                data-bs-target="#anaMenu" aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat">
+                data-bs-target="#anaMenu" aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç/kapat{% if okunmamis_mesaj %} (okunmamış mesaj var){% endif %}">
             <span class="navbar-toggler-icon"></span>
+            {% if okunmamis_mesaj %}<span class="sa-nokta" aria-hidden="true"></span>{% endif %}
         </button>
         <div class="collapse navbar-collapse" id="anaMenu">
             {% if aktif_topluluk %}
@@ -49,7 +50,7 @@
                 <li class="nav-item"><a class="nav-link" href="{% url 'sahne:senaryo_listesi' %}"><i class="bi bi-journal-text" aria-hidden="true"></i> Senaryolar</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'sahne:karakter_agaci' %}"><i class="bi bi-diagram-3" aria-hidden="true"></i> Karakterler</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'sahne:gorev_panosu' %}"><i class="bi bi-kanban" aria-hidden="true"></i> Görevler</a></li>
-                <li class="nav-item"><a class="nav-link" href="{% url 'sahne:sohbet' %}"><i class="bi bi-chat-dots" aria-hidden="true"></i> Sohbet</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'sahne:sohbet' %}"><i class="bi bi-chat-dots" aria-hidden="true"></i> Sohbet{% if okunmamis_mesaj %} <span class="badge text-bg-danger">{% if okunmamis_mesaj > 99 %}99+{% else %}{{ okunmamis_mesaj }}{% endif %}<span class="visually-hidden"> okunmamış mesaj</span></span>{% endif %}</a></li>
             </ul>
             {% else %}
             <ul class="navbar-nav me-auto"></ul>

@@ -29,12 +29,15 @@
 
                     {% include 'sahne/_form_alani.html' with alan=form.senaryo %}
 
-                    {# Sahneye göre kadro önerisi (GR-01): JS ile açılır; adı olmadığı için gönderilmez #}
-                    <div class="mb-3 d-none" id="sahneKutu">
+                    {# Sahne (GR-01): seçenekleri JS senaryodan doldurur ve kadroyu önerir. Kayıtlı sahne sunucuda da
+                       seçenek olarak yazılır; böylece JS olmadan kaydetmek onu silmez. #}
+                    <div class="mb-3{% if not form.sahne.value and not form.sahne.errors %} d-none{% endif %}" id="sahneKutu">
                         <label for="sahneSec" class="form-label">Sahne <span class="text-muted small">— kadroyu öner</span></label>
-                        <select id="sahneSec" class="form-select">
+                        <select id="sahneSec" name="{{ form.sahne.html_name }}" class="form-select" data-secili="{{ form.sahne.value|default:'' }}">
                             <option value="">Sahne seçin…</option>
+                            {% if form.sahne.value %}<option value="{{ form.sahne.value }}" selected>{{ form.sahne.value }}</option>{% endif %}
                         </select>
+                        {% for hata in form.sahne.errors %}<div class="text-crimson small mt-1" role="alert">{{ hata }}</div>{% endfor %}
                         <div class="form-text" id="sahneBilgi" aria-live="polite">Seçtiğiniz sahnede konuşan karakterlerin oyuncuları katılımcı olarak işaretlenir; listeyi yine değiştirebilirsiniz.</div>
                     </div>
                     {{ form.sahne_verisi|json_script:"sahne-verisi" }}

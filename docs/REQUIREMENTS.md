@@ -60,7 +60,7 @@ and directors rarely change the suggested ticks**.
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
 | 1 | Scene picker suggests the cast | Directors call a scene rehearsal in two clicks | complete (1.1.0) | [Sprint 1](plans/GR-01-sprint-1.plan.md) |
-| 2 | Rehearsal remembers its scene | The scene shows on the rehearsal page, list and calendar; actors know what to prepare | pending | — |
+| 2 | Rehearsal remembers its scene | The scene shows on the rehearsal page and list; actors know what to prepare | complete (1.3.0) | [Sprint 3](plans/sprint-3.plan.md) |
 | 3 | Scene breakdown | A script page shows which characters/actors appear in which scene | pending | — |
 
 ### Open questions
@@ -127,7 +127,7 @@ We believe **a chat room inside each troupe** will **keep day-to-day coordinatio
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
 | 1 | Chat room | Members talk inside the app | complete (1.2.0) | [Sprint 2](plans/sprint-2.plan.md) |
-| 2 | Unread badge | The menu shows that something new was said | pending | — |
+| 2 | Unread badge | The menu (and the installed app's icon) shows that something new was said | complete (1.3.0) | [Sprint 3](plans/sprint-3.plan.md) |
 | 3 | Push notifications | A message reaches members even when the app is closed | pending | — |
 
 ### Open questions

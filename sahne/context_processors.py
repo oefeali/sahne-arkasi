@@ -42,7 +42,12 @@ def bildirimler(request):
         provalar = provalar.filter(katilimcilar=kullanici)
 
     yaklasan = [p for p in provalar.order_by('tarih', 'saat') if not p.gecti_mi]
+    # Sohbette başkalarının, son okunandan sonra yazdıkları (ziyaretçi salt okur: rozet yok)
+    okunmamis = 0 if ziyaretci_mi(kullanici) else aktif.mesajlar.filter(
+        pk__gt=request.uyelik.son_okunan_mesaj
+    ).exclude(yazar=kullanici).count()
     return {
+        'okunmamis_mesaj': okunmamis,
         'yaklasan_provalar': yaklasan,
         'yaklasan_prova_sayisi': len(yaklasan),
         # Tarayıcı bildirimleri için (şablonda `json_script` ile güvenle gömülür)

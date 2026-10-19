@@ -11,6 +11,8 @@ from django.views.decorators.http import require_POST
 
 from .. import throttle
 from ..forms import MesajFormu
+from ..middleware import ziyaretci_mi
+from ..models import Uyelik
 from ._yetki import topluluk_gerekli
 
 GOSTERILEN_MESAJ = 50
@@ -18,6 +20,14 @@ GOSTERILEN_MESAJ = 50
 
 def _mesajlar(request):
     return request.topluluk.mesajlar.select_related('yazar__profil')
+
+
+def _okundu(request, son_pk):
+    """Okundu işaretini yalnızca ileri taşır (eski bir sekme geri götüremez). Ziyaretçi hiçbir şey yazmaz."""
+    uyelik = request.uyelik
+    if son_pk > uyelik.son_okunan_mesaj and not ziyaretci_mi(request.user):
+        Uyelik.objects.filter(pk=uyelik.pk, son_okunan_mesaj__lt=son_pk).update(son_okunan_mesaj=son_pk)
+        uyelik.son_okunan_mesaj = son_pk   # bu sayfanın rozeti de güncel olsun
 
 
 @topluluk_gerekli
@@ -35,9 +45,9 @@ def sohbet(request):
             mesaj.save()
             return redirect(reverse('sahne:sohbet') + '#mesaj-yaz')
     mesajlar = list(_mesajlar(request).order_by('-pk')[:GOSTERILEN_MESAJ])[::-1]
-    return render(request, 'sahne/sohbet.html', {
-        'form': form, 'mesajlar': mesajlar, 'son_id': mesajlar[-1].pk if mesajlar else 0,
-    })
+    son_id = mesajlar[-1].pk if mesajlar else 0
+    _okundu(request, son_id)
+    return render(request, 'sahne/sohbet.html', {'form': form, 'mesajlar': mesajlar, 'son_id': son_id})
 
 
 @never_cache
@@ -51,6 +61,7 @@ def sohbet_yeni(request):
     mesajlar = list(_mesajlar(request).filter(pk__gt=sonra)[:GOSTERILEN_MESAJ])
     if not mesajlar:
         return JsonResponse({'html': '', 'son': sonra})
+    _okundu(request, mesajlar[-1].pk)   # yoklama yalnızca sohbet sayfası açık ve görünürken çalışır
     # Bağlam işlemcileri her yoklamada çalışmasın diye şablona gereken değerler elle verilir
     html = render_to_string('sahne/_mesajlar.html', {
         'mesajlar': mesajlar, 'user': request.user,
