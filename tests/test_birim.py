@@ -1,5 +1,6 @@
 """Saf birim testleri: diff, replik ayrıştırıcı, iCal, doğrulayıcılar, azaltıcılar."""
 from datetime import time, timedelta
+from types import SimpleNamespace
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -18,6 +19,7 @@ from sahne.replikler import (
     sahnelere_ayir,
     tr_buyuk,
 )
+from sahne.templatetags.sahne_extras import bas_harfler
 from sahne.validators import senaryo_dosyasi_dogrula
 
 
@@ -257,6 +259,14 @@ class TestThrottle:
         assert throttle.kilitli_mi('t', 'a') and not throttle.kilitli_mi('t', 'b')
         assert not throttle.kilitli_mi('baska', 'a')
 
+    def test_anahtarin_suresi_tam_dolarsa_sayac_birden_baslar(self, monkeypatch):
+        def suresi_doldu(anahtar):
+            raise ValueError(anahtar)
+        monkeypatch.setattr(throttle.cache, 'incr', suresi_doldu)
+        assert throttle.hata_kaydet('t', 'a') == 1
+        monkeypatch.undo()
+        assert throttle.hata_kaydet('t', 'a') == 2
+
     def test_istemci_ip_proxy_arkasinda(self, settings, rf):
         # İstemci "1.2.3.4" yazdı; güvenilir vekil gerçek istemciyi (9.9.9.9) sağa ekledi
         istek = rf.get('/', HTTP_X_FORWARDED_FOR='1.2.3.4, 9.9.9.9', REMOTE_ADDR='10.0.0.1')
@@ -281,3 +291,16 @@ class TestThrottle:
         assert throttle.istemci_ip(
             rf.get('/', HTTP_X_FORWARDED_FOR='6.6.6.6', REMOTE_ADDR='10.0.0.1')
         ) == '10.0.0.1'
+
+
+class TestBasHarfler:
+    def test_kullanici_yoksa_soru_isareti(self):
+        assert bas_harfler(None) == '?'
+
+    def test_adi_bos_kullanici_soru_isareti(self):
+        kullanici = SimpleNamespace(profil=None, get_full_name=lambda: '', username='   ')
+        assert bas_harfler(kullanici) == '?'
+
+    def test_tek_ve_cok_parcali_ad(self):
+        assert bas_harfler(SimpleNamespace(profil=None, get_full_name=lambda: '', username='deniz')) == 'DE'
+        assert bas_harfler(SimpleNamespace(profil=None, get_full_name=lambda: 'Ayşe Nur Kaya', username='x')) == 'AK'
