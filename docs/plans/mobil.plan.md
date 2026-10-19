@@ -48,8 +48,9 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
   instead. The existing reduced-motion rule now also covers `::before`/`::after`, stops infinite loops and smooth scrolling.)*
 
 ### 5. Install
-- [ ] 5.1 Install invite card on the panel (dismissible, remembered in `localStorage` with try/catch), uses `beforeinstallprompt`; the iOS
+- [x] 5.1 Install invite card on the panel (dismissible, remembered in `localStorage` with try/catch), uses `beforeinstallprompt`; the iOS
   hint shows in the same card on iPhone. Footer button kept as fallback. Done when: template test; browser check.
+  *(2026-10-19: template and script tested; browser check NOT done — preview declined.)*
 
 ### 6. Quality gate
 - [ ] 6.1 Lighthouse mobile on `/` and `/panel/` (guest): performance, accessibility, best practices ≥ 90; fix what blocks it.

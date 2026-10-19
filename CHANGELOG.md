@@ -19,6 +19,9 @@ uses [Semantic Versioning](https://semver.org/).
   text on phones, so iPhone no longer zooms in when they are tapped; bottom tabs light up gold while pressed instead of the grey tap box.
 - **Connection indicator** (GR-03 milestone 4): when the phone loses its connection a line at the top says *Bağlantı yok — sayfalar
   açılmayabilir*; when it comes back, *Bağlantı geri geldi* shows for a few seconds. Screen readers announce both (`role="status"`).
+- **Install invite on the panel** (GR-03 milestone 4): when the browser can install the app — or on an iPhone, where it shows the
+  *Paylaş → Ana Ekrana Ekle* steps — the panel shows a short card with a *Kur* button. Closing it hides it for good on that device; the
+  footer button stays as a fallback, and nothing shows inside the installed app.
 - **App shortcuts** (GR-03 milestone 4): long-pressing the installed app's icon offers *Takvim*, *Provalar* and *Sohbet*. Tapping the
   icon while the app is open reuses that window (`launch_handler`); the manifest also gains `display_override` and `categories`.
 
