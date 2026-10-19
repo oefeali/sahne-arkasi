@@ -150,3 +150,21 @@ class TestMobilKlavye:
         html = client.get(reverse('sahne:giris')).content.decode()
         assert 'autocapitalize="none"' in html and 'spellcheck="false"' in html
         assert 'enterkeyhint="go"' in html
+
+
+class TestHareketVeTema:
+    """GR-03 m4 / 4.2: azaltılmış hareket tercihi ve karanlık renk düzeni bildirimi."""
+
+    def test_azaltilmis_hareket_sozde_ogeleri_ve_dongu(self):
+        with open(finders.find('sahne/css/style.css'), encoding='utf-8') as f:
+            css = f.read()
+        blok = css.split('@media (prefers-reduced-motion: reduce)', 1)[1].split('\n}', 1)[0]
+        assert '*::before' in blok and '*::after' in blok
+        assert 'animation-iteration-count: 1 !important' in blok
+        assert 'scroll-behavior: auto !important' in blok
+
+    def test_karanlik_renk_duzeni(self, client, db):
+        for url in ('/', reverse('sahne:giris')):
+            html = client.get(url).content.decode()
+            assert '<meta name="color-scheme" content="dark">' in html
+            assert '<meta name="theme-color" content="#0c0a0d">' in html
