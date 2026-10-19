@@ -28,6 +28,7 @@ Ideas become requirements in [REQUIREMENTS.md](REQUIREMENTS.md) (problem, metric
 
 | Idea | Why |
 |------|-----|
+| **In progress:** feels like a real mobile app — milestone 4 of [GR-03](REQUIREMENTS.md#gr-03--installable-mobile-app) ([plan](plans/mobil.plan.md)) | Bottom tab bar, thumb-sized targets, connection indicator, richer manifest, Lighthouse mobile ≥ 90 |
 | Scene breakdown — milestone 3 of [GR-01](REQUIREMENTS.md#gr-01--scene-based-rehearsal-call) | A script page shows which characters/actors appear in which scene |
 | Web Push — milestone 3 of GR-02 / GR-03 | Rehearsal reminders and chat messages when the app is closed (the service worker is already in place) |
 | Android APK (Trusted Web Activity) — milestone 2 of GR-03 | An installable `.apk` built on the PWA, without the store |
