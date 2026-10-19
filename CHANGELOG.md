@@ -16,6 +16,10 @@ uses [Semantic Versioning](https://semver.org/).
   from the same chat are grouped, tapping one opens the chat or the rehearsal, and logging out switches them off on that device. On
   an iPhone the app must first be added to the home screen. The server needs a key pair (`python manage.py bildirim_anahtari` →
   `SA_VAPID_ACIK`, `SA_VAPID_GIZLI`); without it nothing changes. New dependency: `pywebpush`.
+- **Android app** (GR-03 milestone 2): a signed `.apk` (version 1.0.0, Android 7.0+) that installs without a store and opens the
+  site full-screen with the app's icon, shortcuts and notifications; an App Bundle for Google Play is built alongside. The build
+  recipe is in `android/`; the signing key stays outside the repository. Full-screen mode needs `SA_ANDROID_PAKET` and
+  `SA_ANDROID_SHA256` on the server.
 - **Bottom tab bar on phones** (GR-03 milestone 4): troupe members get app-style tabs at the bottom of the screen — *Panel*, *Takvim*,
   *Provalar*, *Sohbet* (with the unread badge) and *Daha fazla* (opens the full menu). The current tab is marked for screen readers
   (`aria-current`), each tab is at least 56 px tall, the bar respects the iPhone home-indicator area, and page content is never hidden

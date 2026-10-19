@@ -17,6 +17,8 @@ Provaları planlayın, kimin geleceğini öğrenin, sürümlü senaryoyu paylaş
 ### 🎭 [**Canlı demo → sahne-arkasi.onrender.com**](https://sahne-arkasi.onrender.com)
 
 **“Ziyaretçi olarak gez”** düğmesine basın — kayıt yok, parola yok, salt okunur.
+📱 **Android uygulaması:** mağaza gerekmeden kurulan imzalı bir `.apk` — derleme ve kurulum: [android/README.md](android/README.md).
+
 📱 **Uygulama olarak kurun:** Android / bilgisayarda Chrome veya Edge — sayfanın altındaki *“Uygulamayı yükle”* (ya da tarayıcı menüsü →
 *Uygulamayı yükle*); iPhone — Safari'de *Paylaş → Ana Ekrana Ekle*.
 <sub>Ücretsiz barındırma: bir süre kullanılmayınca ilk açılış sunucu uyandığı için yaklaşık bir dakika sürebilir; demo verisi her
