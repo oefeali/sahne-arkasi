@@ -22,6 +22,7 @@
         sahneKadrosunuBagla();
         sohbetiBagla();
         uygulamayiBagla();
+        baglantiyiIzle();
     });
 
     /* --- Yerel tarih anahtarı (UTC değil): gün değişimi yerel saate göre --- */
@@ -339,6 +340,27 @@
     }
 
     /* --- Uygulama (PWA): servis çalışanı ve "Uygulamayı yükle" (GR-03) --- */
+    /* --- Bağlantı göstergesi: çevrimdışı olunca uyarır, geri gelince kısa süre haber verir --- */
+    function baglantiyiIzle() {
+        var alan = document.getElementById('baglantiDurumu');
+        if (!alan) { return; }
+        var zamanlayici = null;
+        function goster(metin, sinif) {
+            clearTimeout(zamanlayici);
+            var mesaj = document.createElement('span');
+            mesaj.className = 'sa-baglanti-mesaj ' + sinif;
+            mesaj.textContent = metin;
+            alan.replaceChildren(mesaj);
+        }
+        function koptu() { goster('Bağlantı yok — sayfalar açılmayabilir', 'sa-baglanti-yok'); }
+        window.addEventListener('offline', koptu);
+        window.addEventListener('online', function () {
+            goster('Bağlantı geri geldi', 'sa-baglanti-var');
+            zamanlayici = setTimeout(function () { alan.replaceChildren(); }, 4000);
+        });
+        if (navigator.onLine === false) { koptu(); }
+    }
+
     function uygulamayiBagla() {
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js').catch(function () { /* desteklenmiyor: site yine çalışır */ });
