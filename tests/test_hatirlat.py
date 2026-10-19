@@ -1,9 +1,13 @@
-"""E-posta hatırlatma komutu: alıcı gizliliği, mükerrer önleme, pencere."""
+"""E-posta hatırlatma komutu: alıcı gizliliği, mükerrer önleme, pencere; zamanlayıcı ucu (GR-04)."""
 from datetime import timedelta
+from pathlib import Path
 
+import pytest
 from django.contrib.auth.models import User
 from django.core import mail
 from django.core.management import call_command
+from django.test import Client
+from django.urls import reverse
 from django.utils import timezone
 
 from sahne.models import Hatirlatma, Prova
@@ -113,3 +117,60 @@ class TestHatirlat:
         call_command('prova_hatirlat')
         User.objects.filter(pk=oyuncu.pk).delete()
         assert Hatirlatma.objects.count() == 0
+
+
+ANAHTAR = 'zamanlayici-anahtari-yalnizca-test'
+
+
+@pytest.fixture
+def anahtarli(settings):
+    settings.SA_ZAMANLAYICI_ANAHTARI = ANAHTAR
+
+
+def hatirlat(istemci, anahtar=ANAHTAR, yontem='post'):
+    basliklar = {} if anahtar is None else {'Authorization': f'Bearer {anahtar}'}
+    return getattr(istemci, yontem)(reverse('sahne:zamanlayici_hatirlat'), headers=basliklar)
+
+
+class TestZamanlayiciUcu:
+    """GitHub Actions'ın saatlik çağırdığı uç: komutu yalnızca doğru anahtarla, bir kez çalıştırır."""
+
+    def test_anahtar_ayarlanmamissa_uc_yok(self, client, settings, topluluk, oyuncu):
+        settings.SA_ZAMANLAYICI_ANAHTARI = ''
+        yakin_prova(topluluk, 1).katilimcilar.add(oyuncu)
+        assert hatirlat(client, '').status_code == 404
+        assert hatirlat(client, '', yontem='get').status_code == 404
+        assert mail.outbox == []
+
+    @pytest.mark.parametrize('anahtar', [None, '', 'yanlis', ANAHTAR + 'x', ANAHTAR[:-1], 'ğüşİ'])
+    def test_eksik_veya_yanlis_anahtar_reddedilir(self, client, anahtarli, topluluk, oyuncu, anahtar):
+        yakin_prova(topluluk, 1).katilimcilar.add(oyuncu)
+        assert hatirlat(client, anahtar).status_code == 403
+        assert mail.outbox == [] and Hatirlatma.objects.count() == 0
+
+    def test_get_ile_calismaz(self, client, anahtarli, topluluk, oyuncu):
+        yakin_prova(topluluk, 1).katilimcilar.add(oyuncu)
+        assert hatirlat(client, yontem='get').status_code == 405
+        assert mail.outbox == []
+
+    def test_bir_kez_gonderir_ikinci_cagri_tekrarlamaz(self, anahtarli, topluluk, oyuncu, oyuncu2):
+        yakin_prova(topluluk, 1).katilimcilar.add(oyuncu, oyuncu2)
+        istemci = Client(enforce_csrf_checks=True)  # zamanlayıcının çerezi/CSRF belirteci yok
+        ilk = hatirlat(istemci)
+        assert ilk.status_code == 200 and '2 kişiye hatırlatma gönderildi' in ilk.content.decode()
+        assert sorted(m.to[0] for m in mail.outbox) == sorted([oyuncu.email, oyuncu2.email])
+        ikinci = hatirlat(istemci)
+        assert ikinci.status_code == 200 and '0 kişiye hatırlatma gönderildi' in ikinci.content.decode()
+        assert len(mail.outbox) == 2 and Hatirlatma.objects.count() == 2
+
+    def test_ip_basina_saatlik_sinir(self, client, anahtarli, db):
+        for _ in range(10):
+            assert hatirlat(client).status_code == 200
+        assert hatirlat(client).status_code == 429
+
+    def test_is_akisi_saatlik_ve_anahtari_gizli_degerden_alir(self):
+        metin = (Path(__file__).resolve().parent.parent / '.github/workflows/hatirlat.yml').read_text(encoding='utf-8')
+        assert 'cron: "17 * * * *"' in metin and 'workflow_dispatch' in metin
+        assert 'ANAHTAR: ${{ secrets.SA_ZAMANLAYICI_ANAHTARI }}' in metin
+        assert '-X POST -H "Authorization: Bearer $ANAHTAR"' in metin
+        assert f'"$SITE{reverse("sahne:zamanlayici_hatirlat")}"' in metin

@@ -228,6 +228,9 @@ SITE_URL = env('SITE_URL', 'http://127.0.0.1:8000').rstrip('/')
 SA_VAPID_ACIK = env('SA_VAPID_ACIK', '')
 SA_VAPID_GIZLI = env('SA_VAPID_GIZLI', '')
 SA_VAPID_ILETISIM = env('SA_VAPID_ILETISIM', SITE_URL)
+# Zamanlayıcı (GR-04): GitHub Actions saatte bir `POST /zamanlayici/hatirlat/` çağırır ve prova hatırlatmalarını
+# çalıştırır (`Authorization: Bearer <anahtar>`). Boşsa uç kapalıdır (404). Uzun, rastgele bir değer verin.
+SA_ZAMANLAYICI_ANAHTARI = env('SA_ZAMANLAYICI_ANAHTARI', '')
 SITE_ILETISIM_EPOSTA = env('SITE_ILETISIM_EPOSTA', '')
 SITE_SORUMLU = env('SITE_SORUMLU', '')
 SITE_GITHUB_URL = env('SITE_GITHUB_URL', '')

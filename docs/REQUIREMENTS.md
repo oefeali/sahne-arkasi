@@ -8,6 +8,7 @@ milestone. Status values: `pending` · `in-progress` · `complete`.
 | [GR-01](#gr-01--scene-based-rehearsal-call) | Scene-based rehearsal call | in-progress |
 | [GR-02](#gr-02--troupe-group-chat) | Troupe group chat | in-progress |
 | [GR-03](#gr-03--installable-mobile-app) | Installable mobile app | in-progress |
+| [GR-04](#gr-04--rehearsal-reminders-run-on-the-live-site) | Rehearsal reminders run on the live site | in-progress |
 
 ---
 
@@ -214,7 +215,7 @@ phones**. We'll know we're right when **the browser's installability check passe
 |---|---|---|---|---|
 | 1 | Installable web app | Home-screen icon, full-screen launch, offline page | complete (1.2.0) | [Sprint 2](plans/sprint-2.plan.md) |
 | 2 | Android APK (TWA) | An installable `.apk` file without the store | complete (unreleased; APK 1.0.0 built and verified, not yet run on a phone) | [Android](plans/android.plan.md) |
-| 3 | Push notifications | Rehearsal reminders and chat messages while the app is closed | complete (unreleased; reminders need `prova_hatirlat` scheduled) | [Push](plans/push.plan.md) |
+| 3 | Push notifications | Rehearsal reminders and chat messages while the app is closed | complete (unreleased; reminders scheduled by [GR-04](#gr-04--rehearsal-reminders-run-on-the-live-site)) | [Push](plans/push.plan.md) |
 | 4 | Feels like a real mobile app | One-tap sections, thumb-sized targets, connection indicator, richer manifest, Lighthouse ≥ 90 | complete (unreleased) | [Mobil](plans/mobil.plan.md) |
 
 ### Open questions
@@ -231,3 +232,40 @@ phones**. We'll know we're right when **the browser's installability check passe
 | iPhone has no install prompt | High | Fewer installs on iOS | Visible "Share → Add to Home Screen" hint on iPhone |
 | Bottom bar covers page content or the iPhone home indicator | Medium | Buttons unreachable | Body padding = bar height + `env(safe-area-inset-bottom)`; browser check at 375 px |
 | Two menus (top + bottom) confuse screen-reader users | Low | Accessibility | Distinct `aria-label`s; bottom bar hidden on wide screens, so only one is present at a time |
+
+---
+
+## GR-04 — Rehearsal reminders run on the live site
+
+**Özet (TR):** Prova hatırlatmaları (e-posta + bildirim) canlı sitede gerçekten gitsin. Render'ın ücretsiz planında zamanlanmış görev
+(Cron Job) yok; bu yüzden GitHub Actions saatte bir, gizli bir anahtarla korunan `/zamanlayici/hatirlat/` adresine POST eder ve site
+`prova_hatirlat` komutunu çalıştırır.
+
+### Problem
+`python manage.py prova_hatirlat` sends e-mail and push reminders, but nothing runs it on the live site: Render Cron Jobs are a paid
+feature and the free web service has no scheduler. Members therefore never get a reminder, and the push milestone of GR-03 is only
+half useful.
+
+### Success metrics
+| Metric | Target | How measured |
+|---|---|---|
+| Reminder runs on the live site | Hourly (GitHub may delay a run by some minutes) | Workflow run log shows the command's summary line |
+| Same person reminded twice for one rehearsal | 0 | Test: two calls to the endpoint send one e-mail |
+| Calls without the right secret that run the command | 0 | Tests: missing / wrong token → 403, GET → 405, setting empty → 404 |
+
+### Scope
+**MVP**
+- `POST /zamanlayici/hatirlat/` with `Authorization: Bearer <SA_ZAMANLAYICI_ANAHTARI>`; compared in constant time; 404 while the
+  setting is empty; POST only; at most 10 calls per IP per hour. It runs the same `prova_hatirlat` command and returns its summary.
+- `.github/workflows/hatirlat.yml`: hourly `schedule` plus a manual run; the token is a GitHub Actions secret, never in the repo.
+
+**Out of scope**
+- A paid Render Cron Job or an external cron service — both work with the same endpoint if the project moves later.
+- Exact-minute delivery: the 24-hour window makes a late hourly run harmless.
+
+### Risks
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| The token leaks | Low | Someone triggers the (idempotent) reminder run | No data returned except counts; rate limit; rotate the secret in both places |
+| GitHub pauses scheduled workflows after 60 days without repository activity | Medium | Reminders stop silently | Documented; re-enable from the Actions tab or push any commit |
+| The free instance is asleep when the call arrives | High | First call waits ~1 min | `curl --max-time 120` with retries |

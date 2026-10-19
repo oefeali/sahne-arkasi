@@ -97,7 +97,11 @@ upper-casing (`i → İ`, `ı → I`) is handled explicitly.
 ## Reminders & calendar feed
 
 `manage.py prova_hatirlat` sends **one e-mail per recipient** and records it in `Hatirlatma`, so re-runs and overlapping windows never
-duplicate; a failing recipient doesn't stop the others and is retried next run. The iCal feed (`ical.py`, no dependencies, RFC 5545
+duplicate; a failing recipient doesn't stop the others and is retried next run. On the live site (Render free plan, no cron) the
+hourly GitHub Actions workflow `hatirlat.yml` POSTs to `/zamanlayici/hatirlat/` (`sahne/views/zamanlayici.py`, GR-04), which runs the
+same command with `call_command` and returns its summary line. The caller sends `Authorization: Bearer <SA_ZAMANLAYICI_ANAHTARI>`,
+compared in constant time; the endpoint is 404 while the setting is empty, POST only, CSRF-exempt (no cookies) and limited to 10
+calls per IP per hour. Only one secret leaves Render: the database, SMTP and push keys never go to GitHub. The iCal feed (`ical.py`, no dependencies, RFC 5545
 line folding and escaping) is authenticated by an unguessable per-user token that can be rotated from the profile page.
 
 **Web Push** (`bildirim.py`, GR-02/03 m3): a device's `PushSubscription` is stored as `BildirimAboneligi` (at most 10 per user;
