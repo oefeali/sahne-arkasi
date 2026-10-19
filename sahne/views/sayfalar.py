@@ -64,6 +64,18 @@ def manifest(request):
     }, content_type='application/manifest+json', json_dumps_params={'ensure_ascii': False})
 
 
+def android_baglantilari(request):
+    """Digital Asset Links: Android uygulaması (TWA) bu siteyi adres çubuğu olmadan açabilsin (GR-03 m2)."""
+    eslesmeler = []
+    if settings.SA_ANDROID_PAKET and settings.SA_ANDROID_SHA256:
+        eslesmeler.append({
+            'relation': ['delegate_permission/common.handle_all_urls'],
+            'target': {'namespace': 'android_app', 'package_name': settings.SA_ANDROID_PAKET,
+                       'sha256_cert_fingerprints': settings.SA_ANDROID_SHA256},
+        })
+    return JsonResponse(eslesmeler, safe=False)
+
+
 def servis_calisani(request):
     """Servis çalışanı; kökten sunulur ki tüm sayfaları kapsasın. Kullanıcıya göre değişmez."""
     ayar = {
