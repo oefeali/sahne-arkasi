@@ -1,0 +1,69 @@
+{
+  "packageId": "com.oefeali.sahnearkasi",
+  "host": "sahne-arkasi.onrender.com",
+  "name": "Sahne Arkası",
+  "launcherName": "Sahne Arkası",
+  "display": "standalone",
+  "themeColor": "#0C0A0D",
+  "themeColorDark": "#000000",
+  "navigationColor": "#000000",
+  "navigationColorDark": "#000000",
+  "navigationDividerColor": "#000000",
+  "navigationDividerColorDark": "#000000",
+  "backgroundColor": "#0C0A0D",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://sahne-arkasi.onrender.com/static/sahne/img/uygulama-512.51173bfa9bb5.png",
+  "maskableIconUrl": "https://sahne-arkasi.onrender.com/static/sahne/img/uygulama-maskable-512.fcf783cb6fb8.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "../imza/sahne-arkasi.keystore",
+    "alias": "sahne"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Prova takvimi",
+      "shortName": "Takvim",
+      "url": "https://sahne-arkasi.onrender.com/takvim/",
+      "chosenIconUrl": "https://sahne-arkasi.onrender.com/static/sahne/img/uygulama-192.bc1019438997.png"
+    },
+    {
+      "name": "Provalar",
+      "shortName": "Provalar",
+      "url": "https://sahne-arkasi.onrender.com/provalar/",
+      "chosenIconUrl": "https://sahne-arkasi.onrender.com/static/sahne/img/uygulama-192.bc1019438997.png"
+    },
+    {
+      "name": "Topluluk sohbeti",
+      "shortName": "Sohbet",
+      "url": "https://sahne-arkasi.onrender.com/sohbet/",
+      "chosenIconUrl": "https://sahne-arkasi.onrender.com/static/sahne/img/uygulama-192.bc1019438997.png"
+    }
+  ],
+  "generatorApp": "unknown",
+  "webManifestUrl": "https://sahne-arkasi.onrender.com/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://sahne-arkasi.onrender.com/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "launchHandlerClientMode": "navigate-existing",
+  "displayOverride": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "appVersion": "1.0.0"
+}
