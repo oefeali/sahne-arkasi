@@ -703,7 +703,8 @@ class TestHesapGuvenligi:
         c.get(reverse('sahne:profil'))
         anahtar = Profil.objects.get(kullanici=yabanci).takvim_anahtari
         assert len(anahtar) >= 32
-        assert Client().get(reverse('sahne:takvim_ical', args=[anahtar[:-1] + 'x'])).status_code == 404
+        bozuk = anahtar[:-1] + ('y' if anahtar.endswith('x') else 'x')   # son harf zaten 'x' olabilir (1/64)
+        assert Client().get(reverse('sahne:takvim_ical', args=[bozuk])).status_code == 404
         assert Client().get(reverse('sahne:takvim_ical', args=['a' * 32])).status_code == 404
 
     def test_ical_yalnizca_kendi_provalarini_icerir(self, oyuncu, prova, diger):
