@@ -3,13 +3,14 @@
 
 - ``topluluk``   : etkin topluluk, üyelik ve rol bilgisi (navbar, yetki kontrolleri)
 - ``bildirimler``: önümüzdeki 3 gün içindeki provalar (zil rozeti + hatırlatma modalı)
-- ``site``       : site adı ve iletişim bilgileri
+- ``site``       : site adı, iletişim bilgileri ve Web Push açık anahtarı
 """
 from datetime import timedelta
 
 from django.conf import settings
 from django.utils import timezone
 
+from .bildirim import etkin as bildirim_etkin
 from .middleware import ziyaretci_mi
 from .models import Prova
 
@@ -73,4 +74,5 @@ def site(request):
         'SITE_ILETISIM_EPOSTA': settings.SITE_ILETISIM_EPOSTA,
         'SITE_SORUMLU': settings.SITE_SORUMLU,
         'SITE_GITHUB_URL': settings.SITE_GITHUB_URL,
+        'VAPID_ACIK': settings.SA_VAPID_ACIK if bildirim_etkin() else '',
     }

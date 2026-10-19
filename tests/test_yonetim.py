@@ -5,7 +5,7 @@ from django.contrib.auth.models import Group, User
 from django.urls import reverse
 from django.utils.html import escape
 
-from sahne.models import Hatirlatma, KarakterNotu, Mesaj, Yoklama
+from sahne.models import BildirimAboneligi, Hatirlatma, KarakterNotu, Mesaj, Yoklama
 from tests.conftest import istemci
 
 
@@ -15,6 +15,7 @@ def dolu_veri(prova, karakter, duyuru, gorev, oyuncu, yonetmen, topluluk):
     Hatirlatma.objects.create(prova=prova, kullanici=oyuncu)
     KarakterNotu.objects.create(karakter=karakter, yazar=oyuncu, icerik='Ses alçak.')
     Mesaj.objects.create(topluluk=topluluk, yazar=yonetmen, metin='Yarın 19:00')
+    BildirimAboneligi.objects.create(kullanici=oyuncu, endpoint='https://fcm.googleapis.com/fcm/send/x', p256dh='a', auth='b')
     Group.objects.create(name='Kulis')
 
 

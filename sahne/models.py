@@ -488,6 +488,25 @@ class Mesaj(models.Model):
         return f'{self.yazar} @ {self.topluluk}: {self.metin[:40]}'
 
 
+class BildirimAboneligi(models.Model):
+    """Bir cihazın Web Push aboneliği (GR-02/03 m3): tarayıcının push servisindeki adresi ve şifreleme anahtarları."""
+
+    kullanici = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name='bildirim_abonelikleri'
+    )
+    endpoint = models.URLField(max_length=500, unique=True)
+    p256dh = models.CharField(max_length=100)
+    auth = models.CharField(max_length=50)
+    olusturma_tarihi = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Bildirim aboneliği'
+        verbose_name_plural = 'Bildirim abonelikleri'
+
+    def __str__(self):
+        return f'{self.kullanici} @ {self.endpoint.split("/")[2]}'
+
+
 class Gorev(models.Model):
     """Teknik ekip / prodüksiyon görevi (kostüm, dekor, ışık, ses…)."""
 

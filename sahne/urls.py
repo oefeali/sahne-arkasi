@@ -3,7 +3,7 @@ from django.contrib.auth import views as auth_views
 from django.urls import path, reverse_lazy
 
 from .forms import ParolaDegistirFormu, YeniParolaFormu
-from .views import duyuru, gorev, hesap, karakter, panel, prova, sayfalar, senaryo, sohbet, topluluk
+from .views import bildirim, duyuru, gorev, hesap, karakter, panel, prova, sayfalar, senaryo, sohbet, topluluk
 
 app_name = 'sahne'
 
@@ -25,6 +25,10 @@ urlpatterns = [
     path('sohbet/', sohbet.sohbet, name='sohbet'),
     path('sohbet/yeni/', sohbet.sohbet_yeni, name='sohbet_yeni'),
     path('sohbet/<int:pk>/sil/', sohbet.mesaj_sil, name='mesaj_sil'),
+
+    # Web Push: bu cihazda bildirimleri aç / kapat
+    path('bildirim/abone/', bildirim.abone, name='bildirim_abone'),
+    path('bildirim/birak/', bildirim.birak, name='bildirim_birak'),
 
     # Hesap
     path('giris/', hesap.GirisGorunumu.as_view(), name='giris'),

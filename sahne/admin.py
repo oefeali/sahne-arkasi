@@ -5,6 +5,7 @@ from django.contrib.auth.models import User
 
 from .forms import YonetimGirisFormu
 from .models import (
+    BildirimAboneligi,
     Duyuru,
     Gorev,
     Hatirlatma,
@@ -136,6 +137,15 @@ class MesajAdmin(admin.ModelAdmin):
     list_display = ('yazar', 'topluluk', 'olusturma_tarihi')
     list_filter = ('topluluk',)
     search_fields = ('metin', 'yazar__username')
+
+
+@admin.register(BildirimAboneligi)
+class BildirimAboneligiAdmin(admin.ModelAdmin):
+    list_display = ('__str__', 'olusturma_tarihi')
+    list_select_related = ('kullanici',)
+    search_fields = ('kullanici__username',)
+    # Tarayıcı üretir; elle düzenlenmez
+    readonly_fields = ('kullanici', 'endpoint', 'p256dh', 'auth', 'olusturma_tarihi')
 
 
 @admin.register(Hatirlatma)

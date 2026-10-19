@@ -12,7 +12,7 @@ from django.contrib.auth.forms import (
     UserCreationForm,
 )
 from django.contrib.auth.models import User
-from django.core.validators import MaxLengthValidator
+from django.core.validators import MaxLengthValidator, RegexValidator
 from django.db import transaction
 from django.utils import timezone
 
@@ -527,6 +527,23 @@ class MesajFormu(BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._bootstrap_uygula()
+
+
+
+class BildirimAbonelikFormu(forms.Form):
+    """Tarayıcının PushSubscription'ı; adres yalnızca bilinen bir push servisi olabilir (sunucu oraya istek atar)."""
+
+    base64url = RegexValidator(r'^[A-Za-z0-9_-]+={0,2}$', 'Geçersiz anahtar.')
+    endpoint = forms.URLField(max_length=500, assume_scheme='https')
+    p256dh = forms.CharField(max_length=100, validators=[base64url])
+    auth = forms.CharField(max_length=50, validators=[base64url])
+
+    def clean_endpoint(self):
+        from .bildirim import push_adresi_mi  # döngüsel içe aktarmayı önler (bildirim → models)
+        adres = self.cleaned_data['endpoint']
+        if not push_adresi_mi(adres):
+            raise forms.ValidationError('Bilinen bir bildirim servisi değil.')
+        return adres
 
 
 class GorevFormu(BootstrapFormMixin, forms.ModelForm):

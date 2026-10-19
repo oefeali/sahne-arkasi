@@ -28,3 +28,14 @@ reminder, even when the app is closed.
 - **Background sending:** chat sends in a thread started after the transaction commits, so posting a message never waits for push
   services; the thread closes its database connection.
 - **Reminders in production** depend on `prova_hatirlat` being scheduled (Render Cron Job is a paid feature) — not solved here.
+- **Several troupes:** a chat notification opens `/sohbet/`, which shows the *active* troupe; a member of two troupes may land in the
+  other one's chat. Acceptable for now (most members have one troupe).
+
+## Verification (2026-10-20)
+All nine backlog items are done: 37 new tests, 697 in total, `bildirim.py` 100 % covered, ruff clean. End to end in a real Chrome
+(fresh profile, notifications allowed, local server with a throw-away key pair): *aylin* switched notifications on and Chrome
+subscribed at `fcm.googleapis.com`; *deniz* wrote in the chat; the notification arrived through FCM and the service worker showed
+"Kandil Sahne Topluluğu · Sohbet — Deniz Arıkan: …" with tag `sohbet-1` and URL `/sohbet/`; logging out unsubscribed the device, and
+the next push to it returned 404/410 and deleted the server record. In automated Chrome without a pre-granted permission the request
+is denied and the button reads "Bildirimler engelli (tarayıcı ayarı)". **Not checked:** a real Android phone or an iPhone home-screen
+app, and the production keys (they are set on Render by the maintainer).

@@ -222,6 +222,12 @@ DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', 'Sahne Arkası <bildirim@sahneark
 # ---------------------------------------------------------------------------
 SITE_ADI = env('SITE_ADI', 'Sahne Arkası')
 SITE_URL = env('SITE_URL', 'http://127.0.0.1:8000').rstrip('/')
+# Web Push (GR-02/03 m3): anahtar çifti `python manage.py bildirim_anahtari` ile üretilir; ikisi de yoksa
+# push kapalıdır (zil düğmesi yalnızca sayfa açıkken bildirim gösterir). İletişim: push servisleri sorun
+# olursa buraya yazar; https:// adresi ya da mailto: olmalı.
+SA_VAPID_ACIK = env('SA_VAPID_ACIK', '')
+SA_VAPID_GIZLI = env('SA_VAPID_GIZLI', '')
+SA_VAPID_ILETISIM = env('SA_VAPID_ILETISIM', SITE_URL)
 SITE_ILETISIM_EPOSTA = env('SITE_ILETISIM_EPOSTA', '')
 SITE_SORUMLU = env('SITE_SORUMLU', '')
 SITE_GITHUB_URL = env('SITE_GITHUB_URL', '')

@@ -77,7 +77,7 @@
                         {% endfor %}
                     </div>
                     <div class="border-top">
-                        <button type="button" id="bildirimIzin" class="dropdown-item d-flex align-items-center gap-2 py-2">
+                        <button type="button" id="bildirimIzin" class="dropdown-item d-flex align-items-center gap-2 py-2"{% if VAPID_ACIK and not ziyaretci %} data-vapid="{{ VAPID_ACIK }}" data-abone="{% url 'sahne:bildirim_abone' %}" data-birak="{% url 'sahne:bildirim_birak' %}"{% endif %}>
                             <i class="bi bi-app-indicator text-gold" aria-hidden="true"></i> <span id="bildirimIzinMetin">Tarayıcı bildirimlerini aç</span>
                         </button>
                         <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{% url 'sahne:prova_takvim' %}">
@@ -111,7 +111,7 @@
                     <li><a class="dropdown-item" href="{% url 'sahne:profil' %}"><i class="bi bi-person-gear" aria-hidden="true"></i> Profilim</a></li>
                     {% if user.is_staff %}<li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear" aria-hidden="true"></i> Yönetim Paneli</a></li>{% endif %}
                     <li>
-                        <form method="post" action="{% url 'sahne:cikis' %}">
+                        <form method="post" action="{% url 'sahne:cikis' %}" data-cikis>
                             {% csrf_token %}
                             <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Çıkış Yap</button>
                         </form>

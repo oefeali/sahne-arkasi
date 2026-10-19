@@ -1,6 +1,7 @@
 """Topluluk sohbeti (GR-02)."""
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth.models import User
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import get_object_or_404, redirect, render
@@ -9,13 +10,14 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST
 
-from .. import throttle
+from .. import bildirim, throttle
 from ..forms import MesajFormu
 from ..middleware import ziyaretci_mi
 from ..models import Uyelik
 from ._yetki import topluluk_gerekli
 
 GOSTERILEN_MESAJ = 50
+BILDIRIM_UZUNLUK = 120
 
 
 def _mesajlar(request):
@@ -28,6 +30,21 @@ def _okundu(request, son_pk):
     if son_pk > uyelik.son_okunan_mesaj and not ziyaretci_mi(request.user):
         Uyelik.objects.filter(pk=uyelik.pk, son_okunan_mesaj__lt=son_pk).update(son_okunan_mesaj=son_pk)
         uyelik.son_okunan_mesaj = son_pk   # bu sayfanın rozeti de güncel olsun
+
+
+def _bildir(request, mesaj):
+    """Diğer üyelerin cihazlarına: "Ad: mesajın başı" (kilit ekranında görünür, gizlilik sayfasında yazılı)."""
+    if not bildirim.etkin():
+        return
+    metin = ' '.join(mesaj.metin.split())
+    if len(metin) > BILDIRIM_UZUNLUK:
+        metin = metin[:BILDIRIM_UZUNLUK].rstrip() + '…'
+    bildirim.arka_planda(
+        # Liste burada çekilir: arka plan iş parçacığı yalnızca gönderir
+        list(User.objects.filter(uyelikler__topluluk=request.topluluk).exclude(pk=request.user.pk)),
+        f'{request.topluluk.ad} · Sohbet', f'{request.user.profil.goruntulenecek_ad}: {metin}',
+        reverse('sahne:sohbet'), etiket=f'sohbet-{request.topluluk.pk}',
+    )
 
 
 @topluluk_gerekli
@@ -43,6 +60,7 @@ def sohbet(request):
             mesaj.topluluk = request.topluluk
             mesaj.yazar = request.user
             mesaj.save()
+            _bildir(request, mesaj)
             return redirect(reverse('sahne:sohbet') + '#mesaj-yaz')
     mesajlar = list(_mesajlar(request).order_by('-pk')[:GOSTERILEN_MESAJ])[::-1]
     son_id = mesajlar[-1].pk if mesajlar else 0
