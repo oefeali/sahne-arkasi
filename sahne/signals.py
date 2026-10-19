@@ -8,8 +8,9 @@ from .models import Profil, Senaryo, SenaryoSurum
 
 
 @receiver(post_save, sender=User)
-def profil_olustur(sender, instance, created, **kwargs):
-    if created:
+def profil_olustur(sender, instance, created, raw=False, **kwargs):
+    # raw: loaddata (veri taşıma) profili de yedekten yükler; burada açmak çakışma yaratır
+    if created and not raw:
         Profil.objects.get_or_create(kullanici=instance)
 
 

@@ -5,7 +5,11 @@ import subprocess
 import sys
 from pathlib import Path
 
+from django.contrib.auth.models import User
+from django.core.management import call_command
 from django.urls import reverse
+
+from sahne.models import Profil
 
 KOD = (
     'import json; from sahne_arkasi.settings import base; '
@@ -57,6 +61,17 @@ class TestKayitSayfasiUyarisi:
     def test_kalici_veride_uyari_yok(self, client, db, settings):
         settings.SA_GECICI_VERI = False
         assert 'Bu bir demo sitesidir' not in client.get(reverse('sahne:kayit')).content.decode()
+
+
+def test_veri_dumpdata_loaddata_ile_tasinabilir(db, tmp_path):
+    """Başka bir veritabanına taşıma (ör. Render → Neon): profil sinyali yüklemeyi bozmamalı."""
+    User.objects.create_user('tasinan', 'tasinan@ornek.test', 'x-parola-12345')
+    yedek = tmp_path / 'yedek.json'
+    call_command('dumpdata', '--natural-foreign', '--natural-primary', '-e', 'contenttypes',
+                 '-e', 'auth.permission', '-e', 'admin.logentry', '-e', 'sessions', '-o', str(yedek))
+    User.objects.all().delete()
+    call_command('loaddata', str(yedek))
+    assert Profil.objects.filter(kullanici__username='tasinan').count() == 1
 
 
 def test_render_blueprint_veritabani_servisi_icermez():
