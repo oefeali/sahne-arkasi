@@ -206,6 +206,27 @@ class TestGorev:
         assert yonetmen_c.get(reverse('sahne:gorev_panosu'), {'benim': '1'}).context['toplam'] == 0
         assert istemci(teknik).get(reverse('sahne:gorev_panosu'), {'benim': '1'}).context['toplam'] == 1
 
+    def test_yonetmen_gorevi_duzenler(self, yonetmen_c, gorev, teknik):
+        yanit = yonetmen_c.post(reverse('sahne:gorev_duzenle', args=[gorev.pk]), {
+            'baslik': 'Perde ipini değiştir', 'kategori': 'dekor', 'atanan': teknik.pk, 'durum': 'devam',
+        })
+        assert yanit.status_code == 302
+        gorev.refresh_from_db()
+        assert (gorev.baslik, gorev.durum) == ('Perde ipini değiştir', 'devam')
+
+    def test_yonetmen_gorevi_onaylayip_siler(self, yonetmen_c, gorev):
+        onay = yonetmen_c.get(reverse('sahne:gorev_sil', args=[gorev.pk]))
+        assert 'Perde ipi' in onay.content.decode() and Gorev.objects.exists()
+        yanit = yonetmen_c.post(reverse('sahne:gorev_sil', args=[gorev.pk]))
+        assert yanit.status_code == 302 and not Gorev.objects.exists()
+
+    def test_oyuncu_gorevi_duzenleyemez(self, oyuncu_c, gorev):
+        oyuncu_c.post(reverse('sahne:gorev_duzenle', args=[gorev.pk]), {
+            'baslik': 'Hile', 'kategori': 'diger', 'durum': 'tamam',
+        })
+        gorev.refresh_from_db()
+        assert gorev.baslik == 'Perde ipi'
+
     def test_oyuncu_gorev_olusturamaz_silemez(self, oyuncu_c, gorev):
         oyuncu_c.post(reverse('sahne:gorev_olustur'), {'baslik': 'Hile', 'kategori': 'diger', 'durum': 'yapilacak'})
         oyuncu_c.post(reverse('sahne:gorev_sil', args=[gorev.pk]))
