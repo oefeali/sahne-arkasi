@@ -131,6 +131,7 @@ Everything is configured through environment variables (a `.env` file is read lo
 | `SA_MEDIA_YOLU`, `SA_MAKS_DOSYA_MB` | Where uploaded script files live; max size |
 | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | SMTP for password resets and reminders (console backend by default) |
 | `SA_ZIYARETCI_MODU` | Enables the passwordless read-only guest login (defaults to on when `SA_DEMO_YUKLE=1`) |
+| `SA_ZAMANLAYICI_ANAHTARI` | Secret for `POST /zamanlayici/hatirlat/`, which the hourly GitHub Actions workflow calls to send rehearsal reminders; the endpoint is off (404) while it is empty. Set the same value as the GitHub secret `SA_ZAMANLAYICI_ANAHTARI` |
 | `SA_ANDROID_PAKET`, `SA_ANDROID_SHA256` | Android app (TWA) package name and signing-certificate fingerprints served at `/.well-known/assetlinks.json` (empty list when unset) |
 | `SITE_*` | Site name/URL and the controller details shown on the privacy (KVKK) page |
 
@@ -187,7 +188,9 @@ Regenerate the README screenshots (uses your installed Edge/Chrome, downloads no
 pip install -r requirements-docs.txt && python scripts/ekran_goruntuleri.py
 ```
 
-Schedule the reminder job hourly (cron, Windows Task Scheduler, Render Cron Job):
+Rehearsal reminders run hourly. On the live site the [`hatirlat.yml`](.github/workflows/hatirlat.yml) workflow calls the site, because
+Render's free plan has no cron; set the same random value as the Render variable and the GitHub Actions secret
+`SA_ZAMANLAYICI_ANAHTARI` (steps in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#scheduled-reminders)). Anywhere else, cron the command:
 
 ```bash
 python manage.py prova_hatirlat --saat 24        # add --dry-run to preview

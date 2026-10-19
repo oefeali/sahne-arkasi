@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Rehearsal reminders on the live site** ([GR-04](docs/REQUIREMENTS.md#gr-04--rehearsal-reminders-run-on-the-live-site)): an hourly
+  GitHub Actions workflow (`hatirlat.yml`) calls the new `POST /zamanlayici/hatirlat/`, which runs `prova_hatirlat` — Render's free
+  plan has no cron, so reminders never went out before. The call needs `Authorization: Bearer <token>`; set the same random token
+  as the Render variable and the GitHub secret `SA_ZAMANLAYICI_ANAHTARI` (the endpoint is 404 while it is empty). POST only, 10
+  calls per IP per hour, and nobody gets a second reminder for the same rehearsal.
 - **Push notifications** (GR-02/GR-03 milestone 3): *Bu cihazda bildirimleri aç* in the bell menu turns on phone notifications for
   new troupe messages (author and the first 120 characters) and for rehearsal reminders, even when the app is closed. Notifications
   from the same chat are grouped, tapping one opens the chat or the rehearsal, and logging out switches them off on that device. On

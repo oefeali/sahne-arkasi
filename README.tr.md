@@ -131,6 +131,7 @@ Her şey ortam değişkenleriyle ayarlanır (yerelde `.env` dosyası okunur). Ay
 | `SA_MEDIA_YOLU`, `SA_MAKS_DOSYA_MB` | Yüklenen senaryo dosyalarının yeri; azami boyut |
 | `EMAIL_*`, `DEFAULT_FROM_EMAIL` | Parola sıfırlama ve hatırlatmalar için SMTP (varsayılan: konsol) |
 | `SA_ZIYARETCI_MODU` | Parolasız, salt okunur ziyaretçi girişini açar (`SA_DEMO_YUKLE=1` ise varsayılan açık) |
+| `SA_ZAMANLAYICI_ANAHTARI` | Saatlik GitHub Actions işinin prova hatırlatmalarını göndermek için çağırdığı `POST /zamanlayici/hatirlat/` ucunun gizli anahtarı; boşsa uç kapalıdır (404). Aynı değer GitHub gizli değeri `SA_ZAMANLAYICI_ANAHTARI` olarak da girilir |
 | `SA_ANDROID_PAKET`, `SA_ANDROID_SHA256` | Android uygulamasının (TWA) paket adı ve imza sertifikası parmak izleri; `/.well-known/assetlinks.json` adresinde sunulur (ayarlanmazsa boş liste) |
 | `SITE_*` | Site adı/URL'si ve gizlilik (KVKK) sayfasında görünen veri sorumlusu bilgileri |
 
@@ -173,7 +174,10 @@ README ekran görüntülerini yeniden üretmek için (kurulu Edge/Chrome'u kulla
 pip install -r requirements-docs.txt && python scripts/ekran_goruntuleri.py
 ```
 
-Hatırlatma görevini saatlik zamanlayın (cron, Windows Görev Zamanlayıcı, Render Cron Job):
+Prova hatırlatmaları saatte bir çalışır. Render'ın ücretsiz planında cron olmadığı için canlı sitede
+[`hatirlat.yml`](.github/workflows/hatirlat.yml) iş akışı siteyi çağırır; aynı rastgele değeri Render ortam değişkeni ve GitHub Actions
+gizli değeri `SA_ZAMANLAYICI_ANAHTARI` olarak girin (adımlar: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#scheduled-reminders)). Başka
+ortamlarda komutu cron / Windows Görev Zamanlayıcı ile çalıştırın:
 
 ```bash
 python manage.py prova_hatirlat --saat 24        # önizleme için --dry-run

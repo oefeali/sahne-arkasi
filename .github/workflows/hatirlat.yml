@@ -1,0 +1,36 @@
+# Prova hatırlatmaları (GR-04): Render'ın ücretsiz planında cron yok, bu iş saatte bir canlı siteye
+# POST /zamanlayici/hatirlat/ gönderir; site `prova_hatirlat` komutunu çalıştırır (mükerrer gönderim olmaz).
+# Gerekli: depo gizli değeri SA_ZAMANLAYICI_ANAHTARI ve Render'da aynı değerle aynı adlı ortam değişkeni.
+# Not: GitHub zamanlanmış işleri yalnızca varsayılan dalda çalıştırır ve 60 gün depo etkinliği yoksa durdurur.
+name: Prova hatırlatmaları
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # her saat :17'de (saat başı GitHub'da en yoğun an)
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: prova-hatirlat
+  cancel-in-progress: false
+
+jobs:
+  hatirlat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Siteden hatırlatmaları gönder
+        env:
+          ANAHTAR: ${{ secrets.SA_ZAMANLAYICI_ANAHTARI }}
+          SITE: https://sahne-arkasi.onrender.com
+        run: |
+          if [ -z "$ANAHTAR" ]; then
+            echo "::warning::SA_ZAMANLAYICI_ANAHTARI gizli değeri tanımlı değil; hatırlatma atlandı (bkz. docs/DEPLOYMENT.md)."
+            exit 0
+          fi
+          # Uyuyan ücretsiz sunucu ilk istekte ~1 dk uyanır: uzun bekleme ve zaman aşımı / 5xx için yeniden deneme
+          curl --silent --show-error --fail-with-body \
+            --max-time 120 --retry 3 --retry-delay 30 \
+            -X POST -H "Authorization: Bearer $ANAHTAR" \
+            "$SITE/zamanlayici/hatirlat/"

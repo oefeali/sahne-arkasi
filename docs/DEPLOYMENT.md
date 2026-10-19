@@ -82,9 +82,19 @@ Run **hourly**:
 python manage.py prova_hatirlat --saat 24
 ```
 
-- Render: create a **Cron Job** service with that command and the same environment as the web service.
+- **Render free plan (the live site):** Cron Jobs are paid, so the GitHub Actions workflow
+  [`hatirlat.yml`](../.github/workflows/hatirlat.yml) calls `POST /zamanlayici/hatirlat/` every hour at :17 and the site runs the
+  command. Set it up once:
+  1. Generate a token: `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+  2. Render → the web service → **Environment**: add `SA_ZAMANLAYICI_ANAHTARI` = that token (the service redeploys).
+  3. GitHub → **Settings → Secrets and variables → Actions → New repository secret**: `SA_ZAMANLAYICI_ANAHTARI` = the same token.
+  4. **Actions → Prova hatırlatmaları → Run workflow** once; the log should end with `… prova tarandı: …`.
+
+  Without the secret the workflow only prints a warning; without the Render variable the endpoint answers 404 and the run fails.
+  To rotate the token, change both values. GitHub pauses scheduled workflows after 60 days without repository activity —
+  re-enable it from the Actions tab. A fork deploying elsewhere changes `SITE` in the workflow.
+- Render paid plan: a **Cron Job** service with that command and the same environment as the web service.
 - Docker/VPS: a `cron` entry calling `docker compose run --rm web python manage.py prova_hatirlat`.
-- GitHub Actions: possible, but it needs database access — prefer a job that runs next to the app.
 
 The command is idempotent (see `Hatirlatma`), so overlapping runs are harmless. Use `--dry-run` to preview.
 
