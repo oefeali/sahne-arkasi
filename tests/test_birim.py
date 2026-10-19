@@ -310,3 +310,20 @@ class TestBasHarfler:
     def test_tek_ve_cok_parcali_ad(self):
         assert bas_harfler(SimpleNamespace(profil=None, get_full_name=lambda: '', username='deniz')) == 'DE'
         assert bas_harfler(SimpleNamespace(profil=None, get_full_name=lambda: 'Ayşe Nur Kaya', username='x')) == 'AK'
+
+
+class TestBootstrapMixin:
+    def test_coklu_secim_form_select_ve_boy_alir(self):
+        from django import forms
+
+        from sahne.forms import BootstrapFormMixin
+
+        class Form(BootstrapFormMixin, forms.Form):
+            secim = forms.MultipleChoiceField(choices=[('a', 'A')])
+
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                self._bootstrap_uygula()
+
+        attrs = Form().fields['secim'].widget.attrs
+        assert (attrs['class'], attrs['size']) == ('form-select', '6')
