@@ -42,9 +42,9 @@
             {% if aktif_topluluk %}
             <!-- Bildirim menüsü -->
             <div class="dropdown">
-                <button type="button" class="btn btn-text position-relative p-1" title="Bildirimler" aria-label="Bildirimler"
+                <button type="button" class="btn btn-text position-relative p-1" title="Bildirimler"
                         data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
-                    <i class="bi bi-bell fs-5 text-gold" aria-hidden="true"></i>
+                    <i class="bi bi-bell fs-5 text-gold" aria-hidden="true"></i><span class="visually-hidden">Bildirimler</span>
                     {% if yaklasan_prova_sayisi %}
                     <span class="position-absolute top-0 start-100 translate-middle badge text-bg-danger">
                         {{ yaklasan_prova_sayisi }}<span class="visually-hidden">yaklaşan prova</span>
@@ -88,8 +88,8 @@
             <!-- Kullanıcı menüsü -->
             <div class="dropdown">
                 <a href="#" class="d-flex align-items-center gap-2 text-decoration-none dropdown-toggle"
-                   data-bs-toggle="dropdown" aria-expanded="false" aria-label="Kullanıcı menüsü">
-                    <span class="sa-avatar">{{ user|bas_harfler }}</span>
+                   data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="sa-avatar">{{ user|bas_harfler }}</span><span class="visually-hidden">Kullanıcı menüsü</span>
                     <span class="d-none d-xxl-inline">
                         <span class="d-block text-white sa-tight">{{ user.profil.goruntulenecek_ad }}</span>
                         {% if uyelik %}<span class="badge {{ uyelik|rol_rozet }}">{{ uyelik.get_rol_display }}</span>{% endif %}
