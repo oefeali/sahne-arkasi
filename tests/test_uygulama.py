@@ -200,3 +200,21 @@ class TestBaglantiGostergesi:
             js = f.read()
         assert "addEventListener('offline'" in js and "addEventListener('online'" in js
         assert 'Bağlantı yok — sayfalar açılmayabilir' in js and 'Bağlantı geri geldi' in js
+
+
+class TestKurulumDaveti:
+    """GR-03 m4 / 5.1: panelde kapatılabilir kurulum daveti (betik açar; varsayılan gizli)."""
+
+    def test_panelde_gizli_davet_karti(self, oyuncu_c):
+        html = oyuncu_c.get(reverse('sahne:dashboard')).content.decode()
+        assert 'id="kurulumDaveti"' in html and 'aria-labelledby="kurulumBaslik"' in html
+        kart = html.split('id="kurulumDaveti"', 1)[1].split('</section>', 1)[0]
+        assert 'id="kurulumKur"' in kart and 'Ana Ekrana Ekle' in kart
+        assert 'aria-label="Kurulum davetini kapat"' in kart
+        assert 'id="uygulamaYukle"' in html  # alt bilgideki düğme yedek olarak kalır
+
+    def test_betik_istem_ve_hatirlama(self):
+        with open(finders.find('sahne/js/main.js'), encoding='utf-8') as f:
+            js = f.read()
+        assert "getElementById('kurulumDaveti')" in js
+        assert "'sa-kurulum-kapatildi'" in js

@@ -36,6 +36,20 @@
 </div>
 {% endif %}
 
+<!-- Kurulum daveti: main.js yalnızca kurulabilir/iPhone'da ve kapatılmadıysa gösterir -->
+<section id="kurulumDaveti" class="card mb-3" aria-labelledby="kurulumBaslik" hidden>
+    <div class="card-body d-flex align-items-start gap-3">
+        <i class="bi bi-phone fs-3 text-gold" aria-hidden="true"></i>
+        <div class="flex-grow-1">
+            <h2 id="kurulumBaslik" class="h6 mb-1">Sahne Arkası'nı telefonuna kur</h2>
+            <p class="small text-muted mb-2">Ana ekrandan tek dokunuşla aç; takvim ve sohbet adres çubuğu olmadan, uygulama gibi açılır.</p>
+            <button type="button" id="kurulumKur" class="btn btn-gold btn-sm" hidden><i class="bi bi-download" aria-hidden="true"></i> Kur</button>
+            <p id="kurulumIos" class="small mb-0" hidden>iPhone'da: <strong>Paylaş</strong> <i class="bi bi-box-arrow-up" aria-hidden="true"></i> → <strong>Ana Ekrana Ekle</strong></p>
+        </div>
+        <button type="button" id="kurulumKapat" class="btn-close p-3" aria-label="Kurulum davetini kapat"></button>
+    </div>
+</section>
+
 {% if bekleyen_yoklama_sayisi %}
 <div class="alert d-flex align-items-center gap-3 mb-3 sa-alert-bilgi" role="status">
     <i class="bi bi-hand-index-thumb fs-4 text-gold" aria-hidden="true"></i>

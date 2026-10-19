@@ -374,21 +374,47 @@
         var dugme = document.getElementById('uygulamaYukle');
         if (kurulu || !dugme) { return; }
 
+        // Paneldeki kurulum daveti; kapatılınca bu tarayıcıda bir daha gösterilmez
+        var kart = document.getElementById('kurulumDaveti');
+        var kartKur = document.getElementById('kurulumKur');
+        var ANAHTAR = 'sa-kurulum-kapatildi';
+        var kapatildi = false;
+        try { kapatildi = localStorage.getItem(ANAHTAR) === '1'; } catch (e) { /* depolama kapalı: yine göster */ }
+        function daveti(ac) { if (kart && !kapatildi) { kart.hidden = !ac; } }
+
         var istem = null;
-        window.addEventListener('beforeinstallprompt', function (olay) {
-            olay.preventDefault();          // tarayıcının kendi şeridi yerine alt bilgideki düğme
-            istem = olay;
-            dugme.classList.remove('d-none');
-        });
-        dugme.addEventListener('click', function () {
+        function gizle() { dugme.classList.add('d-none'); daveti(false); }
+        function kur() {
             if (!istem) { return; }
             istem.prompt();
-            istem.userChoice.then(function () { istem = null; dugme.classList.add('d-none'); });
+            istem.userChoice.then(function () { istem = null; gizle(); });
+        }
+        window.addEventListener('beforeinstallprompt', function (olay) {
+            olay.preventDefault();          // tarayıcının kendi şeridi yerine alt bilgideki düğme ve davet
+            istem = olay;
+            dugme.classList.remove('d-none');
+            if (kartKur) { kartKur.hidden = false; }
+            daveti(true);
         });
-        window.addEventListener('appinstalled', function () { dugme.classList.add('d-none'); });
+        dugme.addEventListener('click', kur);
+        if (kartKur) { kartKur.addEventListener('click', kur); }
+        window.addEventListener('appinstalled', gizle);
+        var kapat = document.getElementById('kurulumKapat');
+        if (kart && kapat) {
+            kapat.addEventListener('click', function () {
+                kart.hidden = true;
+                kapatildi = true;
+                try { localStorage.setItem(ANAHTAR, '1'); } catch (e) { /* yoksay */ }
+            });
+        }
 
         // iPhone/iPad'de kurulum istemi yoktur: Paylaş menüsünü hatırlat
-        var ios = document.getElementById('iosYukle');
-        if (ios && /iphone|ipad|ipod/i.test(navigator.userAgent)) { ios.classList.remove('d-none'); }
+        if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+            var ios = document.getElementById('iosYukle');
+            var kartIos = document.getElementById('kurulumIos');
+            if (ios) { ios.classList.remove('d-none'); }
+            if (kartIos) { kartIos.hidden = false; }
+            daveti(true);
+        }
     }
 })();
