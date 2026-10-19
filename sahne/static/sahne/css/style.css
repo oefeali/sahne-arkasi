@@ -295,6 +295,10 @@ a { text-decoration: none; color: var(--sa-gold); }
     padding: 0.65rem 0.9rem;
 }
 .form-control::placeholder { color: rgba(156,146,133,0.7); }
+/* iOS yakınlaştırmasın */
+@media (max-width: 767.98px) {
+    .form-control-sm, .form-select-sm { font-size: 16px; }
+}
 .form-control:focus, .form-select:focus {
     background-color: rgba(255,255,255,0.04);
     border-color: var(--sa-gold);
@@ -865,6 +869,9 @@ footer.sa-footer a { display: inline-block; padding: 0.55rem 0.15rem; }
 .sa-alt-sekmeler i { font-size: 1.3rem; }
 .sa-alt-sekmeler [aria-current="page"] { color: var(--sa-gold); }
 .sa-alt-sekmeler > a:hover, .sa-alt-sekmeler > button:hover { color: var(--sa-text); }
+/* Gri dokunma kutusu yerine sekmenin kendi basılma rengi */
+.sa-alt-sekmeler > a, .sa-alt-sekmeler > button, .btn { -webkit-tap-highlight-color: transparent; }
+.sa-alt-sekmeler > a:active, .sa-alt-sekmeler > button:active { color: var(--sa-gold); background: rgba(201, 162, 75, 0.08); }
 .sa-alt-sekmeler > :focus-visible { outline: 2px solid var(--sa-gold); outline-offset: -4px; }
 .sa-alt-sekmeler .badge { position: absolute; top: 0.3rem; left: calc(50% + 0.4rem); font-size: 0.65rem; }
 /* Son içerik ve alt bilgi çubuğun altında kalmasın */

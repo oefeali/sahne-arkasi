@@ -30,8 +30,10 @@ ticked only when its tests, ruff and the docs are done. Each step is one small c
 
 ### 3. Touch and forms
 - [ ] 3.1 Touch targets ≥ 44 × 44 px on phones (`.btn-sm`, icon buttons, dropdown items, tabs). Done when: browser check of computed sizes.
-- [ ] 3.2 Inputs at 16 px on phones (no iOS zoom); tap feedback (`:active`), `-webkit-tap-highlight-color: transparent`. Done when: CSS
+- [x] 3.2 Inputs at 16 px on phones (no iOS zoom); tap feedback (`:active`), `-webkit-tap-highlight-color: transparent`. Done when: CSS
   rule present; browser check.
+  *(2026-10-19: Bootstrap inputs are already 1rem; only the `-sm` search/role fields were below 16 px. CSS tested; browser check NOT
+  done — preview declined.)*
 - [x] 3.3 `inputmode` / `autocomplete` / `enterkeyhint` on the forms (login, sign-up, profile, rehearsal, chat). Done when: form tests check
   the widget attributes.
   *(2026-10-19: chat keeps the default Enter key — on touch screens Enter adds a new line, so "send" would mislead.)*

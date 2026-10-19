@@ -168,3 +168,20 @@ class TestHareketVeTema:
             html = client.get(url).content.decode()
             assert '<meta name="color-scheme" content="dark">' in html
             assert '<meta name="theme-color" content="#0c0a0d">' in html
+
+
+class TestDokunmaVeYazi:
+    """GR-03 m4 / 3.2: telefonda iOS yakınlaştırmasın (≥ 16 px alan yazısı) ve dokunma geri bildirimi."""
+
+    def test_kucuk_alanlar_telefonda_16px(self):
+        with open(finders.find('sahne/css/style.css'), encoding='utf-8') as f:
+            css = f.read()
+        blok = css.split('/* iOS yakınlaştırmasın */', 1)[1].split('\n}', 1)[0]
+        assert '@media (max-width: 767.98px)' in blok
+        assert '.form-control-sm' in blok and '.form-select-sm' in blok and 'font-size: 16px' in blok
+
+    def test_alt_sekme_dokunma_geri_bildirimi(self):
+        with open(finders.find('sahne/css/style.css'), encoding='utf-8') as f:
+            css = f.read()
+        assert '-webkit-tap-highlight-color: transparent' in css
+        assert '.sa-alt-sekmeler > a:active' in css
