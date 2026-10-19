@@ -134,6 +134,21 @@ class TestSalt_Okunur:
         yanit = c.post(reverse('sahne:duyuru_olustur'), {'baslik': 'x', 'icerik': 'y'}, follow=True)
         assert 'Ziyaretçi modunda değişiklik yapılamaz' in yanit.content.decode()
 
+    def test_engelden_sonra_ayni_sitedeki_sayfaya_doner(self, ziyaretci, acik):
+        geri = 'http://testserver' + reverse('sahne:duyuru_listesi')
+        yanit = zc(ziyaretci).post(reverse('sahne:duyuru_olustur'), {'baslik': 'x'}, HTTP_REFERER=geri)
+        assert yanit.url == geri
+
+    @pytest.mark.parametrize('geri', ['https://kotu.example/tuzak', '//kotu.example/tuzak', 'javascript:alert(1)'])
+    def test_engelden_sonra_dis_adrese_yonlendirmez(self, ziyaretci, acik, geri):
+        yanit = zc(ziyaretci).post(reverse('sahne:duyuru_olustur'), {'baslik': 'x'}, HTTP_REFERER=geri)
+        assert yanit.url == reverse('sahne:dashboard')
+
+    def test_yasak_sayfa_geri_donmez_dongu_olmaz(self, ziyaretci, acik):
+        """Yasak sayfanın kendisi geri adres olsa da panele gider (yönlendirme döngüsü yok)."""
+        yanit = zc(ziyaretci).get('/profil/', HTTP_REFERER='http://testserver/profil/')
+        assert yanit.url == reverse('sahne:dashboard')
+
     def test_cikis_serbest(self, ziyaretci, acik):
         c = zc(ziyaretci)
         c.post(reverse('sahne:cikis'))
