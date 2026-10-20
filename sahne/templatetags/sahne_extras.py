@@ -30,13 +30,3 @@ def rol_rozet(uyelik):
         'yonetmen': 'text-bg-warning',
         'teknik': 'text-bg-secondary',
     }.get(rol, 'text-bg-info')
-
-
-@register.filter
-def durum_rozet(durum):
-    """Yoklama durumuna göre rozet sınıfı."""
-    return {
-        'evet': 'text-bg-success',
-        'belki': 'text-bg-warning',
-        'hayir': 'text-bg-danger',
-    }.get(durum, 'text-bg-secondary')

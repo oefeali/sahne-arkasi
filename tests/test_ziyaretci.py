@@ -48,6 +48,13 @@ class TestGiris:
         assert yanit.status_code == 200
         assert 'Ziyaretçi modu' in yanit.content.decode()
 
+    def test_serit_telefonda_tek_satir(self, ziyaretci, acik):
+        # GR-05: telefonda kısa metin + "Hesap aç"; tam cümle ve uzun bağlantı geniş ekranda
+        serit = zc(ziyaretci).get(reverse('sahne:dashboard')).content.decode()
+        serit = serit.split('class="sa-ziyaretci-bar"', 1)[1].split('</div>\n</div>', 1)[0]
+        assert 'salt okunur' in serit and 'Hesap aç' in serit
+        assert 'd-none d-md-inline' in serit and serit.count(f'href="{reverse("sahne:kayit")}"') == 1
+
     def test_hesap_yoksa_404(self, client, db, acik):
         assert client.post(reverse('sahne:ziyaretci_girisi')).status_code == 404
 

@@ -1,16 +1,14 @@
 /* SAHNE ARKASI — vanilla JS etkileşimleri
-   - Yaklaşan prova hatırlatma modalını oturum başına bir kez açar
    - Provaya kalan süreyi canlı hesaplar
    - Django mesajlarını otomatik kapanan toast'lara dönüştürür
    - Tarayıcı bildirimleri (Web Notifications API) ve Web Push aboneliği; çıkışta cihaz aboneliği bırakılır
    - data-onay: form göndermeden önce onay ister; data-kopyala: panoya kopyalar
-   - Karakter ağacı: arama, "yalnızca benimkiler", dal daraltma
+   - Karakter ağacı: arama, "yalnızca benimkiler", dalları tek düğmeyle daraltıp açma
 */
 (function () {
     'use strict';
 
     document.addEventListener('DOMContentLoaded', function () {
-        otomatikHatirlatma();
         geriSayimlariBaslat();
         toastlariBaslat();
         aktifNavIsaretle();
@@ -178,18 +176,6 @@
         });
     }
 
-    /* --- Hatırlatma modalı: oturum başına yalnızca bir kez aç --- */
-    function otomatikHatirlatma() {
-        var modalEl = document.getElementById('hatirlatmaModal');
-        if (!modalEl || typeof bootstrap === 'undefined') { return; }
-        var anahtar = 'sa_hatirlatma_gosterildi';
-        try {
-            if (sessionStorage.getItem(anahtar)) { return; }
-            sessionStorage.setItem(anahtar, '1');
-        } catch (e) { /* depolama kapalı: modal yine de bir kez açılır */ }
-        new bootstrap.Modal(modalEl).show();
-    }
-
     /* --- Provaya kalan süre (canlı) --- */
     function geriSayimlariBaslat() {
         var ogeler = document.querySelectorAll('[data-prova-baslangic]');
@@ -301,10 +287,15 @@
 
         ara.addEventListener('input', filtrele);
         if (benim) { benim.addEventListener('change', filtrele); }
-        var kapat = document.getElementById('dallariKapat');
-        var ac = document.getElementById('dallariAc');
-        if (kapat) { kapat.addEventListener('click', function () { dallar.forEach(function (d) { d.open = false; }); }); }
-        if (ac) { ac.addEventListener('click', function () { dallar.forEach(function (d) { d.open = true; }); }); }
+        // Tek düğme: açık dal varsa hepsini daraltır, yoksa hepsini açar
+        var degistir = document.getElementById('dallariDegistir');
+        if (degistir) {
+            degistir.addEventListener('click', function () {
+                var ac = !Array.prototype.some.call(dallar, function (d) { return d.open; });
+                dallar.forEach(function (d) { d.open = ac; });
+                degistir.textContent = ac ? 'Dalları daralt' : 'Dalları aç';
+            });
+        }
     }
 
     /* --- Prova formu: seçilen sahnede konuşanların oyuncularını işaretle (GR-01) --- */

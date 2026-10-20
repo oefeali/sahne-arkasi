@@ -3,21 +3,19 @@
 {% block baslik %}Görev Panosu{% endblock %}
 
 {% block icerik %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-    <div>
-        <span class="sa-overline">Prodüksiyon</span>
-        <h1 class="sa-display display-6 mt-2 mb-0">Görev Panosu</h1>
-    </div>
-    {% if yonetmen %}<a href="{% url 'sahne:gorev_olustur' %}" class="btn btn-gold"><i class="bi bi-plus-circle" aria-hidden="true"></i> Yeni Görev</a>{% endif %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <h1 class="sa-display display-6 mb-0">Görev panosu</h1>
+    {% if yonetmen %}<a href="{% url 'sahne:gorev_olustur' %}" class="btn btn-gold"><i class="bi bi-plus-circle" aria-hidden="true"></i> Yeni görev</a>{% endif %}
 </div>
 
-<div class="d-flex flex-wrap gap-2 align-items-center mb-4">
-    <a href="?{% if benim %}benim=1{% endif %}" class="sa-chip{% if not kategori %} sa-chip-aktif{% endif %}">Tümü</a>
+{# Telefonda tek sıra, yana kayar #}
+<nav class="sa-filtre mb-4" aria-label="Görev süzgeci">
+    <a href="?{% if benim %}benim=1{% endif %}" class="sa-chip{% if not kategori %} sa-chip-aktif{% endif %}"{% if not kategori %} aria-current="true"{% endif %}>Tümü</a>
     {% for kod, ad in kategoriler %}
-    <a href="?kategori={{ kod }}{% if benim %}&amp;benim=1{% endif %}" class="sa-chip{% if kategori == kod %} sa-chip-aktif{% endif %}">{{ ad }}</a>
+    <a href="?kategori={{ kod }}{% if benim %}&amp;benim=1{% endif %}" class="sa-chip{% if kategori == kod %} sa-chip-aktif{% endif %}"{% if kategori == kod %} aria-current="true"{% endif %}>{{ ad }}</a>
     {% endfor %}
-    <a href="?{% if kategori %}kategori={{ kategori }}&amp;{% endif %}{% if not benim %}benim=1{% endif %}" class="btn btn-sm ms-auto {% if benim %}btn-gold{% else %}btn-outline-gold{% endif %}"><i class="bi bi-person-check" aria-hidden="true"></i> Yalnızca benimkiler</a>
-</div>
+    <a href="?{% if kategori %}kategori={{ kategori }}&amp;{% endif %}{% if not benim %}benim=1{% endif %}" class="sa-chip ms-md-auto{% if benim %} sa-chip-aktif{% endif %}"{% if benim %} aria-current="true"{% endif %}><i class="bi bi-person-check" aria-hidden="true"></i> Benimkiler</a>
+</nav>
 
 <div class="row g-4">
     {% for kolon in kolonlar %}
@@ -27,31 +25,44 @@
                 <span>{{ kolon.ad }}</span><span class="sa-dal-sayi">{{ kolon.gorevler|length }}</span>
             </div>
             {% for gorev in kolon.gorevler %}
-            <div class="sa-gorev{% if gorev.gecikti_mi %} sa-gorev-gecikti{% endif %}">
-                <div class="d-flex justify-content-between align-items-start gap-2">
-                    <div class="fw-semibold">{{ gorev.baslik }}</div>
-                    <span class="badge text-bg-secondary flex-shrink-0">{{ gorev.get_kategori_display }}</span>
-                </div>
-                {% if gorev.aciklama %}<p class="small text-muted mb-2 mt-1">{{ gorev.aciklama|truncatewords:18 }}</p>{% endif %}
-                <div class="small text-muted d-flex flex-wrap gap-2 align-items-center mt-1">
-                    {% if gorev.atanan %}<span><i class="bi bi-person" aria-hidden="true"></i> {{ gorev.atanan.profil.goruntulenecek_ad }}</span>{% endif %}
-                    {% if gorev.son_tarih %}<span class="{% if gorev.gecikti_mi %}text-crimson fw-semibold{% endif %}"><i class="bi bi-calendar-event" aria-hidden="true"></i> {{ gorev.son_tarih|date:"d M" }}{% if gorev.gecikti_mi %} · gecikti{% endif %}</span>{% endif %}
-                    {% if gorev.senaryo %}<span><i class="bi bi-journal-text" aria-hidden="true"></i> {{ gorev.senaryo.baslik }}</span>{% endif %}
+            <div class="sa-gorev{% if gorev.gecikti_mi %} sa-gorev-gecikti{% endif %}" id="gorev-{{ gorev.pk }}">
+                <div class="fw-semibold">{{ gorev.baslik }}</div>
+                {% if gorev.aciklama %}<p class="small text-muted mb-1 mt-1">{{ gorev.aciklama|truncatewords:18 }}</p>{% endif %}
+                <div class="small text-muted sa-meta mt-1">
+                    {% if not kategori %}<span>{{ gorev.get_kategori_display }}</span>{% endif %}
+                    {% if gorev.atanan %}<span>{{ gorev.atanan.profil.goruntulenecek_ad }}</span>{% endif %}
+                    {% if gorev.son_tarih %}<span class="{% if gorev.gecikti_mi %}text-crimson fw-semibold{% endif %}">{{ gorev.son_tarih|date:"d M" }}{% if gorev.gecikti_mi %}, gecikti{% endif %}</span>{% endif %}
+                    {% if gorev.senaryo %}<span>{{ gorev.senaryo.baslik }}</span>{% endif %}
                 </div>
                 {% if yonetmen or gorev.atanan_id == user.pk %}
-                <form method="post" action="{% url 'sahne:gorev_durum' gorev.pk %}" class="d-flex gap-1 flex-wrap mt-2">
-                    {% csrf_token %}
-                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    {% for kod, ad in durumlar %}{% if kod != gorev.durum %}
-                    <button type="submit" name="durum" value="{{ kod }}" class="btn btn-ghost btn-sm sa-btn-mini">→ {{ ad }}</button>
-                    {% endif %}{% endfor %}
-                    {% if yonetmen %}
-                    <a href="{% url 'sahne:gorev_duzenle' gorev.pk %}" class="btn btn-ghost btn-sm sa-btn-mini ms-auto" aria-label="Görevi düzenle"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-                    <a href="{% url 'sahne:gorev_sil' gorev.pk %}" class="btn btn-ghost btn-sm sa-btn-mini text-danger" aria-label="Görevi sil"><i class="bi bi-trash" aria-hidden="true"></i></a>
-                    {% endif %}
-                </form>
+                {# Kartta tek sonraki adım; diğer taşıma, düzenle ve sil "⋯" menüsünde #}
+                <div class="d-flex align-items-center gap-2 mt-2">
+                    <form method="post" action="{% url 'sahne:gorev_durum' gorev.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        {% if gorev.durum == gorev.YAPILACAK %}<button type="submit" name="durum" value="{{ gorev.DEVAM }}" class="btn btn-ghost btn-sm">Başlat</button>
+                        {% elif gorev.durum == gorev.DEVAM %}<button type="submit" name="durum" value="{{ gorev.TAMAM }}" class="btn btn-ghost btn-sm">Tamamla</button>
+                        {% else %}<button type="submit" name="durum" value="{{ gorev.YAPILACAK }}" class="btn btn-ghost btn-sm">Yeniden aç</button>{% endif %}
+                    </form>
+                    <details class="sa-eylemler ms-auto">
+                        <summary class="btn btn-ghost btn-sm"><i class="bi bi-three-dots" aria-hidden="true"></i><span class="visually-hidden">Diğer işlemler: {{ gorev.baslik }}</span></summary>
+                        <div class="dropdown-menu dropdown-menu-dark show sa-eylemler-menu">
+                            <form method="post" action="{% url 'sahne:gorev_durum' gorev.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                {% if gorev.durum == gorev.YAPILACAK %}<button type="submit" name="durum" value="{{ gorev.TAMAM }}" class="dropdown-item">Tamamlandı olarak işaretle</button>
+                                {% elif gorev.durum == gorev.DEVAM %}<button type="submit" name="durum" value="{{ gorev.YAPILACAK }}" class="dropdown-item">Yapılacaklara geri al</button>
+                                {% else %}<button type="submit" name="durum" value="{{ gorev.DEVAM }}" class="dropdown-item">Devam ediyor olarak işaretle</button>{% endif %}
+                            </form>
+                            {% if yonetmen %}
+                            <a href="{% url 'sahne:gorev_duzenle' gorev.pk %}" class="dropdown-item"><i class="bi bi-pencil" aria-hidden="true"></i> Düzenle</a>
+                            <a href="{% url 'sahne:gorev_sil' gorev.pk %}" class="dropdown-item text-crimson"><i class="bi bi-trash" aria-hidden="true"></i> Sil</a>
+                            {% endif %}
+                        </div>
+                    </details>
+                </div>
                 {% endif %}
-            </div>
+            </div><!-- /gorev -->
             {% empty %}
             <div class="text-center text-muted small py-4">Bu sütunda görev yok.</div>
             {% endfor %}
@@ -60,6 +71,6 @@
     {% endfor %}
 </div>
 {% if not toplam %}
-<p class="text-center text-muted mt-4">{% if yonetmen %}Henüz görev yok. “Yeni Görev” ile teknik ekibe iş atayabilirsin.{% else %}Şu an görünür bir görev yok.{% endif %}</p>
+<p class="text-center text-muted mt-4">{% if yonetmen %}Henüz görev yok. “Yeni görev” ile teknik ekibe iş atayabilirsin.{% else %}Şu an görünür bir görev yok.{% endif %}</p>
 {% endif %}
 {% endblock %}

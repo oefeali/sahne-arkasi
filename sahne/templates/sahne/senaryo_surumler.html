@@ -2,11 +2,11 @@
 {% block baslik %}Sürüm Geçmişi · {{ senaryo.baslik }}{% endblock %}
 
 {% block icerik %}
-<a href="{% url 'sahne:senaryo_detay' senaryo.pk %}" class="btn btn-ghost btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Senaryoya Dön</a>
+<a href="{% url 'sahne:senaryo_detay' senaryo.pk %}" class="btn btn-text mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Senaryoya dön</a>
 
-<span class="sa-overline">Sürüm Geçmişi</span>
+<span class="sa-overline">Sürüm geçmişi</span>
 <h1 class="sa-display display-6 mt-2 mb-1">{{ senaryo.baslik }}</h1>
-<p class="text-muted mb-4">Her kayıt, metnin (ve varsa dosyanın) o andaki halinin anlık görüntüsüdür. Komşu sürümleri karşılaştırarak ne değiştiğini görebilir, {% if yonetmen %}gerekirse eski bir sürüme dönebilirsiniz{% else %}eski dosyaları indirebilirsiniz{% endif %}.</p>
+<p class="text-muted mb-4">Her kayıt bir sürümdür; öncekiyle karşılaştırabilir{% if yonetmen %}, eski bir sürüme dönebilirsin{% else %}, eski dosyaları indirebilirsin{% endif %}.</p>
 
 <div class="card">
     <div class="card-body p-0">
@@ -24,7 +24,7 @@
                 <tbody>
                     {% for satir in satirlar %}
                     <tr>
-                        <td class="ps-3"><span class="sa-chip">v{{ satir.surum.versiyon }}</span>{% if forloop.first %} <span class="badge text-bg-warning">güncel</span>{% endif %}</td>
+                        <td class="ps-3"><span class="fw-semibold">v{{ satir.surum.versiyon }}</span>{% if forloop.first %} <span class="small text-muted">· güncel</span>{% endif %}</td>
                         <td data-etiket="Değişiklik">{{ satir.surum.degisiklik_notu|default:"—" }}
                             {% if satir.surum.dosya %}<a href="{% url 'sahne:senaryo_surum_dosya' senaryo.pk satir.surum.pk %}" class="small d-block"><i class="bi bi-paperclip" aria-hidden="true"></i> {{ satir.surum.dosya_adi|default:"dosya" }}</a>{% endif %}
                         </td>

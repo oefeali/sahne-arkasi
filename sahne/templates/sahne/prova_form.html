@@ -4,11 +4,10 @@
 {% block icerik %}
 <div class="row justify-content-center">
     <div class="col-lg-9">
-        <a href="{% url 'sahne:prova_listesi' %}" class="btn btn-ghost btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Provalar</a>
+        <a href="{% url 'sahne:prova_listesi' %}" class="btn btn-text mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Provalar</a>
         <div class="card">
             <div class="card-body p-4 p-lg-5">
-                <span class="sa-overline">Prova Takvimi</span>
-                <h1 class="h3 mt-2 mb-4">{{ baslik }}</h1>
+                <h1 class="h3 mb-4">{{ baslik }}</h1>
 
                 <form method="post" novalidate>
                     {% csrf_token %}
@@ -29,8 +28,8 @@
 
                     {% include 'sahne/_form_alani.html' with alan=form.senaryo %}
 
-                    {# Sahne (GR-01): seçenekleri JS senaryodan doldurur ve kadroyu önerir. Kayıtlı sahne sunucuda da
-                       seçenek olarak yazılır; böylece JS olmadan kaydetmek onu silmez. #}
+                    {% comment %}Sahne (GR-01): seçenekleri JS senaryodan doldurur ve kadroyu önerir. Kayıtlı sahne sunucuda da
+                       seçenek olarak yazılır; böylece JS olmadan kaydetmek onu silmez.{% endcomment %}
                     <div class="mb-3{% if not form.sahne.value and not form.sahne.errors %} d-none{% endif %}" id="sahneKutu">
                         <label for="sahneSec" class="form-label">Sahne <span class="text-muted small">— kadroyu öner</span></label>
                         <select id="sahneSec" name="{{ form.sahne.html_name }}" class="form-select" data-secili="{{ form.sahne.value|default:'' }}">
@@ -38,7 +37,7 @@
                             {% if form.sahne.value %}<option value="{{ form.sahne.value }}" selected>{{ form.sahne.value }}</option>{% endif %}
                         </select>
                         {% for hata in form.sahne.errors %}<div class="text-crimson small mt-1" role="alert">{{ hata }}</div>{% endfor %}
-                        <div class="form-text" id="sahneBilgi" aria-live="polite">Seçtiğiniz sahnede konuşan karakterlerin oyuncuları katılımcı olarak işaretlenir; listeyi yine değiştirebilirsiniz.</div>
+                        <div class="form-text" id="sahneBilgi" aria-live="polite">Bu sahnede konuşanların oyuncuları işaretlenir; listeyi yine değiştirebilirsin.</div>
                     </div>
                     {{ form.sahne_verisi|json_script:"sahne-verisi" }}
 
@@ -63,24 +62,29 @@
                             </div>
                         </div>
                         {% for hata in form.katilimcilar.errors %}<div class="text-crimson small mt-1">{{ hata }}</div>{% endfor %}
-                        <div class="form-text">Provaya katılacak üyeleri işaretleyin. Yalnızca seçtikleriniz bu provayı görür ve katılım yanıtı verebilir.</div>
+                        <div class="form-text">Yalnızca işaretlediğin üyeler bu provayı görür ve yanıt verir.</div>
                     </fieldset>
 
-                    {% include 'sahne/_form_alani.html' with alan=form.aciklama %}
-
-                    {% if form.tekrar_hafta %}
-                    <div class="row">
-                        <div class="col-md-5">{% include 'sahne/_form_alani.html' with alan=form.tekrar_hafta %}</div>
-                    </div>
-                    {% endif %}
+                    {# Açıklama ve haftalık tekrar isteğe bağlı: doluysa ya da hatalıysa bölüm açık gelir #}
+                    <details class="sa-daha mb-3"{% if form.aciklama.value or form.aciklama.errors or form.tekrar_hafta.errors or form.tekrar_hafta.value|add:0 %} open{% endif %}>
+                        <summary class="sa-dokun"><i class="bi bi-chevron-down" aria-hidden="true"></i> Daha fazla seçenek</summary>
+                        <div class="pt-3">
+                            {% include 'sahne/_form_alani.html' with alan=form.aciklama %}
+                            {% if form.tekrar_hafta %}
+                            <div class="row">
+                                <div class="col-md-5">{% include 'sahne/_form_alani.html' with alan=form.tekrar_hafta %}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </details>
 
                     {% if form.cakismalar %}
                     <div class="sa-cakisma-kutu">{% include 'sahne/_form_alani.html' with alan=form.cakismayi_yoksay %}</div>
                     {% endif %}
 
-                    <div class="d-flex gap-2 mt-4">
-                        <button type="submit" class="btn btn-gold"><i class="bi bi-calendar-check" aria-hidden="true"></i> Provayı Kaydet</button>
-                        <a href="{% url 'sahne:prova_listesi' %}" class="btn btn-ghost">İptal</a>
+                    <div class="d-flex align-items-center gap-3 mt-4">
+                        <button type="submit" class="btn btn-gold"><i class="bi bi-calendar-check" aria-hidden="true"></i> Provayı kaydet</button>
+                        <a href="{% url 'sahne:prova_listesi' %}" class="btn btn-text">İptal</a>
                     </div>
                 </form>
             </div>
