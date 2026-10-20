@@ -93,7 +93,7 @@ h1, h2, h3, h4, h5, .sa-display {
 .sa-overline {
     font-family: var(--sa-engraved);
     text-transform: uppercase;
-    letter-spacing: 0.34em;
+    letter-spacing: 0.22em;
     font-size: 0.7rem;
     font-weight: 600;
     color: var(--sa-gold);
@@ -148,10 +148,9 @@ a { text-decoration: none; color: var(--sa-gold); }
     filter: drop-shadow(0 0 9px rgba(201, 162, 75, 0.55));
 }
 .sa-navbar .nav-link {
-    font-family: var(--sa-engraved);
-    text-transform: uppercase;
-    letter-spacing: 0.11em;
-    font-size: 0.74rem;
+    font-family: var(--sa-ui);
+    font-weight: 500;
+    font-size: 0.92rem;
     color: var(--sa-text-muted) !important;
     padding: 0.5rem 0.6rem !important;
     position: relative;
@@ -168,6 +167,10 @@ a { text-decoration: none; color: var(--sa-gold); }
 .sa-navbar .nav-link:hover::after,
 .sa-navbar .nav-link.active::after { transform: scaleX(1); }
 .sa-navbar .nav-link.active { color: var(--sa-gold) !important; }
+/* Geniş ekran menüsü: yalnızca yazı */
+@media (min-width: 1200px) {
+    .sa-navbar .nav-link .bi { display: none; }
+}
 
 /* --------------------------------------------------------------------------
    Kartlar — ince altın çerçeve + köşe tescil işaretleri
@@ -216,14 +219,14 @@ a { text-decoration: none; color: var(--sa-gold); }
 }
 
 /* --------------------------------------------------------------------------
-   BUTONLAR — afiş/bilet estetiği (hap değil, köşeli + pah + oyma majüskül)
+   BUTONLAR — afiş/bilet estetiği (hap değil, köşeli). İkincil düğmeler sade
+   Inter; oyma majüskül yalnızca görünümün tek birincil (pirinç) düğmesinde.
    -------------------------------------------------------------------------- */
 .btn {
-    font-family: var(--sa-engraved);
+    font-family: var(--sa-ui);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.16em;
-    font-size: 0.78rem;
+    letter-spacing: 0.01em;
+    font-size: 0.9rem;
     border-radius: 0;
     padding: 0.7rem 1.5rem;
     position: relative;
@@ -231,12 +234,16 @@ a { text-decoration: none; color: var(--sa-gold); }
     transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
     z-index: 0;
 }
-.btn-sm { padding: 0.45rem 1rem; font-size: 0.68rem; letter-spacing: 0.12em; }
-.btn-lg { padding: 0.9rem 2rem; font-size: 0.84rem; }
+.btn-sm { padding: 0.45rem 1rem; font-size: 0.85rem; }
+.btn-lg { padding: 0.9rem 2rem; font-size: 1rem; }
 .btn:active { transform: translateY(1px); }
 
-/* Birincil "PERDE" butonu: dolu altın, bilet pahlı köşe, çift hairline */
+/* Birincil "PERDE" butonu: dolu altın, bilet pahlı köşe, çift hairline, oyma majüskül */
 .btn-gold, .btn-primary {
+    font-family: var(--sa-engraved);
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 0.78rem;
     background: var(--sa-gold);
     color: var(--sa-ink);
     border: 1px solid var(--sa-gold);
@@ -252,6 +259,8 @@ a { text-decoration: none; color: var(--sa-gold); }
     transform: translateX(-130%);
     transition: transform 0.6s ease;
 }
+.btn-gold.btn-sm, .btn-primary.btn-sm { font-size: 0.68rem; letter-spacing: 0.12em; }
+.btn-gold.btn-lg, .btn-primary.btn-lg { font-size: 0.84rem; }
 .btn-gold:hover, .btn-primary:hover { color: var(--sa-ink); background: var(--sa-gold-soft); }
 .btn-gold:hover::before, .btn-primary:hover::before { transform: translateX(130%); }
 
@@ -332,8 +341,8 @@ a { text-decoration: none; color: var(--sa-gold); }
 /* Açılır listenin kendisi: Windows'ta Chrome/Edge yarı saydam select zeminini beyaz çizer, açık renk yazı okunmaz */
 select option, select optgroup { background-color: var(--sa-surface); color: var(--sa-text); }
 .form-label {
-    font-family: var(--sa-engraved);
-    text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.72rem;
+    font-family: var(--sa-ui);
+    font-size: 0.9rem;
     font-weight: 600; color: var(--sa-gold); margin-bottom: 0.4rem;
 }
 .form-text { color: var(--sa-text-muted); }
@@ -348,14 +357,14 @@ input[type="time"]::-webkit-calendar-picker-indicator {
    Rozet / çip / avatar
    -------------------------------------------------------------------------- */
 .badge {
-    font-family: var(--sa-engraved);
-    font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em;
-    border-radius: 2px; padding: 0.38em 0.6em; font-size: 0.62rem;
+    font-family: var(--sa-ui);
+    font-weight: 600; letter-spacing: 0.01em;
+    border-radius: 2px; padding: 0.3em 0.55em; font-size: 0.75rem;
 }
 .sa-chip {
     display: inline-flex; align-items: center; gap: 0.35rem;
-    font-family: var(--sa-engraved);
-    text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.66rem;
+    font-family: var(--sa-ui);
+    font-weight: 500; font-size: 0.82rem;
     background: rgba(201, 162, 75, 0.07);
     border: 1px solid var(--sa-line);
     color: var(--sa-gold-soft);
@@ -606,7 +615,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 footer.sa-footer {
     border-top: 1px solid var(--sa-line);
     color: var(--sa-text-muted); padding: 2rem 0; margin-top: 3rem;
-    font-family: var(--sa-engraved); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.72rem;
+    font-family: var(--sa-ui); font-size: 0.85rem;
 }
 
 ::-webkit-scrollbar { width: 11px; height: 11px; }
@@ -629,8 +638,6 @@ footer.sa-footer {
 /* ===========================================================================
    v1.0 eklemeleri: erişilebilirlik, genel yardımcılar, yeni bileşenler
    =========================================================================== */
-.badge { font-size: 0.68rem; }
-
 /* Klavye kullanıcıları için "içeriğe geç" bağlantısı */
 .sa-skip {
     position: absolute; left: 0.75rem; top: -3rem; z-index: 2000;
@@ -734,7 +741,7 @@ a.sa-chip-aktif:hover { color: var(--sa-ink); }
 
 /* Tablo başlık satırı (etiket biçimi satıra değil hücrelere uygulanır) */
 .sa-thead th {
-    font-family: var(--sa-engraved); text-transform: uppercase; letter-spacing: 0.2em;
+    font-family: var(--sa-engraved); text-transform: uppercase; letter-spacing: 0.14em;
     font-size: 0.66rem; font-weight: 600; color: var(--sa-gold); white-space: nowrap;
 }
 .sa-rol-secim { width: 9.5rem; }
@@ -746,7 +753,7 @@ a.sa-chip-aktif:hover { color: var(--sa-ink); }
 .sa-yoklama-secenek label span {
     display: block; text-align: center; padding: 0.75rem 0.8rem;
     border: 1px solid var(--sa-line); background: rgba(255, 255, 255, 0.02);
-    font-family: var(--sa-engraved); text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.72rem;
+    font-family: var(--sa-ui); font-weight: 600; font-size: 0.95rem;
     transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 .sa-yoklama-secenek label:hover span { border-color: var(--sa-gold); }
@@ -762,7 +769,7 @@ details.sa-dal > summary::-webkit-details-marker { display: none; }
 details.sa-dal > summary::after { content: "▾"; margin-left: auto; color: var(--sa-gold); transition: transform 0.18s ease; }
 details.sa-dal:not([open]) > summary::after { transform: rotate(-90deg); }
 .sa-dal-sayi {
-    font-family: var(--sa-engraved); font-size: 0.62rem; letter-spacing: 0.06em;
+    font-family: var(--sa-ui); font-size: 0.75rem;
     background: var(--sa-gold-dim); color: var(--sa-gold-soft); padding: 0.1rem 0.45rem; border-radius: 2px;
 }
 .sa-character-card.sa-benim { border-left-color: var(--sa-gold); background: linear-gradient(180deg, rgba(201, 162, 75, 0.12), var(--sa-surface)); }
@@ -790,12 +797,12 @@ details.sa-dal:not([open]) > summary::after { transform: rotate(-90deg); }
     border-radius: var(--sa-radius); padding: 0.7rem 0.8rem; margin-bottom: 0.6rem;
 }
 .sa-gorev-gecikti { border-left-color: var(--sa-crimson-bright); }
-.sa-btn-mini { padding: 0.25rem 0.55rem; font-size: 0.6rem; letter-spacing: 0.06em; }
+.sa-btn-mini { padding: 0.25rem 0.55rem; font-size: 0.8rem; }
 
 /* Sürüm diff: satır numaraları, katlanmış bölümler, kelime vurgusu */
 .sa-diff-no { width: 3.4ch; flex: 0 0 auto; text-align: right; font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; color: var(--sa-text-muted); opacity: 0.6; padding-top: 0.2rem; }
 .sa-diff-metin { min-width: 0; overflow-wrap: anywhere; }
-.sa-diff-gap { justify-content: center; background: rgba(201, 162, 75, 0.06); color: var(--sa-gold); font-family: var(--sa-engraved); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.3rem; }
+.sa-diff-gap { justify-content: center; background: rgba(201, 162, 75, 0.06); color: var(--sa-gold); font-family: var(--sa-ui); font-size: 0.82rem; padding: 0.3rem; }
 .sa-diff-gap .sa-diff-no, .sa-diff-gap .sa-diff-sign { display: none; }
 .sa-diff-add mark { background: rgba(120, 200, 120, 0.38); color: #f0fbe9; padding: 0 0.1em; border-radius: 2px; }
 .sa-diff-del mark { background: rgba(230, 90, 105, 0.4); color: #ffe6e9; padding: 0 0.1em; border-radius: 2px; }
@@ -828,8 +835,7 @@ footer.sa-footer a { display: inline-block; padding: 0.55rem 0.15rem; }
     .sa-tablo-mobil td.sa-td-yan { flex: 0 1 auto; }
     .sa-tablo-mobil td[data-etiket]::before {
         content: attr(data-etiket); display: block;
-        font-family: var(--sa-engraved); font-size: 0.66rem; letter-spacing: 0.14em;
-        text-transform: uppercase; color: var(--sa-gold);
+        font-size: 0.8rem; font-weight: 600; color: var(--sa-gold);
     }
     .sa-tablo-mobil .justify-content-end { justify-content: flex-start !important; }
     .sa-tablo-mobil .sa-rol-secim { width: auto; min-width: 8.5rem; }
@@ -838,8 +844,9 @@ footer.sa-footer a { display: inline-block; padding: 0.55rem 0.15rem; }
 
 /* Dar ekran: okunaklı yazı boyutu ve rahat dokunma hedefleri */
 @media (max-width: 575.98px) {
-    .sa-chip, .badge, .sa-stat-label, .sa-btn-mini { font-size: 0.72rem; }
-    .btn-sm { font-size: 0.72rem; min-height: 2.35rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+    .sa-stat-label { font-size: 0.72rem; }
+    .btn-sm { min-height: 2.35rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+    .btn-gold.btn-sm { font-size: 0.72rem; }
     .sa-btn-mini { min-height: 2.2rem; padding: 0.3rem 0.7rem; }
     .sa-date-badge .sa-month { font-size: 0.68rem; }
     .btn-text { min-height: 2.35rem; }
