@@ -126,6 +126,22 @@ out unsubscribes the device in the browser so a shared phone stops receiving the
 - **Android app link** (GR-03 m2 preparation): `sayfalar.android_baglantilari` serves `/.well-known/assetlinks.json` from
   `SA_ANDROID_PAKET` and `SA_ANDROID_SHA256`; with either unset it returns `[]`, so no app can claim the site by accident.
 
+## Calm interface (GR-05)
+
+- **Say it once:** upcoming rehearsals appear in the bell on every page (`bildirimler` context processor) and, on the panel, in one
+  *Sıradaki prova* card that carries the only countdown. The login reminder dialog is gone; `yaklasan-prova-veri` is still embedded
+  for browser notifications.
+- **One rehearsal row:** `_prova_satiri.html` renders the compact row on the panel and the list (`kisi_goster` adds the cast size,
+  `yanit_goster` marks an actor's unanswered rehearsals). "Soon" is the crimson rule only, plus visually hidden text.
+- **One brass button per view:** other actions are `btn-text`/`btn-ghost` or small text links (`sa-dokun`, 44 px on phones); the
+  director's create actions live in the avatar menu. Tests count `btn-gold` inside `<main>`.
+- **Disclosure without JavaScript:** optional or rarely used parts sit in native `<details>` (`sa-daha`; the task card's `sa-eylemler`
+  reuses Bootstrap's dropdown styles without its script). The template renders it open when a field inside has a value or an
+  error, so a failed save is never hidden.
+- **Type voices:** Cinzel capitals only for the wordmark, overlines, the primary button, table and calendar heads and the date badge;
+  `.btn`, `.badge`, `.sa-chip`, `.form-label`, nav links and the footer are Inter. `tests/test_sadelik.py` checks these CSS and
+  markup contracts as strings, like the other UI tests.
+
 ## Settings
 
 `settings/base.py` is env-driven; `dev`, `prod`, `test` specialise it. `prod` **fails closed** (missing `DJANGO_SECRET_KEY` or hosts

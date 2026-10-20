@@ -2,18 +2,15 @@
 {% block baslik %}Senaryolar{% endblock %}
 
 {% block icerik %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-    <div>
-        <span class="sa-overline">Senaryo Modülü</span>
-        <h1 class="sa-display display-6 mt-2 mb-0">Senaryolar</h1>
-    </div>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <h1 class="sa-display display-6 mb-0">Senaryolar</h1>
     <div class="d-flex gap-2 flex-wrap">
         <form method="get" class="d-flex gap-2" role="search">
             <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Senaryo ara…" aria-label="Senaryo ara">
             <button type="submit" class="btn btn-outline-gold btn-sm"><i class="bi bi-search" aria-hidden="true"></i><span class="visually-hidden">Ara</span></button>
         </form>
         {% if yonetmen %}
-        <a href="{% url 'sahne:senaryo_olustur' %}" class="btn btn-gold"><i class="bi bi-upload" aria-hidden="true"></i> Senaryo Yükle</a>
+        <a href="{% url 'sahne:senaryo_olustur' %}" class="btn btn-gold"><i class="bi bi-upload" aria-hidden="true"></i> Senaryo yükle</a>
         {% endif %}
     </div>
 </div>
@@ -21,28 +18,19 @@
 <div class="row g-4">
     {% for senaryo in sayfa %}
     <div class="col-md-6 col-lg-4">
-        <div class="card sa-hover h-100">
-            <div class="card-body d-flex flex-column">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <div class="sa-avatar sa-avatar-lg"><i class="bi bi-journal-text" aria-hidden="true"></i></div>
-                    <span class="sa-chip">v{{ senaryo.versiyon }}</span>
-                </div>
-                <h2 class="h5 mb-1">{{ senaryo.baslik }}</h2>
-                <p class="text-muted small flex-grow-1">{{ senaryo.ozet|default:"Özet eklenmemiş."|truncatewords:22 }}</p>
-                <div class="d-flex justify-content-between align-items-center mt-2">
-                    <span class="small text-muted"><i class="bi bi-diagram-3" aria-hidden="true"></i> {{ senaryo.karakter_sayisi }} karakter</span>
-                    {% if senaryo.dosya %}<span class="small text-gold"><i class="bi bi-paperclip" aria-hidden="true"></i> Dosya</span>{% endif %}
-                </div>
-                <a href="{% url 'sahne:senaryo_detay' senaryo.pk %}" class="btn btn-outline-gold btn-sm mt-3 w-100">Oku <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        <article class="card sa-hover h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-1"><a href="{% url 'sahne:senaryo_detay' senaryo.pk %}" class="stretched-link text-decoration-none text-white">{{ senaryo.baslik }}</a></h2>
+                <p class="small text-muted mb-2">v{{ senaryo.versiyon }} · {{ senaryo.karakter_sayisi }} karakter{% if senaryo.dosya %} · dosya ekli{% endif %}</p>
+                <p class="text-muted small mb-0 sa-iki-satir">{{ senaryo.ozet|default:"Özet eklenmemiş." }}</p>
             </div>
-        </div>
+        </article>
     </div>
     {% empty %}
     <div class="col-12">
         <div class="card"><div class="sa-empty">
             <div class="sa-empty-icon"><i class="bi bi-journal-x" aria-hidden="true"></i></div>
-            <p class="mt-2">{% if q %}“{{ q }}” için sonuç bulunamadı.{% else %}Henüz senaryo yüklenmemiş.{% endif %}</p>
-            {% if yonetmen and not q %}<a href="{% url 'sahne:senaryo_olustur' %}" class="btn btn-gold btn-sm">İlk senaryoyu yükle</a>{% endif %}
+            <p class="mt-2 mb-0">{% if q %}“{{ q }}” için sonuç bulunamadı.{% else %}Henüz senaryo yüklenmemiş.{% endif %}</p>
         </div></div>
     </div>
     {% endfor %}

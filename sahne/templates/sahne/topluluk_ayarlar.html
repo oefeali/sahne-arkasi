@@ -4,8 +4,7 @@
 
 {% block icerik %}
 <div class="mb-4">
-    <span class="sa-overline">Topluluk</span>
-    <h1 class="sa-display display-6 mt-2 mb-1">{{ aktif_topluluk.ad }}</h1>
+    <h1 class="sa-display display-6 mb-1">{{ aktif_topluluk.ad }}</h1>
     {% if aktif_topluluk.aciklama %}<p class="text-muted mb-0 sa-lead">{{ aktif_topluluk.aciklama }}</p>{% endif %}
 </div>
 
@@ -14,7 +13,7 @@
         <div class="card mb-4">
             <div class="card-body p-0">
                 <div class="px-4 pt-4 pb-2 d-flex justify-content-between align-items-center">
-                    <h2 class="h5 mb-0"><i class="bi bi-people text-gold" aria-hidden="true"></i> Üyeler ({{ uyelikler|length }})</h2>
+                    <h2 class="h5 mb-0">Üyeler ({{ uyelikler|length }})</h2>
                 </div>
                 <div class="table-responsive">
                     <table class="table align-middle mb-0 sa-tablo-mobil">
@@ -63,16 +62,18 @@
         </div>
 
         {% if form %}
-        <div class="card">
-            <div class="card-body p-4">
-                <h2 class="h5 mb-3"><i class="bi bi-pencil text-gold" aria-hidden="true"></i> Topluluk bilgileri</h2>
-                <form method="post" novalidate>
-                    {% csrf_token %}
-                    {% for alan in form %}{% include 'sahne/_form_alani.html' with alan=alan %}{% endfor %}
-                    <button type="submit" class="btn btn-gold btn-sm">Kaydet</button>
-                </form>
+        <details class="sa-daha"{% if form.errors %} open{% endif %}>
+            <summary class="sa-dokun"><i class="bi bi-chevron-down" aria-hidden="true"></i> Topluluk bilgilerini düzenle</summary>
+            <div class="card mt-2">
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {% for alan in form %}{% include 'sahne/_form_alani.html' with alan=alan %}{% endfor %}
+                        <button type="submit" class="btn btn-gold btn-sm">Kaydet</button>
+                    </form>
+                </div>
             </div>
-        </div>
+        </details>
         {% endif %}
     </div>
 
@@ -80,31 +81,33 @@
         {% if yonetmen and not ziyaretci %}
         <div class="card mb-4">
             <div class="card-body p-4">
-                <h2 class="h5 mb-3"><i class="bi bi-key text-gold" aria-hidden="true"></i> Davet kodu</h2>
+                <h2 class="h5 mb-3">Davet kodu</h2>
                 <div class="sa-kod" aria-label="Davet kodu">{{ aktif_topluluk.davet_kodu }}</div>
-                <p class="small text-muted mt-3 mb-2">Bu kodu ya da bağlantıyı paylaşarak ekibini davet et. Katılanlar oyuncu olur; rollerini buradan değiştirebilirsin.</p>
+                <p class="small text-muted mt-3 mb-2">Kodu ya da bağlantıyı paylaş; katılanlar oyuncu olur, rolü buradan değiştirirsin.</p>
                 <div class="input-group input-group-sm mb-3">
                     <input type="text" class="form-control" value="{{ davet_adresi }}" readonly aria-label="Davet bağlantısı" id="davetAdresi">
                     <button type="button" class="btn btn-outline-gold" data-kopyala="#davetAdresi">Kopyala</button>
                 </div>
                 <form method="post" action="{% url 'sahne:davet_yenile' %}" data-onay="Yeni kod üretilsin mi? Eski kod artık çalışmaz.">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-ghost btn-sm w-100"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Kodu yenile</button>
+                    <button type="submit" class="btn btn-text"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Kodu yenile</button>
                 </form>
             </div>
         </div>
         {% endif %}
 
-        <div class="card">
-            <div class="card-body p-4">
-                <h2 class="h5 mb-2">Topluluktan ayrıl</h2>
-                <p class="small text-muted">Ayrılırsan bu topluluğun içeriklerine erişimin kapanır. Son üye ayrılırsa topluluk ve tüm içeriği silinir.</p>
-                <form method="post" action="{% url 'sahne:topluluk_ayril' %}" data-onay="“{{ aktif_topluluk.ad }}” topluluğundan ayrılmak istiyor musun?">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-crimson btn-sm w-100"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Ayrıl</button>
-                </form>
+        <details class="sa-daha">
+            <summary class="sa-dokun text-crimson"><i class="bi bi-chevron-down" aria-hidden="true"></i> Topluluktan ayrıl</summary>
+            <div class="card mt-2">
+                <div class="card-body p-4">
+                    <p class="small text-muted">Ayrılırsan bu topluluğun içeriklerine erişimin kapanır. Son üye ayrılırsa topluluk ve tüm içeriği silinir.</p>
+                    <form method="post" action="{% url 'sahne:topluluk_ayril' %}" data-onay="“{{ aktif_topluluk.ad }}” topluluğundan ayrılmak istiyor musun?">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-crimson btn-sm w-100"><i class="bi bi-box-arrow-left" aria-hidden="true"></i> Ayrıl</button>
+                    </form>
+                </div>
             </div>
-        </div>
+        </details>
     </div>
 </div>
 {% endblock %}

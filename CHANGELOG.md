@@ -41,11 +41,28 @@ uses [Semantic Versioning](https://semver.org/).
   without an address bar; until then the file is an empty list. Building the APK itself still waits for the download approval.
 
 ### Changed
+- **A calmer interface** (GR-05): every page now says one thing first, and no feature was removed. The panel shows the next
+  rehearsal once, in a *Sıradaki prova* card with the only countdown and, for actors, their answer or *Yanıt ver*; the reminder
+  dialog on the first visit, the red reminder box and the four stat tiles are gone (the bell still lists upcoming rehearsals on
+  every page, and one line of links shows the counts). Engraved capitals now mark hierarchy only (the logo, page overlines, the one
+  brass button per view, table and calendar heads); other buttons, badges, labels, the menu and the footer use plain text.
+  Rehearsal rows lose their badges, letter avatars and countdowns; on the rehearsal page the actor's answer comes first and the cast
+  shows answers as coloured words. Edit, delete, version history and file links are quiet text links, and rarely used parts open
+  on demand: *Daha fazla seçenek* on the rehearsal form, *Not ekle*, *Topluluk bilgilerini düzenle*, *Topluluktan ayrıl* and a
+  *⋯* menu on each task, which now shows one next step (*Başlat*, *Tamamla*, *Yeniden aç*). The guest banner fits one line on
+  phones and the landing page has two hero buttons.
 - **Phone header** (GR-03 milestone 4): on phones the top bar shows only the logo, the notification bell and your avatar — both at
   least 44 × 44 px — so they are one tap away; the full section list and the troupe switcher open from *Daha fazla* in the bottom tabs,
   which replaces the hamburger button. On very narrow phones the logo text shrinks so nothing overflows. Wide screens are unchanged.
 
 ### Fixed
+- **Developer note on the rehearsal form** (GR-05): a template comment split over two lines was printed on the rehearsal form;
+  it is a real comment again, and a test fails if any template splits a comment.
+- **Actor panel wider than the phone** (GR-05): two badges on a rehearsal row pushed the panel 9 px past a 375 px screen and
+  squeezed titles to one word per line; every page is now checked at 375 px.
+- **Small tap targets** (GR-05): text buttons and back links, calendar agenda entries, character-tree headings, the announcement
+  edit/delete icons, the chat delete icon, past-rehearsal links and *Parolamı unuttum* were 14–41 px; they are at least 44 px on
+  phones. *İptal* on the rehearsal form no longer breaks into two lines.
 - **No jump while the heading font loads** (GR-03 milestone 4): on a slow phone connection the home page heading used to redraw on
   fewer lines when its font arrived, pushing the page up (Lighthouse mobile layout shift 0.13). The stand-in font now takes the same
   width and the heading font is fetched first; the shift is now 0.0002.

@@ -128,6 +128,7 @@ YUZEYLER = ('--sa-bg', '--sa-surface', '--sa-surface-2')
 METIN_KURALLARI = (
     '.text-muted, .text-secondary', '.text-gold', '.text-crimson', '.btn-crimson',
     '.form-control::placeholder', '.form-text', '.sa-diff-eq', '.sa-empty',
+    '.sa-durum-evet', '.sa-durum-belki', '.sa-durum-hayir',
 )
 
 

@@ -3,32 +3,30 @@
 {% block baslik %}{{ senaryo.baslik }}{% endblock %}
 
 {% block icerik %}
-<a href="{% url 'sahne:senaryo_listesi' %}" class="btn btn-ghost btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Senaryolar</a>
+<a href="{% url 'sahne:senaryo_listesi' %}" class="btn btn-text mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Senaryolar</a>
 
-<div class="row g-4">
+<div class="row gx-4 gx-xl-5 gy-4">
     <div class="col-lg-8">
         <div class="card">
             <div class="card-body p-4 p-lg-5">
-                <span class="sa-overline">Senaryo · v{{ senaryo.versiyon }}</span>
-                <h1 class="sa-display display-6 mt-2 mb-2">{{ senaryo.baslik }}</h1>
+                <h1 class="sa-display display-6 mb-2">{{ senaryo.baslik }}</h1>
+                <p class="small text-muted mb-2">v{{ senaryo.versiyon }} · {{ senaryo.guncelleme_tarihi|date:"d M Y" }} · {{ senaryo.yukleyen.profil.goruntulenecek_ad|default:"—" }}</p>
                 {% if senaryo.ozet %}<p class="text-muted fst-italic">{{ senaryo.ozet }}</p>{% endif %}
 
-                <div class="d-flex flex-wrap gap-2 mb-3">
-                    {% if senaryo.dosya %}
-                    <a href="{% url 'sahne:senaryo_dosya' senaryo.pk %}" class="btn btn-outline-gold btn-sm"><i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> {{ senaryo.dosya_adi|default:"Dosyayı İndir"|truncatechars:28 }}</a>
-                    {% endif %}
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
                     <a href="{% url 'sahne:senaryo_repliklerim' senaryo.pk %}?sadece=1" class="btn btn-outline-gold btn-sm"><i class="bi bi-person-lines-fill" aria-hidden="true"></i> Repliklerim</a>
-                    <a href="{% url 'sahne:senaryo_surumler' senaryo.pk %}" class="btn btn-ghost btn-sm"><i class="bi bi-clock-history" aria-hidden="true"></i> Sürüm Geçmişi</a>
+                    {% if senaryo.dosya %}
+                    <a href="{% url 'sahne:senaryo_dosya' senaryo.pk %}" class="small sa-dokun"><i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> {{ senaryo.dosya_adi|default:"Dosyayı indir"|truncatechars:28 }}</a>
+                    {% endif %}
+                    <a href="{% url 'sahne:senaryo_surumler' senaryo.pk %}" class="small sa-dokun"><i class="bi bi-clock-history" aria-hidden="true"></i> Sürüm geçmişi</a>
                     {% if yonetmen %}
-                    <a href="{% url 'sahne:senaryo_duzenle' senaryo.pk %}" class="btn btn-ghost btn-sm"><i class="bi bi-pencil" aria-hidden="true"></i> Düzenle</a>
-                    <a href="{% url 'sahne:senaryo_sil' senaryo.pk %}" class="btn btn-ghost btn-sm text-danger"><i class="bi bi-trash" aria-hidden="true"></i> Sil</a>
+                    <a href="{% url 'sahne:senaryo_duzenle' senaryo.pk %}" class="small sa-dokun"><i class="bi bi-pencil" aria-hidden="true"></i> Düzenle</a>
+                    <a href="{% url 'sahne:senaryo_sil' senaryo.pk %}" class="small text-crimson sa-dokun"><i class="bi bi-trash" aria-hidden="true"></i> Sil</a>
                     {% endif %}
                 </div>
 
-                <div class="sa-divider"></div>
-
                 {% if senaryo.icerik %}
-                <h2 class="h5 mb-3"><i class="bi bi-body-text text-gold" aria-hidden="true"></i> Oyun Metni</h2>
+                <h2 class="visually-hidden">Oyun metni</h2>
                 <div class="sa-script-body">{{ senaryo.icerik }}</div>
                 {% else %}
                 <div class="sa-empty py-4">
@@ -40,26 +38,23 @@
         </div>
     </div>
 
-    <div class="col-lg-4">
+    <aside class="col-lg-4" aria-labelledby="karakterlerBaslik">
         <div class="card">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h2 class="h5 mb-0"><i class="bi bi-diagram-3 text-gold" aria-hidden="true"></i> Karakterler</h2>
+                    <h2 id="karakterlerBaslik" class="h5 mb-0">Karakterler</h2>
                     {% if yonetmen %}
-                    <a href="{% url 'sahne:karakter_olustur' %}?senaryo={{ senaryo.pk }}" class="btn btn-ghost btn-sm py-1" aria-label="Karakter ekle"><i class="bi bi-plus" aria-hidden="true"></i></a>
+                    <a href="{% url 'sahne:karakter_olustur' %}?senaryo={{ senaryo.pk }}" class="small sa-dokun"><i class="bi bi-plus" aria-hidden="true"></i> Ekle</a>
                     {% endif %}
                 </div>
                 {% for karakter in senaryo.karakterler.all %}
                 <a href="{% url 'sahne:karakter_detay' karakter.pk %}" class="text-decoration-none d-block">
-                    <div class="sa-satir-kart d-flex align-items-center justify-content-between mb-2 p-2 rounded">
-                        <div class="d-flex align-items-center gap-2">
-                            <span class="sa-avatar" style="width:32px;height:32px;font-size:0.78rem;">{% if karakter.oyuncu %}{{ karakter.oyuncu|bas_harfler }}{% else %}<i class="bi bi-mask" aria-hidden="true"></i>{% endif %}</span>
-                            <div>
-                                <div class="fw-semibold text-white sa-tight">{{ karakter.ad }}</div>
-                                <div class="small text-muted">{% if karakter.oyuncu %}{{ karakter.oyuncu.profil.goruntulenecek_ad }}{% else %}Atanmadı{% endif %}</div>
-                            </div>
+                    <div class="sa-satir-kart d-flex align-items-center gap-2 mb-2 p-2 rounded">
+                        <span class="sa-avatar sa-avatar-sm">{% if karakter.oyuncu %}{{ karakter.oyuncu|bas_harfler }}{% else %}<i class="bi bi-mask" aria-hidden="true"></i>{% endif %}</span>
+                        <div>
+                            <div class="fw-semibold text-white sa-tight">{{ karakter.ad }}</div>
+                            <div class="small text-muted">{% if karakter.oyuncu %}{{ karakter.oyuncu.profil.goruntulenecek_ad }}{% else %}Atanmadı{% endif %}</div>
                         </div>
-                        <i class="bi bi-chevron-right text-muted" aria-hidden="true"></i>
                     </div>
                 </a>
                 {% empty %}
@@ -67,10 +62,6 @@
                 {% endfor %}
             </div>
         </div>
-        <p class="small text-muted mt-3">
-            <i class="bi bi-clock-history" aria-hidden="true"></i> Güncelleme: {{ senaryo.guncelleme_tarihi|date:"d M Y, H:i" }}<br>
-            <i class="bi bi-person" aria-hidden="true"></i> Yükleyen: {{ senaryo.yukleyen.profil.goruntulenecek_ad|default:"—" }}
-        </p>
-    </div>
+    </aside>
 </div>
 {% endblock %}

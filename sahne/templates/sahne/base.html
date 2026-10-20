@@ -184,9 +184,9 @@
 
 {% if ziyaretci %}
 <div class="sa-ziyaretci-bar" role="status">
-    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span><i class="bi bi-eye" aria-hidden="true"></i> <strong>Ziyaretçi modu:</strong> sitenin tamamını gezebilirsiniz, değişiklik yapılamaz.</span>
-        <a href="{% url 'sahne:kayit' %}" class="small fw-semibold">Kendi hesabını oluştur</a>
+    <div class="container d-flex justify-content-between align-items-center gap-2">
+        <span><i class="bi bi-eye" aria-hidden="true"></i> <strong>Ziyaretçi modu</strong> · salt okunur<span class="d-none d-md-inline"> — sitenin tamamını gezebilirsiniz</span></span>
+        <a href="{% url 'sahne:kayit' %}" class="small fw-semibold text-nowrap">Hesap aç</a>
     </div>
 </div>
 {% endif %}
@@ -238,40 +238,8 @@
 </div>
 {% endif %}
 
-<!-- Yaklaşan prova hatırlatma modalı -->
-{% if yaklasan_provalar %}
-<div class="modal fade" id="hatirlatmaModal" tabindex="-1" aria-labelledby="hatirlatmaBaslik" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2 class="modal-title h5" id="hatirlatmaBaslik"><i class="bi bi-bell-fill text-gold" aria-hidden="true"></i> Prova Hatırlatması</h2>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Kapat"></button>
-            </div>
-            <div class="modal-body">
-                <p class="text-muted mb-3">Önümüzdeki günlerde {{ yaklasan_provalar|length }} provanız var. Perdeyi kaçırma!</p>
-                {% for prova in yaklasan_provalar %}
-                <div class="sa-alert-reminder alert d-flex align-items-center gap-3 mb-2">
-                    <div class="sa-date-badge">
-                        <div class="sa-day">{{ prova.tarih|date:"d" }}</div>
-                        <div class="sa-month">{{ prova.tarih|date:"M" }}</div>
-                    </div>
-                    <div class="flex-grow-1">
-                        <div class="fw-bold">{{ prova.baslik }}</div>
-                        <div class="small text-muted"><i class="bi bi-clock" aria-hidden="true"></i> {{ prova.saat|time:"H:i" }}{% if prova.yer %} · <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ prova.yer }}{% endif %}</div>
-                        <div class="small text-crimson fw-semibold" data-prova-baslangic="{{ prova.baslangic|date:'c' }}"></div>
-                    </div>
-                </div>
-                {% endfor %}
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Kapat</button>
-                <a href="{% url 'sahne:prova_listesi' %}" class="btn btn-gold btn-sm">Provalara Git</a>
-            </div>
-        </div>
-    </div>
-</div>
-{{ yaklasan_veri|json_script:"yaklasan-prova-veri" }}
-{% endif %}
+{# Yaklaşan provalar zilde ve panelde; bu veri yalnızca tarayıcı bildirimleri için #}
+{% if yaklasan_provalar %}{{ yaklasan_veri|json_script:"yaklasan-prova-veri" }}{% endif %}
 
 <script src="{% static 'sahne/vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
 <script src="{% static 'sahne/js/main.js' %}"></script>

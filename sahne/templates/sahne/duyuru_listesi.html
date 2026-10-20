@@ -2,12 +2,9 @@
 {% block baslik %}Duyurular{% endblock %}
 
 {% block icerik %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-    <div>
-        <span class="sa-overline">{{ aktif_topluluk.ad }}</span>
-        <h1 class="sa-display display-6 mt-2 mb-0">Duyurular</h1>
-    </div>
-    {% if yonetmen %}<a href="{% url 'sahne:duyuru_olustur' %}" class="btn btn-gold"><i class="bi bi-megaphone" aria-hidden="true"></i> Yeni Duyuru</a>{% endif %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+    <h1 class="sa-display display-6 mb-0">Duyurular</h1>
+    {% if yonetmen %}<a href="{% url 'sahne:duyuru_olustur' %}" class="btn btn-gold"><i class="bi bi-megaphone" aria-hidden="true"></i> Yeni duyuru</a>{% endif %}
 </div>
 
 <div class="row justify-content-center"><div class="col-lg-9">
@@ -17,8 +14,8 @@
         <h2 class="h5 mb-1">{{ duyuru.baslik }}</h2>
         {% if yonetmen %}
         <div class="d-flex gap-2 flex-shrink-0">
-            <a href="{% url 'sahne:duyuru_duzenle' duyuru.pk %}" class="small" aria-label="Duyuruyu düzenle"><i class="bi bi-pencil" aria-hidden="true"></i></a>
-            <a href="{% url 'sahne:duyuru_sil' duyuru.pk %}" class="small text-danger" aria-label="Duyuruyu sil"><i class="bi bi-trash" aria-hidden="true"></i></a>
+            <a href="{% url 'sahne:duyuru_duzenle' duyuru.pk %}" class="small sa-dokun" aria-label="Duyuruyu düzenle"><i class="bi bi-pencil" aria-hidden="true"></i></a>
+            <a href="{% url 'sahne:duyuru_sil' duyuru.pk %}" class="small text-crimson sa-dokun" aria-label="Duyuruyu sil"><i class="bi bi-trash" aria-hidden="true"></i></a>
         </div>
         {% endif %}
     </div>

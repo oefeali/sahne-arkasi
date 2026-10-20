@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-19T23:38:12.046Z",
+  "title": "Design System: Sahne Arkası",
+  "extensions": {
+    "colorMeta": {
+      "brass-footlight": {
+        "role": "primary",
+        "displayName": "Brass Footlight",
+        "canonical": "#c9a24b",
+        "tonalRamp": [
+          "oklch(15.0% 0.115 85.0)",
+          "oklch(26.4% 0.115 85.0)",
+          "oklch(37.9% 0.115 85.0)",
+          "oklch(49.3% 0.115 85.0)",
+          "oklch(60.7% 0.115 85.0)",
+          "oklch(72.1% 0.115 85.0)",
+          "oklch(83.6% 0.115 85.0)",
+          "oklch(95.0% 0.115 85.0)"
+        ]
+      },
+      "brass-glow": {
+        "role": "primary",
+        "displayName": "Brass Glow",
+        "canonical": "#e6cf95",
+        "tonalRamp": [
+          "oklch(15.0% 0.079 88.9)",
+          "oklch(26.4% 0.079 88.9)",
+          "oklch(37.9% 0.079 88.9)",
+          "oklch(49.3% 0.079 88.9)",
+          "oklch(60.7% 0.079 88.9)",
+          "oklch(72.1% 0.079 88.9)",
+          "oklch(83.6% 0.079 88.9)",
+          "oklch(95.0% 0.079 88.9)"
+        ]
+      },
+      "brass-dim": {
+        "role": "primary",
+        "displayName": "Brass Dim",
+        "canonical": "rgba(201, 162, 75, 0.30)",
+        "tonalRamp": [
+          "oklch(15.0% 0.115 85.0)",
+          "oklch(26.4% 0.115 85.0)",
+          "oklch(37.9% 0.115 85.0)",
+          "oklch(49.3% 0.115 85.0)",
+          "oklch(60.7% 0.115 85.0)",
+          "oklch(72.1% 0.115 85.0)",
+          "oklch(83.6% 0.115 85.0)",
+          "oklch(95.0% 0.115 85.0)"
+        ]
+      },
+      "curtain-crimson": {
+        "role": "secondary",
+        "displayName": "Curtain Crimson",
+        "canonical": "#8c1d2c",
+        "tonalRamp": [
+          "oklch(15.0% 0.145 19.2)",
+          "oklch(26.4% 0.145 19.2)",
+          "oklch(37.9% 0.145 19.2)",
+          "oklch(49.3% 0.145 19.2)",
+          "oklch(60.7% 0.145 19.2)",
+          "oklch(72.1% 0.145 19.2)",
+          "oklch(83.6% 0.145 19.2)",
+          "oklch(95.0% 0.145 19.2)"
+        ]
+      },
+      "crimson-bright": {
+        "role": "secondary",
+        "displayName": "Crimson Bright",
+        "canonical": "#b8313f",
+        "tonalRamp": [
+          "oklch(15.0% 0.171 19.9)",
+          "oklch(26.4% 0.171 19.9)",
+          "oklch(37.9% 0.171 19.9)",
+          "oklch(49.3% 0.171 19.9)",
+          "oklch(60.7% 0.171 19.9)",
+          "oklch(72.1% 0.171 19.9)",
+          "oklch(83.6% 0.171 19.9)",
+          "oklch(95.0% 0.171 19.9)"
+        ]
+      },
+      "crimson-text": {
+        "role": "secondary",
+        "displayName": "Crimson Text",
+        "canonical": "#e0646f",
+        "tonalRamp": [
+          "oklch(15.0% 0.155 17.0)",
+          "oklch(26.4% 0.155 17.0)",
+          "oklch(37.9% 0.155 17.0)",
+          "oklch(49.3% 0.155 17.0)",
+          "oklch(60.7% 0.155 17.0)",
+          "oklch(72.1% 0.155 17.0)",
+          "oklch(83.6% 0.155 17.0)",
+          "oklch(95.0% 0.155 17.0)"
+        ]
+      },
+      "cue-green": {
+        "role": "tertiary",
+        "displayName": "Cue Green",
+        "canonical": "#6fbf73",
+        "tonalRamp": [
+          "oklch(15.0% 0.134 145.1)",
+          "oklch(26.4% 0.134 145.1)",
+          "oklch(37.9% 0.134 145.1)",
+          "oklch(49.3% 0.134 145.1)",
+          "oklch(60.7% 0.134 145.1)",
+          "oklch(72.1% 0.134 145.1)",
+          "oklch(83.6% 0.134 145.1)",
+          "oklch(95.0% 0.134 145.1)"
+        ]
+      },
+      "wings-ink": {
+        "role": "neutral",
+        "displayName": "Wings Ink",
+        "canonical": "#0c0a0d",
+        "tonalRamp": [
+          "oklch(15.0% 0.007 314.6)",
+          "oklch(26.4% 0.007 314.6)",
+          "oklch(37.9% 0.007 314.6)",
+          "oklch(49.3% 0.007 314.6)",
+          "oklch(60.7% 0.007 314.6)",
+          "oklch(72.1% 0.007 314.6)",
+          "oklch(83.6% 0.007 314.6)",
+          "oklch(95.0% 0.007 314.6)"
+        ]
+      },
+      "wings-ink-deep": {
+        "role": "neutral",
+        "displayName": "Wings Ink Deep",
+        "canonical": "#110e13",
+        "tonalRamp": [
+          "oklch(15.0% 0.011 311.9)",
+          "oklch(26.4% 0.011 311.9)",
+          "oklch(37.9% 0.011 311.9)",
+          "oklch(49.3% 0.011 311.9)",
+          "oklch(60.7% 0.011 311.9)",
+          "oklch(72.1% 0.011 311.9)",
+          "oklch(83.6% 0.011 311.9)",
+          "oklch(95.0% 0.011 311.9)"
+        ]
+      },
+      "house-surface": {
+        "role": "neutral",
+        "displayName": "House Surface",
+        "canonical": "#16121a",
+        "tonalRamp": [
+          "oklch(15.0% 0.017 307.5)",
+          "oklch(26.4% 0.017 307.5)",
+          "oklch(37.9% 0.017 307.5)",
+          "oklch(49.3% 0.017 307.5)",
+          "oklch(60.7% 0.017 307.5)",
+          "oklch(72.1% 0.017 307.5)",
+          "oklch(83.6% 0.017 307.5)",
+          "oklch(95.0% 0.017 307.5)"
+        ]
+      },
+      "house-surface-raised": {
+        "role": "neutral",
+        "displayName": "House Surface Raised",
+        "canonical": "#1c1722",
+        "tonalRamp": [
+          "oklch(15.0% 0.022 305.3)",
+          "oklch(26.4% 0.022 305.3)",
+          "oklch(37.9% 0.022 305.3)",
+          "oklch(49.3% 0.022 305.3)",
+          "oklch(60.7% 0.022 305.3)",
+          "oklch(72.1% 0.022 305.3)",
+          "oklch(83.6% 0.022 305.3)",
+          "oklch(95.0% 0.022 305.3)"
+        ]
+      },
+      "blackout-ink": {
+        "role": "neutral",
+        "displayName": "Blackout Ink",
+        "canonical": "#08070a",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 301.6)",
+          "oklch(26.4% 0.008 301.6)",
+          "oklch(37.9% 0.008 301.6)",
+          "oklch(49.3% 0.008 301.6)",
+          "oklch(60.7% 0.008 301.6)",
+          "oklch(72.1% 0.008 301.6)",
+          "oklch(83.6% 0.008 301.6)",
+          "oklch(95.0% 0.008 301.6)"
+        ]
+      },
+      "playbill-paper": {
+        "role": "neutral",
+        "displayName": "Playbill Paper",
+        "canonical": "#efe7d6",
+        "tonalRamp": [
+          "oklch(15.0% 0.024 85.8)",
+          "oklch(26.4% 0.024 85.8)",
+          "oklch(37.9% 0.024 85.8)",
+          "oklch(49.3% 0.024 85.8)",
+          "oklch(60.7% 0.024 85.8)",
+          "oklch(72.1% 0.024 85.8)",
+          "oklch(83.6% 0.024 85.8)",
+          "oklch(95.0% 0.024 85.8)"
+        ]
+      },
+      "script-paper": {
+        "role": "neutral",
+        "displayName": "Script Paper",
+        "canonical": "#e3d8c4",
+        "tonalRamp": [
+          "oklch(15.0% 0.029 82.6)",
+          "oklch(26.4% 0.029 82.6)",
+          "oklch(37.9% 0.029 82.6)",
+          "oklch(49.3% 0.029 82.6)",
+          "oklch(60.7% 0.029 82.6)",
+          "oklch(72.1% 0.029 82.6)",
+          "oklch(83.6% 0.029 82.6)",
+          "oklch(95.0% 0.029 82.6)"
+        ]
+      },
+      "programme-muted": {
+        "role": "neutral",
+        "displayName": "Programme Muted",
+        "canonical": "#9c9285",
+        "tonalRamp": [
+          "oklch(15.0% 0.022 74.6)",
+          "oklch(26.4% 0.022 74.6)",
+          "oklch(37.9% 0.022 74.6)",
+          "oklch(49.3% 0.022 74.6)",
+          "oklch(60.7% 0.022 74.6)",
+          "oklch(72.1% 0.022 74.6)",
+          "oklch(83.6% 0.022 74.6)",
+          "oklch(95.0% 0.022 74.6)"
+        ]
+      },
+      "gilt-hairline": {
+        "role": "neutral",
+        "displayName": "Gilt Hairline",
+        "canonical": "rgba(201, 162, 75, 0.22)",
+        "tonalRamp": [
+          "oklch(15.0% 0.115 85.0)",
+          "oklch(26.4% 0.115 85.0)",
+          "oklch(37.9% 0.115 85.0)",
+          "oklch(49.3% 0.115 85.0)",
+          "oklch(60.7% 0.115 85.0)",
+          "oklch(72.1% 0.115 85.0)",
+          "oklch(83.6% 0.115 85.0)",
+          "oklch(95.0% 0.115 85.0)"
+        ]
+      },
+      "paper-hairline": {
+        "role": "neutral",
+        "displayName": "Paper Hairline",
+        "canonical": "rgba(239, 231, 214, 0.08)",
+        "tonalRamp": [
+          "oklch(15.0% 0.024 85.8)",
+          "oklch(26.4% 0.024 85.8)",
+          "oklch(37.9% 0.024 85.8)",
+          "oklch(49.3% 0.024 85.8)",
+          "oklch(60.7% 0.024 85.8)",
+          "oklch(72.1% 0.024 85.8)",
+          "oklch(83.6% 0.024 85.8)",
+          "oklch(95.0% 0.024 85.8)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing-page hero headline only; 4rem at ≥ 1200px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles under an overline; 2.5rem at ≥ 1200px (dashboard greeting 3rem)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings inside a page, usually led by a brass icon."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Interface text, form values, metadata, chat."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Script text and legal pages, max 64ch, brass drop cap."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "All buttons, uppercase."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, chips, badges, column and branch headings, uppercase."
+      },
+      "overline": {
+        "displayName": "Overline",
+        "purpose": "Brass kicker above every page title, uppercase."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ambient-drop",
+        "value": "0 24px 60px -32px rgba(0, 0, 0, 0.9)",
+        "purpose": "Cards and panels at rest."
+      },
+      {
+        "name": "lifted-frame",
+        "value": "0 28px 60px -30px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(201, 162, 75, 0.30)",
+        "purpose": "Hover on interactive cards, with a 3px rise and a brass border."
+      },
+      {
+        "name": "floating-notice",
+        "value": "0 6px 20px rgba(0, 0, 0, 0.5)",
+        "purpose": "Connection indicator pill."
+      },
+      {
+        "name": "mark-glow",
+        "value": "drop-shadow(0 0 8px rgba(201, 162, 75, 0.45))",
+        "purpose": "Logo mark in the header only (filter, not box-shadow)."
+      },
+      {
+        "name": "field-focus-underline",
+        "value": "0 2px 0 0 #c9a24b",
+        "purpose": "Brass underline under a focused input."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-state",
+        "value": "ease 0.18s–0.25s",
+        "purpose": "Colour, border and small transform changes on hover."
+      },
+      {
+        "name": "rise-fill",
+        "value": "transform scaleY 0.28s ease, origin bottom",
+        "purpose": "Outline, ghost and danger buttons fill from the bottom on hover."
+      },
+      {
+        "name": "light-sweep",
+        "value": "transform translateX 0.6s ease",
+        "purpose": "White sweep across the primary button on hover."
+      },
+      {
+        "name": "underline-draw",
+        "value": "transform scaleX 0.22s ease, origin left",
+        "purpose": "Nav link underline."
+      },
+      {
+        "name": "marquee-blink",
+        "value": "1.6s steps(2) infinite",
+        "purpose": "Hero bulb row; disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation/transition duration 0.001ms",
+        "purpose": "Global override under prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs-tight",
+        "value": "350px"
+      },
+      {
+        "name": "xs",
+        "value": "400px"
+      },
+      {
+        "name": "sm",
+        "value": "576px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "xl",
+        "value": "1200px"
+      }
+    ],
+    "shapes": [
+      {
+        "name": "ticket-chamfer",
+        "value": "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)",
+        "purpose": "10px cut on primary button, tree root and step numbers; removed on focus."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button (Perde)",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one solid, ticket-chamfered action per view; a light sweep crosses it on hover.",
+      "html": "<button class=\"ds-btn-primary\">Prova planla</button>",
+      "css": ".ds-btn-primary { font-family: Cinzel, Georgia, serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.78rem; border-radius: 0; padding: 0.7rem 1.5rem; position: relative; overflow: hidden; z-index: 0; cursor: pointer; transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease; background: var(--sa-gold, #c9a24b); color: var(--sa-ink, #08070a); border: 1px solid var(--sa-gold, #c9a24b); box-shadow: inset 0 0 0 1px rgba(12,10,13,0.18); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); } .ds-btn-primary::before { content: \"\"; position: absolute; inset: 0; z-index: -1; background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,0.55) 50%, transparent 80%); transform: translateX(-130%); transition: transform 0.6s ease; } .ds-btn-primary:hover { background: var(--sa-gold-soft, #e6cf95); } .ds-btn-primary:hover::before { transform: translateX(130%); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { clip-path: none; outline: 2px solid var(--sa-gold-soft, #e6cf95); outline-offset: 3px; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action: brass hairline; brass rises from the bottom on hover.",
+      "html": "<button class=\"ds-btn-outline\">Takvim görünümü</button>",
+      "css": ".ds-btn-outline { font-family: Cinzel, Georgia, serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.78rem; border-radius: 0; padding: 0.7rem 1.5rem; position: relative; overflow: hidden; z-index: 0; cursor: pointer; transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease; background: transparent; color: var(--sa-gold, #c9a24b); border: 1px solid var(--sa-gold-dim, rgba(201,162,75,0.30)); } .ds-btn-outline::before { content: \"\"; position: absolute; inset: 0; z-index: -1; background: var(--sa-gold, #c9a24b); transform: scaleY(0); transform-origin: bottom; transition: transform 0.28s ease; } .ds-btn-outline:hover { color: var(--sa-ink, #08070a); border-color: var(--sa-gold, #c9a24b); } .ds-btn-outline:hover::before { transform: scaleY(1); } .ds-btn-outline:active { transform: translateY(1px); } .ds-btn-outline:focus-visible { outline: 2px solid var(--sa-gold-soft, #e6cf95); outline-offset: 3px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Destructive action: crimson text; the curtain rises on hover.",
+      "html": "<button class=\"ds-btn-danger\">Sil</button>",
+      "css": ".ds-btn-danger { font-family: Cinzel, Georgia, serif; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.78rem; border-radius: 0; padding: 0.7rem 1.5rem; position: relative; overflow: hidden; z-index: 0; cursor: pointer; transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease; background: transparent; color: var(--sa-crimson-text, #e0646f); border: 1px solid rgba(184,49,63,0.55); } .ds-btn-danger::before { content: \"\"; position: absolute; inset: 0; z-index: -1; background: var(--sa-crimson, #8c1d2c); transform: scaleY(0); transform-origin: bottom; transition: transform 0.28s ease; } .ds-btn-danger:hover { color: #fff; border-color: var(--sa-crimson-bright, #b8313f); } .ds-btn-danger:hover::before { transform: scaleY(1); } .ds-btn-danger:focus-visible { outline: 2px solid var(--sa-gold-soft, #e6cf95); outline-offset: 3px; }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Brass engraved label over a dark washed field; focus draws a brass underline.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Mekân</span><input class=\"ds-input\" placeholder=\"Stüdyo B\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 0.4rem; max-width: 320px; } .ds-field-label { font-family: Cinzel, Georgia, serif; text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.72rem; font-weight: 600; color: var(--sa-gold, #c9a24b); } .ds-input { font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 1rem; background: rgba(255,255,255,0.025); border: 1px solid var(--sa-line, rgba(201,162,75,0.22)); border-radius: 3px; color: var(--sa-text, #efe7d6); padding: 0.65rem 0.9rem; outline: none; transition: border-color 0.18s ease, box-shadow 0.18s ease; } .ds-input::placeholder { color: var(--sa-text-muted, #9c9285); } .ds-input:hover { border-color: var(--sa-gold-dim, rgba(201,162,75,0.30)); } .ds-input:focus-visible { background: rgba(255,255,255,0.04); border-color: var(--sa-gold, #c9a24b); box-shadow: 0 2px 0 0 var(--sa-gold, #c9a24b); }"
+    },
+    {
+      "name": "Top Navigation",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "Engraved wordmark and muted Cinzel links; a brass underline draws in on hover and holds when active.",
+      "html": "<nav class=\"ds-nav\"><span class=\"ds-nav-brand\">◆ Sahne Arkası</span><a class=\"ds-nav-link ds-nav-active\" href=\"#\">Panel</a><a class=\"ds-nav-link\" href=\"#\">Provalar</a><a class=\"ds-nav-link\" href=\"#\">Senaryolar</a></nav>",
+      "css": ".ds-nav { display: flex; align-items: center; gap: 0.4rem; padding: 0.6rem 1rem; background: rgba(12,10,13,0.9); border-bottom: 1px solid var(--sa-line, rgba(201,162,75,0.22)); } .ds-nav-brand { font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 1.15rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--sa-text, #efe7d6); margin-right: 1rem; } .ds-nav-link { position: relative; font-family: Cinzel, Georgia, serif; text-transform: uppercase; letter-spacing: 0.11em; font-size: 0.74rem; color: var(--sa-text-muted, #9c9285); padding: 0.5rem 0.6rem; text-decoration: none; transition: color 0.18s ease; } .ds-nav-link::after { content: \"\"; position: absolute; left: 0.6rem; right: 0.6rem; bottom: 0.25rem; height: 1px; background: var(--sa-gold, #c9a24b); transform: scaleX(0); transform-origin: left; transition: transform 0.22s ease; } .ds-nav-link:hover { color: var(--sa-text, #efe7d6); } .ds-nav-link:hover::after, .ds-nav-active::after { transform: scaleX(1); } .ds-nav-active { color: var(--sa-gold, #c9a24b); } .ds-nav-link:focus-visible { outline: 2px solid var(--sa-gold, #c9a24b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Engraved filter or tag on a faint brass wash; active chips fill with brass.",
+      "html": "<span class=\"ds-chip-row\"><a class=\"ds-chip ds-chip-active\" href=\"#\">Tümü</a><a class=\"ds-chip\" href=\"#\">Yalnızca benimkiler</a><span class=\"ds-chip ds-chip-soon\">Yakında</span></span>",
+      "css": ".ds-chip-row { display: inline-flex; flex-wrap: wrap; gap: 0.5rem; } .ds-chip { display: inline-flex; align-items: center; gap: 0.35rem; font-family: Cinzel, Georgia, serif; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.66rem; background: rgba(201,162,75,0.07); border: 1px solid var(--sa-line, rgba(201,162,75,0.22)); color: var(--sa-gold-soft, #e6cf95); border-radius: 2px; padding: 0.3rem 0.65rem; text-decoration: none; transition: border-color 0.18s ease, color 0.18s ease; } a.ds-chip:hover { border-color: var(--sa-gold, #c9a24b); color: var(--sa-text, #efe7d6); } .ds-chip-active { background: var(--sa-gold, #c9a24b); color: var(--sa-ink, #08070a); border-color: var(--sa-gold, #c9a24b); } a.ds-chip-active:hover { color: var(--sa-ink, #08070a); } .ds-chip-soon { background: rgba(184,49,63,0.16); border-color: rgba(184,49,63,0.5); } .ds-chip:focus-visible { outline: 2px solid var(--sa-gold, #c9a24b); outline-offset: 2px; }"
+    },
+    {
+      "name": "Framed Panel",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Surface gradient edged with a gilt hairline and registration corners; lifts and turns brass on hover.",
+      "html": "<div class=\"ds-panel\" tabindex=\"0\"><span class=\"ds-overline\">Yaklaşan prova</span><div class=\"ds-stat\">7</div><div class=\"ds-stat-label\">Bu ay</div></div>",
+      "css": ".ds-panel { position: relative; max-width: 260px; padding: 1.3rem 1.4rem; background: linear-gradient(180deg, var(--sa-surface, #16121a), var(--sa-bg-2, #110e13)); border: 1px solid var(--sa-line, rgba(201,162,75,0.22)); border-radius: 3px; color: var(--sa-text, #efe7d6); box-shadow: 0 24px 60px -32px rgba(0,0,0,0.9); transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; } .ds-panel::before, .ds-panel::after { content: \"\"; position: absolute; width: 14px; height: 14px; border: 1px solid var(--sa-gold-dim, rgba(201,162,75,0.30)); pointer-events: none; } .ds-panel::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; } .ds-panel::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; } .ds-panel:hover { transform: translateY(-3px); border-color: var(--sa-gold, #c9a24b); box-shadow: 0 28px 60px -30px rgba(0,0,0,0.9), 0 0 0 1px var(--sa-gold-dim, rgba(201,162,75,0.30)); } .ds-panel:focus-visible { outline: 2px solid var(--sa-gold, #c9a24b); outline-offset: 2px; } .ds-overline { font-family: Cinzel, Georgia, serif; text-transform: uppercase; letter-spacing: 0.34em; font-size: 0.7rem; font-weight: 600; color: var(--sa-gold, #c9a24b); } .ds-stat { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 2.6rem; font-weight: 700; color: var(--sa-gold, #c9a24b); line-height: 1; margin-top: 0.4rem; } .ds-stat-label { font-family: Cinzel, Georgia, serif; color: var(--sa-text-muted, #9c9285); font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.18em; }"
+    },
+    {
+      "name": "Rehearsal Row with Ticket Date Badge",
+      "kind": "custom",
+      "refersTo": "date-badge",
+      "description": "Signature: a ticket stub with a perforated date badge; slides right on hover.",
+      "html": "<a class=\"ds-prova\" href=\"#\"><span class=\"ds-date\"><span class=\"ds-day\">21</span><span class=\"ds-month\">Eki</span></span><span class=\"ds-prova-body\"><span class=\"ds-prova-title\">Fener Bekçisi — mektup sahnesi</span><span class=\"ds-prova-meta\">18:30–20:00 · Stüdyo B</span></span></a>",
+      "css": ".ds-prova { display: flex; gap: 1rem; align-items: stretch; max-width: 460px; text-decoration: none; background: linear-gradient(180deg, var(--sa-surface, #16121a), var(--sa-bg-2, #110e13)); border: 1px solid var(--sa-line, rgba(201,162,75,0.22)); border-radius: 3px; padding: 0.95rem 1.05rem; transition: border-color 0.2s ease, transform 0.2s ease; } .ds-prova:hover { border-color: var(--sa-gold, #c9a24b); transform: translateX(3px); } .ds-prova:focus-visible { outline: 2px solid var(--sa-gold, #c9a24b); outline-offset: 2px; } .ds-date { position: relative; flex: 0 0 auto; width: 66px; display: flex; flex-direction: column; justify-content: center; text-align: center; background: var(--sa-ink, #08070a); border: 1px solid var(--sa-line, rgba(201,162,75,0.22)); border-radius: 2px; padding: 0.45rem 0; } .ds-date::after { content: \"\"; position: absolute; top: 6px; bottom: 6px; right: -1px; width: 2px; background-image: radial-gradient(circle, var(--sa-bg, #0c0a0d) 0 1px, transparent 1.5px); background-size: 2px 7px; } .ds-day { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.75rem; font-weight: 700; color: var(--sa-gold, #c9a24b); line-height: 1; } .ds-month { font-family: Cinzel, Georgia, serif; font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--sa-text-muted, #9c9285); } .ds-prova-body { display: flex; flex-direction: column; justify-content: center; gap: 0.2rem; min-width: 0; } .ds-prova-title { font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; font-weight: 600; color: var(--sa-text, #efe7d6); } .ds-prova-meta { font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 0.85rem; color: var(--sa-text-muted, #9c9285); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Engraved Playbill",
+    "overview": "Every screen is a playbill pulled from an engraver's press and hung in the wings: near-black warm ink, brass lettering cut in capitals, thin gilt frames, and ticket stubs with chamfered corners. The interface is elegant, dramatic and handmade. Ornament is real but small (registration marks, a ◆ divider, a row of marquee bulbs), so the theatre lives in the details while rehearsal planning stays fast to scan.\n\nThe system is dark only (`color-scheme: dark`). The page is a dim house with a warm spotlight falling from above and a faint red glow from the curtain below, laid over a barely visible 26px print grid. Surfaces sit on that ground as framed panels, separated by gilt hairlines and tone rather than by heavy shadows. Brass is the light on this stage: it picks out what to read first and what to act on.\n\nThe look is built on Bootstrap 5 and re-dressed through `--sa-*` custom properties in `sahne/static/sahne/css/style.css`; every font and icon is self-hosted.",
+    "keyCharacteristics": [
+      "Warm near-black ground with spotlight and curtain-glow gradients.",
+      "Brass (#c9a24b) as the single light source; crimson only for urgency, destruction and privacy.",
+      "Four type voices: Cinzel engraves, Cormorant announces, Crimson Pro is read, Inter runs the interface.",
+      "Square cuts everywhere: 0–3px corners, 10px ticket chamfers on the primary action.",
+      "Depth from gilt hairlines over tonal gradients, with one soft ambient shadow."
+    ],
+    "rules": [
+      {
+        "name": "The Footlight Rule",
+        "body": "Brass is light, not paint. It appears as text, hairlines and focus, and as a solid fill only on the primary action, the active chip, avatars and the tree root. One filled brass button per view.",
+        "section": "colors"
+      },
+      {
+        "name": "The Curtain Rule",
+        "body": "Crimson means time pressure, destruction or privacy: soon, overdue, conflicts, delete, private notes. It is never decorative.",
+        "section": "colors"
+      },
+      {
+        "name": "The Contrast Floor Rule",
+        "body": "Crimson text on dark is always Crimson Text (#e0646f); Curtain Crimson and Crimson Bright carry fills and borders, never body text.",
+        "section": "colors"
+      },
+      {
+        "name": "The Four Voices Rule",
+        "body": "Cinzel engraves (labels, buttons, nav, overlines), Cormorant announces (headings and key numbers), Crimson Pro is read (scripts, lines, legal text), Inter runs the interface. A voice never takes another's job.",
+        "section": "typography"
+      },
+      {
+        "name": "The Engraver's Tracking Rule",
+        "body": "Cinzel is always uppercase and tracked between 0.06em and 0.34em. Never set Cinzel in sentence case or in running text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Dotted İ Rule",
+        "body": "Uppercase Cinzel depends on the page language: Turkish \"i\" must become \"İ\" and English \"i\" must become \"I\". Every language version sets its own `lang` attribute, and labels are designed with room for both Turkish and English lengths.",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Before Shadow Rule",
+        "body": "Surfaces are separated by the gilt hairline and their tone first; shadows stay ambient and never stand in for a frame.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** give each view one solid, ticket-chamfered Brass Footlight button and make every other action outline, ghost or text.",
+      "**Do** set every button, label, nav item, chip and overline in Cinzel capitals with 0.1–0.34em tracking.",
+      "**Do** separate surfaces with the 1px Gilt Hairline over the House Surface to Wings Ink Deep gradient before reaching for shadow.",
+      "**Do** use Crimson Text (#e0646f) whenever crimson carries words, and keep crimson to soon, overdue, conflict, destructive and private states.",
+      "**Do** remove the chamfer `clip-path` on focus so the 2px brass outline is never cut.",
+      "**Do** keep tap targets at least 44px and small inputs at 16px text below 768px, and respect safe-area insets.",
+      "**Do** keep motion optional: under `prefers-reduced-motion: reduce` the marquee stops and transitions collapse to near zero.",
+      "**Do** set `lang` for each interface language so uppercase Cinzel renders İ and I correctly, and leave room for both Turkish and English label lengths."
+    ],
+    "donts": [
+      "**Don't** round corners beyond 3px or use pill-shaped buttons, chips or badges.",
+      "**Don't** introduce a light theme, white surfaces or flat grey cards; the system is dark only.",
+      "**Don't** let Bootstrap's info cyan through: Django message toasts currently render `text-bg-info` in cyan, outside this palette.",
+      "**Don't** set paragraphs, form values or chat text in Cinzel or Cormorant.",
+      "**Don't** fill large areas with brass or use crimson as decoration.",
+      "**Don't** add a typeface, icon set or stylesheet that is not self-hosted under `sahne/static/sahne/vendor/`."
+    ]
+  }
+}

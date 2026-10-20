@@ -3,72 +3,33 @@
 {% block baslik %}{{ prova.baslik }}{% endblock %}
 
 {% block icerik %}
-<a href="{% url 'sahne:prova_listesi' %}" class="btn btn-ghost btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Provalar</a>
+<a href="{% url 'sahne:prova_listesi' %}" class="btn btn-text mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Provalar</a>
 
-<div class="row g-4">
+<div class="row gx-4 gx-xl-5 gy-4">
     <div class="col-lg-8">
-        <div class="card">
-            <div class="card-body p-4 p-lg-5">
-                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
-                    <div>
-                        <span class="sa-overline">{% if prova.gecti_mi %}Geçmiş Prova{% else %}Yaklaşan Prova{% endif %}</span>
-                        <h1 class="sa-display display-6 mt-2 mb-0">{{ prova.baslik }}</h1>
-                    </div>
-                    {% if prova.yaklasiyor_mu %}<span class="badge text-bg-danger fs-6">Yakında</span>{% endif %}
-                </div>
-
-                <div class="row g-3 mt-3">
-                    <div class="col-sm-4"><div class="sa-chip w-100 justify-content-center py-2"><i class="bi bi-calendar3" aria-hidden="true"></i> {{ prova.tarih|date:"d F Y" }}</div></div>
-                    <div class="col-sm-4"><div class="sa-chip w-100 justify-content-center py-2"><i class="bi bi-clock" aria-hidden="true"></i> {{ prova.saat|time:"H:i" }}{% if prova.bitis_saati %}–{{ prova.bitis_saati|time:"H:i" }}{% endif %}</div></div>
-                    <div class="col-sm-4"><div class="sa-chip w-100 justify-content-center py-2"><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ prova.yer|default:"Belirtilmedi" }}</div></div>
-                </div>
-
-                {% if not prova.gecti_mi %}
-                <div class="alert sa-alert-reminder mt-3 mb-0">
-                    <i class="bi bi-hourglass-split text-gold" aria-hidden="true"></i>
-                    <span data-prova-baslangic="{{ prova.baslangic|date:'c' }}">Hesaplanıyor...</span>
-                </div>
-                {% endif %}
-
-                {% if prova.aciklama %}
-                <div class="sa-divider"></div>
-                <h2 class="h5 mb-2">Açıklama</h2>
-                <p class="text-muted sa-pre">{{ prova.aciklama }}</p>
-                {% endif %}
-
-                {% if prova.senaryo %}
-                <div class="sa-divider"></div>
-                <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap">
-                    <div>
-                        <span class="sa-overline">Çalışılacak Senaryo</span>
-                        <div class="fw-bold mt-1">{{ prova.senaryo.baslik }} <span class="text-muted small">v{{ prova.senaryo.versiyon }}</span></div>
-                        {% if prova.sahne %}<div class="small text-gold mt-1"><i class="bi bi-bookmark" aria-hidden="true"></i> {{ prova.sahne }}</div>{% endif %}
-                    </div>
-                    <div class="d-flex gap-2">
-                        <a href="{% url 'sahne:senaryo_repliklerim' prova.senaryo.pk %}?sadece=1" class="btn btn-ghost btn-sm">Repliklerim</a>
-                        <a href="{% url 'sahne:senaryo_detay' prova.senaryo.pk %}" class="btn btn-outline-gold btn-sm">Senaryoyu Aç</a>
-                    </div>
-                </div>
-                {% endif %}
-
-                {% if yonetmen %}
-                <div class="sa-divider"></div>
-                <div class="d-flex gap-2">
-                    <a href="{% url 'sahne:prova_duzenle' prova.pk %}" class="btn btn-ghost btn-sm"><i class="bi bi-pencil" aria-hidden="true"></i> Düzenle</a>
-                    <a href="{% url 'sahne:prova_sil' prova.pk %}" class="btn btn-ghost btn-sm text-danger"><i class="bi bi-trash" aria-hidden="true"></i> Sil</a>
-                </div>
-                {% endif %}
+        <header class="mb-4">
+            <h1 class="sa-display display-6 mb-2">{{ prova.baslik }}</h1>
+            <p class="text-muted mb-1">{{ prova.tarih|date:"j F Y, l" }} · {{ prova.saat|time:"H:i" }}{% if prova.bitis_saati %}–{{ prova.bitis_saati|time:"H:i" }}{% endif %} · {{ prova.yer|default:"Yer belirtilmedi" }}</p>
+            {% if prova.gecti_mi %}
+            <p class="small text-muted mb-0">Geçmiş prova</p>
+            {% else %}
+            <p class="small mb-0 {% if prova.yaklasiyor_mu %}text-crimson{% else %}text-gold{% endif %}" data-prova-baslangic="{{ prova.baslangic|date:'c' }}"></p>
+            {% endif %}
+            {% if yonetmen %}
+            <div class="d-flex gap-3 mt-2">
+                <a href="{% url 'sahne:prova_duzenle' prova.pk %}" class="small sa-dokun"><i class="bi bi-pencil" aria-hidden="true"></i> Düzenle</a>
+                <a href="{% url 'sahne:prova_sil' prova.pk %}" class="small text-crimson sa-dokun"><i class="bi bi-trash" aria-hidden="true"></i> Sil</a>
             </div>
-        </div>
+            {% endif %}
+        </header>
 
         {% if katilimci_miyim and not prova.gecti_mi %}
-        <div class="card mt-4">
+        <section class="card mb-4" aria-labelledby="yanitBaslik">
             <div class="card-body p-4">
-                <h2 class="h5 mb-3"><i class="bi bi-hand-index-thumb text-gold" aria-hidden="true"></i> Katılacak mısın?</h2>
-                {% if benim_yoklamam %}<p class="small text-muted">Mevcut yanıtın: <span class="badge {{ benim_yoklamam.durum|durum_rozet }}">{{ benim_yoklamam.get_durum_display }}</span> — istersen değiştirebilirsin.</p>{% endif %}
+                <h2 id="yanitBaslik" class="h5 mb-3">Katılacak mısın?</h2>
                 <form method="post" action="{% url 'sahne:yoklama_ver' prova.pk %}">
                     {% csrf_token %}
-                    <div class="sa-yoklama-secenek" role="radiogroup" aria-label="Katılım durumu">
+                    <div class="sa-yoklama-secenek" role="radiogroup" aria-labelledby="yanitBaslik">
                         {% for secenek in yoklama_formu.durum %}
                         <label class="sa-yoklama-{{ secenek.data.value }}">
                             {{ secenek.tag }}
@@ -77,42 +38,56 @@
                         {% endfor %}
                     </div>
                     <div class="mt-3">{{ yoklama_formu.not_metni }}</div>
-                    <button type="submit" class="btn btn-gold btn-sm mt-3">Yanıtı Kaydet</button>
+                    <button type="submit" class="btn btn-gold btn-sm mt-3">Yanıtı kaydet</button>
                 </form>
             </div>
-        </div>
+        </section>
+        {% endif %}
+
+        {% if prova.aciklama %}
+        <section class="mb-4">
+            <h2 class="h5 mb-2">Açıklama</h2>
+            <p class="text-muted sa-pre mb-0">{{ prova.aciklama }}</p>
+        </section>
+        {% endif %}
+
+        {% if prova.senaryo %}
+        <section class="mb-4">
+            <h2 class="h5 mb-2">Çalışılacak senaryo</h2>
+            <p class="mb-2">{{ prova.senaryo.baslik }} <span class="text-muted small">v{{ prova.senaryo.versiyon }}</span>{% if prova.sahne %} · <span class="text-gold">{{ prova.sahne }}</span>{% endif %}</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'sahne:senaryo_repliklerim' prova.senaryo.pk %}?sadece=1" class="btn btn-outline-gold btn-sm">Repliklerim</a>
+                <a href="{% url 'sahne:senaryo_detay' prova.senaryo.pk %}" class="btn btn-ghost btn-sm">Senaryoyu aç</a>
+            </div>
+        </section>
         {% endif %}
     </div>
 
-    <div class="col-lg-4">
+    <aside class="col-lg-4" aria-labelledby="kadroBaslik">
         <div class="card">
             <div class="card-body">
-                <h2 class="h5 mb-3"><i class="bi bi-people text-gold" aria-hidden="true"></i> Kadro ({{ kadro|length }})</h2>
+                <h2 id="kadroBaslik" class="h5 mb-1">Kadro ({{ kadro|length }})</h2>
                 {% if yonetmen and kadro %}
-                <div class="d-flex flex-wrap gap-1 mb-3" aria-label="Yoklama özeti">
-                    <span class="badge text-bg-success">{{ yoklama_ozeti.evet }} evet</span>
-                    <span class="badge text-bg-warning">{{ yoklama_ozeti.belki }} belki</span>
-                    <span class="badge text-bg-danger">{{ yoklama_ozeti.hayir }} hayır</span>
-                    <span class="badge text-bg-secondary">{{ yoklama_ozeti.bekleyen }} bekleniyor</span>
-                </div>
+                <p class="small text-muted mb-0">{{ yoklama_ozeti.evet }} katılıyor · {{ yoklama_ozeti.belki }} belki · {{ yoklama_ozeti.hayir }} katılamıyor · {{ yoklama_ozeti.bekleyen }} bekleniyor</p>
                 {% endif %}
-                {% for satir in kadro %}
-                <div class="d-flex align-items-center gap-2 mb-2">
-                    <span class="sa-avatar">{{ satir.kisi|bas_harfler }}</span>
-                    <div class="flex-grow-1">
-                        <div class="fw-semibold sa-tight">{{ satir.kisi.profil.goruntulenecek_ad }}</div>
-                        <div class="small text-muted">@{{ satir.kisi.username }}</div>
-                        {% if satir.yoklama.not_metni %}<div class="small text-muted fst-italic">“{{ satir.yoklama.not_metni }}”</div>{% endif %}
-                    </div>
-                    {% if satir.yoklama %}<span class="badge {{ satir.yoklama.durum|durum_rozet }}">{{ satir.yoklama.get_durum_display }}</span>
-                    {% elif yonetmen %}<span class="badge text-bg-secondary">Bekleniyor</span>{% endif %}
-                </div>
-                {% empty %}
-                <p class="text-muted small mb-0">Katılımcı atanmamış.</p>
-                {% endfor %}
+                <ul class="list-unstyled mb-0 mt-3">
+                    {% for satir in kadro %}
+                    <li class="d-flex align-items-center gap-2 mb-2">
+                        <span class="sa-avatar sa-avatar-sm">{{ satir.kisi|bas_harfler }}</span>
+                        <div class="flex-grow-1 sa-min0">
+                            <div class="fw-semibold sa-tight">{{ satir.kisi.profil.goruntulenecek_ad }}</div>
+                            {% if satir.yoklama.not_metni %}<div class="small text-muted fst-italic">“{{ satir.yoklama.not_metni }}”</div>{% endif %}
+                        </div>
+                        {% if satir.yoklama %}<span class="small fw-semibold sa-durum-{{ satir.yoklama.durum }}">{{ satir.yoklama.get_durum_display }}</span>
+                        {% elif yonetmen %}<span class="small text-muted">Bekleniyor</span>{% endif %}
+                    </li>
+                    {% empty %}
+                    <li class="text-muted small">Katılımcı atanmamış.</li>
+                    {% endfor %}
+                </ul>
             </div>
         </div>
-        <p class="small text-muted mt-3"><i class="bi bi-info-circle" aria-hidden="true"></i> Oluşturan: {{ prova.olusturan.profil.goruntulenecek_ad|default:"—" }}</p>
-    </div>
+        <p class="small text-muted mt-3">Oluşturan: {{ prova.olusturan.profil.goruntulenecek_ad|default:"—" }}</p>
+    </aside>
 </div>
 {% endblock %}
