@@ -2,9 +2,9 @@
 {% block baslik %}Repliklerim · {{ senaryo.baslik }}{% endblock %}
 
 {% block icerik %}
-<a href="{% url 'sahne:senaryo_detay' senaryo.pk %}" class="btn btn-ghost btn-sm mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Senaryoya Dön</a>
+<a href="{% url 'sahne:senaryo_detay' senaryo.pk %}" class="btn btn-text mb-3"><i class="bi bi-arrow-left" aria-hidden="true"></i> Senaryoya dön</a>
 
-<span class="sa-overline">Ezber Modu</span>
+<span class="sa-overline">Ezber modu</span>
 <h1 class="sa-display display-6 mt-2 mb-1">Repliklerim</h1>
 <p class="text-muted mb-4">{{ senaryo.baslik }} · v{{ senaryo.versiyon }}</p>
 
@@ -14,9 +14,8 @@
             <div class="card-body p-4">
                 {% if adlar %}
                 <div class="d-flex flex-wrap gap-3 align-items-center mb-4">
-                    <span class="sa-chip"><i class="bi bi-chat-quote" aria-hidden="true"></i> {{ replik_sayisi }} konuşma</span>
-                    <span class="sa-chip"><i class="bi bi-fonts" aria-hidden="true"></i> ~{{ kelime_sayisi }} kelime</span>
-                    <a class="btn btn-sm {% if sadece %}btn-gold{% else %}btn-outline-gold{% endif %} ms-auto"
+                    <span class="small text-muted">{{ replik_sayisi }} konuşma · ~{{ kelime_sayisi }} kelime</span>
+                    <a class="btn btn-sm btn-outline-gold ms-auto"
                        href="?{% if secili %}karakter={{ secili.pk }}&amp;{% endif %}{% if not sadece %}sadece=1{% endif %}">
                         {% if sadece %}<i class="bi bi-eye" aria-hidden="true"></i> Tüm metni göster{% else %}<i class="bi bi-eye-slash" aria-hidden="true"></i> Yalnızca repliklerim{% endif %}
                     </a>
@@ -38,7 +37,7 @@
                 <div class="sa-empty py-4">
                     <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
                     <p class="mt-2 mb-1">Bu oyunda sana atanmış bir karakter yok.</p>
-                    <p class="small mb-0">Sağdan bir karakter seçerek onun repliklerini görebilirsin.</p>
+                    <p class="small mb-0">Listeden bir karakter seçerek onun repliklerini görebilirsin.</p>
                 </div>
                 {% endif %}
             </div>
@@ -48,7 +47,7 @@
     <div class="col-lg-4">
         <div class="card">
             <div class="card-body">
-                <h2 class="h5 mb-3"><i class="bi bi-person-badge text-gold" aria-hidden="true"></i> Karakter seç</h2>
+                <h2 class="h5 mb-3">Karakter seç</h2>
                 <a href="?{% if sadece %}sadece=1{% endif %}" class="d-block sa-satir-kart p-2 rounded mb-2 text-decoration-none{% if not secili %} sa-secili{% endif %}">
                     <span class="fw-semibold text-white">Benim karakterlerim</span>
                 </a>
@@ -58,7 +57,7 @@
                     <span class="small text-muted d-block">{% if karakter.oyuncu %}{{ karakter.oyuncu.profil.goruntulenecek_ad }}{% else %}Atanmadı{% endif %}</span>
                 </a>
                 {% endfor %}
-                <p class="small text-muted mt-3 mb-0"><i class="bi bi-lightbulb" aria-hidden="true"></i> Konuşmacılar, metinde tek başına ve BÜYÜK HARFLE yazılmış satırlardan tanınır.</p>
+                <p class="small text-muted mt-3 mb-0">Konuşmacı adları metinde ayrı satırda ve büyük harfle yazılır.</p>
             </div>
         </div>
     </div>

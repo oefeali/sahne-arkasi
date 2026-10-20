@@ -141,6 +141,29 @@ class TestProvalar:
         assert 'sa-chip' not in govde and 'sa-lejant' in govde and govde.count('btn-gold') == 1
 
 
+class TestSenaryolar:
+    """Senaryo sayfaları: kart başına tek bağlantı, tek belirgin eylem, kısa yardım metinleri."""
+
+    def test_liste_karti_tek_baglanti(self, yonetmen_c, senaryo):
+        govde = ana_icerik(sayfa(yonetmen_c, 'sahne:senaryo_listesi'))
+        assert 'stretched-link' in govde and 'sa-avatar' not in govde and 'sa-chip' not in govde
+        assert '>Oku' not in govde and 'v1.0 · 0 karakter' in govde
+
+    def test_detayda_ikincil_eylemler_metin_baglantisi(self, yonetmen_c, senaryo):
+        govde = ana_icerik(sayfa(yonetmen_c, 'sahne:senaryo_detay', senaryo.pk))
+        for ad in ('sahne:senaryo_surumler', 'sahne:senaryo_duzenle', 'sahne:senaryo_sil'):
+            assert f'href="{reverse(ad, args=[senaryo.pk])}" class="small' in govde
+        assert 'btn-ghost' not in govde and govde.count('btn-outline-gold') == 1
+
+    def test_repliklerim_sayilari_tek_satir(self, yonetmen_c, senaryo):
+        govde = ana_icerik(sayfa(yonetmen_c, 'sahne:senaryo_repliklerim', senaryo.pk))
+        assert 'sa-chip' not in govde and 'Sağdan' not in govde and 'Listeden' in govde
+
+    def test_surumlerde_rozet_ve_uzun_aciklama_yok(self, yonetmen_c, senaryo):
+        govde = ana_icerik(sayfa(yonetmen_c, 'sahne:senaryo_surumler', senaryo.pk))
+        assert '<span class="badge' not in govde and 'anlık görüntüsüdür' not in govde and 'güncel' in govde
+
+
 class TestYaziSesleri:
     """Cinzel büyük harf yalnızca hiyerarşiyi işaretler; ikincil düğme, rozet, etiket, menü ve alt bilgi Inter'dir."""
 

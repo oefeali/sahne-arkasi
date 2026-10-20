@@ -656,6 +656,7 @@ footer.sa-footer {
 .sa-pre { white-space: pre-wrap; }
 .sa-min0 { min-width: 0; }
 .sa-lead { max-width: 60ch; }
+.sa-iki-satir { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sa-auth-satir { min-height: 78vh; }
 .sa-td-tarih { width: 120px; }
 .sa-arama { max-width: 280px; }
