@@ -206,17 +206,20 @@ a { text-decoration: none; color: var(--sa-gold); }
     box-shadow: 0 28px 60px -30px rgba(0,0,0,0.9), 0 0 0 1px var(--sa-gold-dim);
 }
 
-/* İstatistik */
-.sa-stat { display: flex; flex-direction: column; gap: 0.2rem; padding: 1.3rem 1.4rem; }
-.sa-stat .sa-stat-num {
-    font-family: var(--sa-display);
-    font-size: 2.6rem; font-weight: 700; color: var(--sa-gold); line-height: 1;
+/* Panel (GR-05): istatistik kartları yerine tek satırlık özet, sıradaki prova kartı, düz liste */
+.sa-ozet { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+.sa-ozet a { color: var(--sa-text-muted); }
+.sa-ozet a:hover { color: var(--sa-text); }
+.sa-ozet-sayi { font-family: var(--sa-display); font-size: 1.35rem; font-weight: 700; color: var(--sa-gold); margin-right: 0.15rem; }
+.sa-sonraki {
+    background: linear-gradient(180deg, var(--sa-surface), var(--sa-bg-2));
+    border: 1px solid var(--sa-gold-dim); border-radius: var(--sa-radius);
+    padding: 1.1rem 1.25rem; transition: border-color 0.2s ease;
 }
-.sa-stat .sa-stat-label {
-    font-family: var(--sa-engraved);
-    color: var(--sa-text-muted);
-    font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.18em;
-}
+.sa-sonraki:hover { border-color: var(--sa-gold); }
+.sa-liste > * { display: block; padding: 0.9rem 1.05rem; }
+.sa-liste > * + * { border-top: 1px solid var(--sa-line); }
+.sa-liste > a:hover { background: rgba(201, 162, 75, 0.05); }
 
 /* --------------------------------------------------------------------------
    BUTONLAR — afiş/bilet estetiği (hap değil, köşeli). İkincil düğmeler sade
@@ -329,7 +332,7 @@ a { text-decoration: none; color: var(--sa-gold); }
     .btn-close { min-width: 44px; min-height: 44px; }   /* simge ortalı arka plan: kutu büyür, simge aynı */
     .btn, .sa-navbar .nav-link { min-height: 44px; }
     .sa-navbar .nav-link { padding-top: 0.85rem; padding-bottom: 0.85rem; }
-    .sa-footer a, .sa-ziyaretci-bar a { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; }
+    .sa-footer a, .sa-ziyaretci-bar a, .sa-dokun { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; }
 }
 .form-control:focus, .form-select:focus {
     background-color: rgba(255,255,255,0.04);
@@ -844,7 +847,6 @@ footer.sa-footer a { display: inline-block; padding: 0.55rem 0.15rem; }
 
 /* Dar ekran: okunaklı yazı boyutu ve rahat dokunma hedefleri */
 @media (max-width: 575.98px) {
-    .sa-stat-label { font-size: 0.72rem; }
     .btn-sm { min-height: 2.35rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
     .btn-gold.btn-sm { font-size: 0.72rem; }
     .sa-btn-mini { min-height: 2.2rem; padding: 0.3rem 0.7rem; }

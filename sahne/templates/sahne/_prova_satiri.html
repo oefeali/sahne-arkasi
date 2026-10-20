@@ -1,0 +1,14 @@
+{# Prova satırı (panel ve Provalar): tarih, başlık, saat · yer; kadro, yanıtlar ve geri sayım prova sayfasında #}
+<a href="{% url 'sahne:prova_detay' prova.pk %}" class="d-block text-decoration-none mb-2">
+    <div class="sa-prova-row{% if prova.yaklasiyor_mu %} sa-soon{% endif %}">
+        <div class="sa-date-badge">
+            <div class="sa-day">{{ prova.tarih|date:"d" }}</div>
+            <div class="sa-month">{{ prova.tarih|date:"M" }}</div>
+        </div>
+        <div class="flex-grow-1 sa-min0">
+            <div class="fw-semibold text-white">{{ prova.baslik }}{% if prova.yaklasiyor_mu %}<span class="visually-hidden"> (yakında)</span>{% endif %}</div>
+            <div class="small text-muted">{{ prova.saat|time:"H:i" }}{% if prova.bitis_saati %}–{{ prova.bitis_saati|time:"H:i" }}{% endif %}{% if prova.yer %} · {{ prova.yer }}{% endif %}{% if prova.sahne %} · {{ prova.sahne }}{% endif %}{% if kisi_goster %} · {{ prova.katilimcilar.all|length }} kişi{% endif %}</div>
+            {% if yanit_goster and not yonetmen and not prova.benim_yoklamam %}<div class="small text-gold fw-semibold mt-1">Yanıt bekliyor</div>{% endif %}
+        </div>
+    </div>
+</a>

@@ -43,6 +43,63 @@ class TestHatirlatmaBirKez:
         assert 'id="yaklasan-prova-veri"' in sayfa(oyuncu_c, 'sahne:dashboard')
 
 
+def prova_ekle(prova, gun, baslik):
+    """Aynı kadroyla, `gun` gün sonra başka bir prova."""
+    from datetime import timedelta
+
+    from sahne.models import Prova
+
+    yeni = Prova.objects.create(
+        topluluk=prova.topluluk, baslik=baslik, tarih=prova.tarih + timedelta(days=gun),
+        saat=prova.saat, yer='Stüdyo', olusturan=prova.olusturan,
+    )
+    yeni.katilimcilar.set(prova.katilimcilar.all())
+    return yeni
+
+
+class TestPanel:
+    """Panel: tek pirinç düğme, istatistik kartları yerine özet satırı, sıradaki prova tek kartta."""
+
+    def test_yonetmenin_tek_pirinc_dugmesi(self, yonetmen_c, prova):
+        govde = ana_icerik(sayfa(yonetmen_c, 'sahne:dashboard'))
+        assert govde.count('btn-gold') == 1 and reverse('sahne:prova_olustur') in govde
+
+    def test_bos_panelde_de_tek_pirinc_dugme(self, yonetmen_c):
+        assert ana_icerik(sayfa(yonetmen_c, 'sahne:dashboard')).count('btn-gold') == 1
+
+    def test_olusturma_eylemleri_kullanici_menusunde(self, yonetmen_c, prova):
+        html = sayfa(yonetmen_c, 'sahne:dashboard')
+        for ad in ('sahne:senaryo_olustur', 'sahne:duyuru_olustur', 'sahne:gorev_olustur'):
+            assert reverse(ad) in html and reverse(ad) not in ana_icerik(html)
+
+    def test_istatistik_kartlari_yerine_ozet_satiri(self, yonetmen_c, prova):
+        html = sayfa(yonetmen_c, 'sahne:dashboard')
+        assert 'sa-stat' not in html
+        ozet = html.split('aria-label="Topluluk özeti"', 1)[1].split('</nav>', 1)[0]
+        for ad in ('sahne:senaryo_listesi', 'sahne:karakter_agaci', 'sahne:topluluk_ayarlar'):
+            assert f'href="{reverse(ad)}"' in ozet
+        # Yaklaşan provaların sayısı bir kez: listenin altındaki bağlantıda
+        assert f'href="{reverse("sahne:prova_listesi")}" class="btn btn-text mt-1">Tüm provalar (1)' in html
+
+    def test_hatirlatma_kutusu_yok_tek_geri_sayim(self, oyuncu_c, prova):
+        prova_ekle(prova, 1, 'İkinci prova')
+        govde = ana_icerik(sayfa(oyuncu_c, 'sahne:dashboard'))
+        assert 'sa-alert-reminder' not in govde and 'sa-alert-bilgi' not in govde
+        assert govde.count('data-prova-baslangic') == 1 and 'Sıradaki prova' in govde
+
+    def test_oyuncuya_yalnizca_yanitsiz_provada_isaret(self, oyuncu_c, oyuncu, prova):
+        from sahne.models import Yoklama
+
+        yanitli = prova_ekle(prova, 1, 'Yanıtlı prova')
+        Yoklama.objects.create(prova=yanitli, kullanici=oyuncu, durum=Yoklama.EVET)
+        prova_ekle(prova, 2, 'Yanıtsız prova')
+        govde = ana_icerik(sayfa(oyuncu_c, 'sahne:dashboard'))
+        assert 'Yanıt ver' in govde                          # sıradaki (yanıtsız) prova kartı
+        assert govde.count('Yanıt bekliyor') == 1            # yalnızca yanıtsız satır
+        assert '2 yanıt bekleniyor' in govde                 # bölüm başlığındaki sayı
+        assert '<span class="badge' not in govde
+
+
 class TestYaziSesleri:
     """Cinzel büyük harf yalnızca hiyerarşiyi işaretler; ikincil düğme, rozet, etiket, menü ve alt bilgi Inter'dir."""
 
