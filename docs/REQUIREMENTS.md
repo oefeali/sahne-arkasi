@@ -8,6 +8,7 @@ milestone. Status values: `pending` · `in-progress` · `complete`.
 | [GR-01](#gr-01--scene-based-rehearsal-call) | Scene-based rehearsal call | in-progress |
 | [GR-02](#gr-02--troupe-group-chat) | Troupe group chat | in-progress |
 | [GR-03](#gr-03--installable-mobile-app) | Installable mobile app | in-progress |
+| [GR-05](#gr-05--a-calmer-interface) | A calmer interface | pending |
 
 ---
 
@@ -231,3 +232,85 @@ phones**. We'll know we're right when **the browser's installability check passe
 | iPhone has no install prompt | High | Fewer installs on iOS | Visible "Share → Add to Home Screen" hint on iPhone |
 | Bottom bar covers page content or the iPhone home indicator | Medium | Buttons unreachable | Body padding = bar height + `env(safe-area-inset-bottom)`; browser check at 375 px |
 | Two menus (top + bottom) confuse screen-reader users | Low | Accessibility | Distinct `aria-label`s; bottom bar hidden on wide screens, so only one is present at a time |
+
+---
+
+## GR-05 — A calmer interface
+
+**Özet (TR):** Tema (koyu afiş, Cinzel oyma başlıklar, Cormorant, pirinç vurgular) ve tüm özellikler kalır; ama her sayfa önce tek
+bir şey söyler. Aynı bilgi bir ekranda bir kez görünür, ayrıntı detay sayfasındadır; görünüm başına tek pirinç düğme olur, diğer
+eylemler sessizleşir; rozet ve geri sayım kalabalığı azalır; Cinzel büyük harf yalnızca hiyerarşiyi işaretler, akan metinde kullanılmaz.
+
+### Problem
+The maintainer likes the look but finds every page "a bit too much information, it tires the eyes". A browser inventory of every page
+(375 px and 1280 px, director, actor and guest, 2026-10-20) confirms it: the panel shows the next rehearsals four times (a modal on
+the first visit that covers the whole phone screen, a red reminder box, the bell and the list) plus a fifth time as a stat tile; four
+stat tiles look clickable but are not; list rows carry badges (*YAKINDA*, *KATILIYORUM*, *YANIT BEKLENİYOR*) and a live countdown each;
+buttons, badges, chips, form labels, nav links and the footer are all in letter-spaced Cinzel capitals, including content such as
+rehearsal titles and venues; secondary actions look like primary ones (five equal buttons on a script, four controls on every task
+card, fifteen *KAYDET* buttons on the members page).
+
+### Evidence
+- Request from the maintainer (2026-10-20): "Genel arayüz tasarımını, temayı seviyorum ama her sayfada biraz fazla bilgi var, göz
+  yoruyor; biraz daha basitleştirmek lazım ama özelliklerden olmak istemiyorum."
+- Measured on the demo panel at 375 px: director — 23 visible text elements in Cinzel capitals, 5 countdowns, 6 buttons, page 2706 px
+  tall; actor — 19 capitals elements, 6 badges, and the two badges on a rehearsal row push the page 9 px wider than the screen.
+- Found during the inventory: a multi-line `{# … #}` comment is printed as visible text on the rehearsal form (live site), and the
+  *İptal* button breaks into "İPTA L" at 375 px.
+- Assumption — needs validation with real troupe members (none yet): fewer repeats and badges make the panel faster to read.
+
+### Users
+- **Primary:** directors and actors on phones and laptops (equal priority, PRODUCT.md), and demo visitors judging the product in minutes.
+- **Not for:** a new visual identity — the Playbill system in DESIGN.md stays; this is a refinement, not a redesign.
+
+### Hypothesis
+We believe **showing each fact once, one primary action per view and capitals only for hierarchy** will **make every page calmer
+and quicker to scan without removing a feature** for **directors and actors**. We'll know we're right when **the maintainer signs off
+the before/after screenshots and every feature is still reachable in at most one extra tap**.
+
+### Success metrics
+| Metric | Target | How measured |
+|---|---|---|
+| Places the next rehearsals appear on the panel | 1 on the page (+ the bell) | Template test and browser check |
+| Cinzel-capitals text elements on the panel (375 px, director) | ≤ 8 (from 23) | Browser script counting computed `font-family`/`text-transform` |
+| Filled brass buttons per view | ≤ 1 | Template tests on the main pages |
+| Features removed | 0 — each hidden element has a named new place | Plan table "Where it lives now"; existing tests stay green |
+| Horizontal overflow at 375 px | 0 px on every page | Browser check (`scrollWidth`) |
+| Lighthouse mobile accessibility / best practices on `/` and `/panel/` | 100 / 100 | chrome-devtools `lighthouse_audit` |
+
+### Scope
+**MVP**
+- Reminders once: no login modal; the panel shows one "next rehearsal" card with the countdown; the bell keeps the full list;
+  browser and push notifications are unchanged.
+- One brass button per view; other actions become quiet text/ghost buttons or move into existing menus or a native `<details>`.
+- Cinzel capitals only for the wordmark, page overlines, the primary button, table/calendar heads and the ticket date badge; the
+  rest of the interface uses Inter in sentence case. DESIGN.md is updated to match.
+- Fewer badges: one signal per state (soon = crimson rule; countdown only for the next rehearsal and on the rehearsal page; an RSVP
+  marker only where the actor must answer).
+- Shorter helper texts, fewer dividers and nested cards, a calmer type scale; the guest banner fits one line on phones.
+- Fix the visible template comment and the wrapped *İptal* button.
+
+**Out of scope**
+- New features, view or query changes beyond what a template needs, the English UI.
+- Changing the palette, fonts, the dark-only rule or the bottom tab bar.
+
+### Delivery milestones
+| # | Milestone | Outcome | Status | Plan |
+|---|---|---|---|---|
+| 1 | Calmer pages | Every page simplified, features intact, before/after screenshots signed off | pending | [Sadelik](plans/sadelik.plan.md) |
+
+### Open questions
+- [ ] Should a reminder still pop up when a rehearsal starts within 24 hours? Default: no — the bell badge, the panel card and
+  phone notifications cover it.
+- [ ] Do actors want to see their own answer on every list row, or only the rows still waiting for an answer? Default: only waiting rows.
+
+### Risks
+| Risk | Likelihood | Impact | Mitigation |
+|---|---|---|---|
+| A feature becomes hard to find | Medium | Users think it was removed | Every hidden element gets a named place in the plan; at most one extra tap; tests check the links are still rendered |
+| Content inside a closed `<details>` hides a form error | Low | User can't see why saving failed | The server opens the disclosure when a field inside has an error or a value |
+| Less Cinzel weakens the Playbill identity | Medium | Generic look | Cinzel stays on the wordmark, overlines, primary button and heads; brass, Cormorant, chamfers and the ticket badge stay |
+| Merge conflict with the open GR-04 PR (#9) in this table | High | Small manual merge | GR-04 is left free; the conflict is one table row |
+
+---
+*GR-05 status: requirement drafted from the maintainer's request on 2026-10-20; waiting for plan approval.*
