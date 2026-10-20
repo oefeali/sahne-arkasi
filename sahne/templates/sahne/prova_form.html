@@ -29,8 +29,8 @@
 
                     {% include 'sahne/_form_alani.html' with alan=form.senaryo %}
 
-                    {# Sahne (GR-01): seçenekleri JS senaryodan doldurur ve kadroyu önerir. Kayıtlı sahne sunucuda da
-                       seçenek olarak yazılır; böylece JS olmadan kaydetmek onu silmez. #}
+                    {% comment %}Sahne (GR-01): seçenekleri JS senaryodan doldurur ve kadroyu önerir. Kayıtlı sahne sunucuda da
+                       seçenek olarak yazılır; böylece JS olmadan kaydetmek onu silmez.{% endcomment %}
                     <div class="mb-3{% if not form.sahne.value and not form.sahne.errors %} d-none{% endif %}" id="sahneKutu">
                         <label for="sahneSec" class="form-label">Sahne <span class="text-muted small">— kadroyu öner</span></label>
                         <select id="sahneSec" name="{{ form.sahne.html_name }}" class="form-select" data-secili="{{ form.sahne.value|default:'' }}">
