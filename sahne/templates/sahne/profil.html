@@ -3,10 +3,7 @@
 {% block baslik %}Profilim{% endblock %}
 
 {% block icerik %}
-<div class="mb-4">
-    <span class="sa-overline">Hesap</span>
-    <h1 class="sa-display display-6 mt-2 mb-0">Profilim</h1>
-</div>
+<h1 class="sa-display display-6 mb-4">Profilim</h1>
 
 <div class="row g-4">
     <div class="col-lg-7">
@@ -30,33 +27,29 @@
     <div class="col-lg-5">
         <div class="card mb-4">
             <div class="card-body p-4">
-                <h2 class="h5 mb-2"><i class="bi bi-calendar-check text-gold" aria-hidden="true"></i> Takvim aboneliği</h2>
-                <p class="small text-muted">Provalarını Google, Apple veya Outlook takvimine “URL ile takvim ekle” diyerek abone et. Bu adres <strong>gizlidir</strong>; başkalarıyla paylaşma.</p>
+                <h2 class="h5 mb-2">Takvim aboneliği</h2>
+                <p class="small text-muted">Google, Apple ya da Outlook takviminde “URL ile takvim ekle” deyip bu adresi yapıştır. Adres <strong>gizlidir</strong>; paylaşma.</p>
                 <div class="input-group input-group-sm mb-2">
                     <input type="text" class="form-control" value="{{ ical_adresi }}" readonly id="icalAdresi" aria-label="Takvim abonelik adresi">
                     <button type="button" class="btn btn-outline-gold" data-kopyala="#icalAdresi">Kopyala</button>
                 </div>
                 <form method="post" action="{% url 'sahne:takvim_anahtari_yenile' %}" data-onay="Bağlantı yenilensin mi? Eski adresle abone olan takvimler çalışmayı bırakır.">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-ghost btn-sm"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Bağlantıyı yenile</button>
+                    <button type="submit" class="btn btn-text"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Bağlantıyı yenile</button>
                 </form>
             </div>
         </div>
 
-        <div class="card mb-4">
+        <section class="card" aria-labelledby="hesapBaslik">
             <div class="card-body p-4">
-                <h2 class="h5 mb-2"><i class="bi bi-shield-lock text-gold" aria-hidden="true"></i> Güvenlik</h2>
-                <a href="{% url 'sahne:parola_degistir' %}" class="btn btn-outline-gold btn-sm">Parolamı değiştir</a>
+                <h2 id="hesapBaslik" class="h5 mb-2">Hesap</h2>
+                <div class="d-flex flex-column align-items-start">
+                    <a href="{% url 'sahne:parola_degistir' %}" class="sa-dokun">Parolamı değiştir</a>
+                    <a href="{% url 'sahne:hesap_sil' %}" class="text-crimson sa-dokun">Hesabımı sil</a>
+                </div>
+                <p class="small text-muted mt-2 mb-0">Silme, hesabını ve kişisel verilerini kalıcı olarak kaldırır (KVKK).</p>
             </div>
-        </div>
-
-        <div class="card">
-            <div class="card-body p-4">
-                <h2 class="h5 mb-2 text-crimson"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> Hesabı sil</h2>
-                <p class="small text-muted">Hesabını ve kişisel verilerini kalıcı olarak silebilirsin (KVKK).</p>
-                <a href="{% url 'sahne:hesap_sil' %}" class="btn btn-crimson btn-sm">Hesabımı sil</a>
-            </div>
-        </div>
+        </section>
     </div>
 </div>
 {% endblock %}

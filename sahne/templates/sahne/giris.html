@@ -11,13 +11,11 @@
             <a href="{% url 'sahne:anasayfa' %}" class="navbar-brand justify-content-center fs-3">
                 <img src="{% static 'sahne/img/logo.svg' %}" alt="" width="36" height="36" class="sa-mark"> SAHNE ARKASI
             </a>
-            <p class="sa-overline mt-2">Kulise Giriş</p>
         </div>
 
         <div class="card">
             <div class="card-body p-4 p-lg-5">
-                <h1 class="h3 mb-1">Tekrar hoş geldin</h1>
-                <p class="text-muted mb-4">Sahne seni bekliyor. Devam etmek için giriş yap.</p>
+                <h1 class="h3 mb-4">Tekrar hoş geldin</h1>
 
                 {% if form.non_field_errors %}
                 <div class="alert alert-danger py-2" role="alert">
@@ -51,7 +49,7 @@
                     <p class="small text-muted text-center mt-2 mb-0">Hesap açmadan sitenin tamamını gez. Değişiklik yapılamaz.</p>
                 </form>
                 {% endif %}
-                <div class="sa-divider"></div>
+                <div class="border-top my-4"></div>
                 <p class="text-center text-muted mb-0">
                     Henüz ekipte değil misin?
                     <a href="{% url 'sahne:kayit' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="text-gold fw-semibold">Hesap oluştur</a>

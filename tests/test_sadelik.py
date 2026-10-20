@@ -226,6 +226,38 @@ class TestGorevler:
         assert 'name="durum"' in kart and reverse('sahne:gorev_duzenle', args=[gorev.pk]) not in kart
 
 
+class TestDigerSayfalar:
+    """Başlığı tekrarlayan üst etiketler, ayrı ayrı kartlar ve çift düğmeler yok."""
+
+    @pytest.mark.parametrize('ad', [
+        'sahne:prova_listesi', 'sahne:senaryo_listesi', 'sahne:karakter_agaci', 'sahne:gorev_panosu',
+        'sahne:duyuru_listesi', 'sahne:sohbet', 'sahne:profil', 'sahne:topluluk_ayarlar',
+    ])
+    def test_sayfa_basligi_ust_etiketsiz(self, yonetmen_c, ad):
+        assert 'sa-overline' not in ana_icerik(sayfa(yonetmen_c, ad))
+
+    def test_profilde_hesap_islemleri_tek_kartta(self, oyuncu_c):
+        govde = ana_icerik(sayfa(oyuncu_c, 'sahne:profil'))
+        hesap = govde.split('id="hesapBaslik"', 1)[1].split('</section>', 1)[0]
+        assert reverse('sahne:parola_degistir') in hesap and reverse('sahne:hesap_sil') in hesap
+        assert 'Güvenlik' not in govde
+
+    def test_toplulukta_duzenleme_ve_ayrilma_acilir_bolumde(self, yonetmen_c):
+        govde = ana_icerik(sayfa(yonetmen_c, 'sahne:topluluk_ayarlar'))
+        assert govde.count('<details class="sa-daha') == 2
+        ayril = govde.split('Topluluktan ayrıl</summary>', 1)[1].split('</details>', 1)[0]
+        assert reverse('sahne:topluluk_ayril') in ayril
+        assert 'class="sa-kod"' in govde                     # davet kodu açıkta kalır
+
+    def test_anasayfa_girisi_yalniz_ust_cubukta(self, client, db):
+        assert client.get(reverse('sahne:anasayfa')).content.decode().count(f'href="{reverse("sahne:giris")}"') == 1
+
+    @pytest.mark.parametrize('ad', ['sahne:giris', 'sahne:kayit'])
+    def test_giris_kayit_sade(self, client, db, ad):
+        govde = ana_icerik(sayfa(client, ad))
+        assert 'sa-overline' not in govde and 'sa-divider' not in govde
+
+
 class TestYaziSesleri:
     """Cinzel büyük harf yalnızca hiyerarşiyi işaretler; ikincil düğme, rozet, etiket, menü ve alt bilgi Inter'dir."""
 
