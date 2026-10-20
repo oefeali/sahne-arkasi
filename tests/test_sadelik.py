@@ -283,6 +283,16 @@ class TestYaziSesleri:
         aralik = re.search(r'letter-spacing:\s*([\d.]+)em', kural('.sa-overline')).group(1)
         assert float(aralik) <= 0.22
 
+    def test_telefonda_sessiz_eylemler_de_44px(self):
+        # Metin düğmeleri, metin bağlantıları, ajanda provaları, ağaç başlıkları ve sohbetteki sil simgesi
+        blok = CSS.split('/* Dokunma hedefleri ≥ 44 px */', 1)[1].split('\n}', 1)[0]
+        for secici in ('.sa-dokun', '.sa-satir-kart', '.sa-tree-root', '.sa-dal-baslik', '.sa-mesaj-sil'):
+            assert secici in blok
+        dar = CSS.split('@media (max-width: 575.98px) {\n    .btn-sm', 1)[1].split('\n}', 1)[0]
+        assert '.btn-text { min-height: 44px' in dar
+        ajanda = CSS.split('/* Takvim: mobil ajanda görünümü', 1)[1].split('\n}', 1)[0]
+        assert 'min-height: 44px' in ajanda.split('.sa-cal-event {', 1)[1].split('}', 1)[0]
+
     def test_genis_ekran_menusunde_simge_yok(self):
         blok = CSS.split('/* Geniş ekran menüsü: yalnızca yazı */', 1)[1].split('\n}', 1)[0]
         assert '@media (min-width: 1200px)' in blok and '.sa-navbar .nav-link .bi' in blok and 'display: none' in blok

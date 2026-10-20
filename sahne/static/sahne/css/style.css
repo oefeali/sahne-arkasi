@@ -333,6 +333,10 @@ a { text-decoration: none; color: var(--sa-gold); }
     .btn, .sa-navbar .nav-link { min-height: 44px; }
     .sa-navbar .nav-link { padding-top: 0.85rem; padding-bottom: 0.85rem; }
     .sa-footer a, .sa-ziyaretci-bar a, .sa-dokun { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; }
+    .sa-dokun { min-width: 44px; justify-content: center; }
+    .sa-satir-kart, .sa-tree-root, .sa-dal-baslik { min-height: 44px; }
+    /* Sohbetteki sil simgesi: dokunma alanı 44 px, satır yüksekliği aynı kalır */
+    .sa-mesaj-sil { min-width: 44px; min-height: 44px; margin: -13px -10px -13px 0; justify-content: center; }
 }
 .form-control:focus, .form-select:focus {
     background-color: rgba(255,255,255,0.04);
@@ -736,7 +740,7 @@ a.sa-chip-aktif:hover { color: var(--sa-ink); }
     .sa-cal-cell.sa-other { display: none; }
     .sa-cal-daynum { font-family: var(--sa-engraved); font-size: 0.78rem; letter-spacing: 0.08em; color: var(--sa-gold); }
     .sa-cal-gunadi { display: inline; color: var(--sa-text-muted); }
-    .sa-cal-event { white-space: normal; font-size: 0.9rem; padding: 0.45rem 0.6rem; }
+    .sa-cal-event { white-space: normal; font-size: 0.9rem; padding: 0.45rem 0.6rem; min-height: 44px; display: flex; align-items: center; }
 }
 
 /* Ziyaretçi modu şeridi */
@@ -878,7 +882,7 @@ footer.sa-footer a { display: inline-block; padding: 0.55rem 0.15rem; }
     .btn-gold.btn-sm { font-size: 0.72rem; }
     .sa-btn-mini { min-height: 2.2rem; padding: 0.3rem 0.7rem; }
     .sa-date-badge .sa-month { font-size: 0.68rem; }
-    .btn-text { min-height: 2.35rem; }
+    .btn-text { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
     /* onay kutusu/radyo listelerinde satırın tamamı dokunulabilir olsun */
     .form-check { min-height: 2.4rem; padding-top: 0.35rem; padding-bottom: 0.35rem; display: flex; align-items: center; gap: 0.6rem; padding-left: 0; }
     .form-check .form-check-input { float: none; margin: 0; flex: 0 0 auto; width: 1.15rem; height: 1.15rem; }
