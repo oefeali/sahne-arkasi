@@ -813,6 +813,20 @@ details.sa-dal:not([open]) > summary::after { transform: rotate(-90deg); }
     border-radius: var(--sa-radius); padding: 0.7rem 0.8rem; margin-bottom: 0.6rem;
 }
 .sa-gorev-gecikti { border-left-color: var(--sa-crimson-bright); }
+/* Görev kartı (GR-05): meta bilgisi tek satır, ayraç nokta; ikincil eylemler "⋯" menüsünde (<details>, JS'siz) */
+.sa-meta { display: flex; flex-wrap: wrap; gap: 0 0.4rem; }
+.sa-meta > * + *::before { content: "·"; margin-right: 0.4rem; }
+.sa-eylemler { position: relative; }
+.sa-eylemler > summary { list-style: none; min-width: 44px; padding-left: 0.6rem; padding-right: 0.6rem; }
+.sa-eylemler > summary::-webkit-details-marker { display: none; }
+.sa-eylemler-menu { right: 0; left: auto; top: calc(100% + 0.25rem); min-width: 14rem; }
+.sa-eylemler-menu .dropdown-item.text-crimson { color: var(--sa-crimson-text); }
+/* Süzgeç çipleri: geniş ekranda sarılır, telefonda tek sıra yana kayar */
+.sa-filtre { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+@media (max-width: 767.98px) {
+    .sa-filtre { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.25rem; scrollbar-width: thin; }
+    .sa-filtre .sa-chip { flex: 0 0 auto; white-space: nowrap; min-height: 44px; }
+}
 .sa-btn-mini { padding: 0.25rem 0.55rem; font-size: 0.8rem; }
 
 /* Sürüm diff: satır numaraları, katlanmış bölümler, kelime vurgusu */

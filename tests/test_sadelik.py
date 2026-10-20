@@ -164,6 +164,68 @@ class TestSenaryolar:
         assert '<span class="badge' not in govde and 'anlık görüntüsüdür' not in govde and 'güncel' in govde
 
 
+class TestKarakterler:
+    """Karakter ağacı ve sayfası: açıklama paragrafı, sıfır not çipleri ve hep açık form yok."""
+
+    def test_agacta_tek_dugme_ve_sifir_not_cipi_yok(self, oyuncu_c, karakter):
+        govde = ana_icerik(sayfa(oyuncu_c, 'sahne:karakter_agaci'))
+        assert 'kümelerine' not in govde and 'id="dallariDegistir"' in govde and 'dallariAc' not in govde
+        assert 'sa-chip' not in govde and ' not<' not in govde
+
+    def test_agacta_not_sayisi_yalniz_varsa(self, oyuncu_c, oyuncu, karakter):
+        from sahne.models import KarakterNotu
+
+        KarakterNotu.objects.create(karakter=karakter, yazar=oyuncu, icerik='Motivasyon', paylasimli=True)
+        assert '1 not' in ana_icerik(sayfa(oyuncu_c, 'sahne:karakter_agaci'))
+
+    def test_betik_tek_dugmeyle_daraltir_acar(self):
+        js = (Path(settings.BASE_DIR) / 'sahne' / 'static' / 'sahne' / 'js' / 'main.js').read_text(encoding='utf-8')
+        assert "getElementById('dallariDegistir')" in js and 'dallariAc' not in js
+
+    def test_not_formu_acilir_bolumde(self, oyuncu_c, oyuncu, karakter):
+        from sahne.models import KarakterNotu
+
+        bos = ana_icerik(sayfa(oyuncu_c, 'sahne:karakter_detay', karakter.pk))
+        assert '<details class="sa-daha mb-4" open>' in bos     # henüz not yok: form açık
+        assert 'sa-avatar-xl' not in bos and 'sa-chip' not in bos and 'Notlar (0)' in bos
+        KarakterNotu.objects.create(karakter=karakter, yazar=oyuncu, icerik='Motivasyon', paylasimli=True)
+        dolu = ana_icerik(sayfa(oyuncu_c, 'sahne:karakter_detay', karakter.pk))
+        assert '<details class="sa-daha mb-4">' in dolu and 'Notlar (1)' in dolu
+
+
+class TestGorevler:
+    """Görev panosu: kartta tek sonraki adım; diğer taşımalar, düzenle ve sil "⋯" altında."""
+
+    def kart(self, c, gorev):
+        govde = ana_icerik(sayfa(c, 'sahne:gorev_panosu'))
+        return govde.split(f'id="gorev-{gorev.pk}"', 1)[1].split('<!-- /gorev -->', 1)[0]
+
+    def test_tek_sonraki_adim_digerleri_menude(self, yonetmen_c, gorev):
+        on, menu = self.kart(yonetmen_c, gorev).split('<details', 1)
+        assert on.count('name="durum"') == 1 and 'value="devam"' in on
+        assert 'value="tamam"' in menu and 'value="yapilacak"' not in menu
+        assert reverse('sahne:gorev_duzenle', args=[gorev.pk]) in menu
+        assert reverse('sahne:gorev_sil', args=[gorev.pk]) in menu
+
+    def test_tamamlanan_gorev_yeniden_acilir(self, yonetmen_c, gorev):
+        gorev.durum = gorev.TAMAM
+        gorev.save()
+        on = self.kart(yonetmen_c, gorev).split('<details', 1)[0]
+        assert 'value="yapilacak"' in on and 'Yeniden aç' in on
+
+    def test_kategori_rozet_degil_suzgec_tek_sira(self, yonetmen_c, gorev):
+        govde = ana_icerik(sayfa(yonetmen_c, 'sahne:gorev_panosu'))
+        assert '<span class="badge' not in govde and 'Dekor' in govde
+        suzgec = govde.split('aria-label="Görev süzgeci"', 1)[1].split('</nav>', 1)[0]
+        assert 'Benimkiler' in suzgec and 'btn' not in suzgec
+
+    def test_atanan_kisi_de_tasiyabilir_duzenleyemez(self, gorev, teknik):
+        from tests.conftest import istemci
+
+        kart = self.kart(istemci(teknik), gorev)
+        assert 'name="durum"' in kart and reverse('sahne:gorev_duzenle', args=[gorev.pk]) not in kart
+
+
 class TestYaziSesleri:
     """Cinzel büyük harf yalnızca hiyerarşiyi işaretler; ikincil düğme, rozet, etiket, menü ve alt bilgi Inter'dir."""
 
