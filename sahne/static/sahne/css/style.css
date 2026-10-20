@@ -736,7 +736,7 @@ a.sa-chip-aktif:hover { color: var(--sa-ink); }
 /* Ziyaretçi modu şeridi */
 .sa-ziyaretci-bar {
     background: rgba(201, 162, 75, 0.12); border-bottom: 1px solid var(--sa-gold-dim);
-    color: var(--sa-text); font-size: 0.9rem; padding: 0.5rem 0;
+    color: var(--sa-text); font-size: 0.875rem; padding: 0.25rem 0;
 }
 
 /* Tablo başlık satırı (etiket biçimi satıra değil hücrelere uygulanır) */

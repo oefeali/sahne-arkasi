@@ -94,8 +94,6 @@ def main():
         with sync_playwright() as p:
             tarayici = p.chromium.launch(channel=args.channel)
             masaustu = tarayici.new_context(viewport={'width': 1440, 'height': 900}, locale='tr-TR')
-            # Hatırlatma modalı ekran görüntülerini kapatmasın
-            masaustu.add_init_script("sessionStorage.setItem('sa_hatirlatma_gosterildi', '1')")
             sayfa = masaustu.new_page()
 
             print('Genel:')
@@ -127,7 +125,6 @@ def main():
                 viewport={'width': 390, 'height': 844}, device_scale_factor=2,
                 locale='tr-TR', is_mobile=True, has_touch=True,
             )
-            mobil.add_init_script("sessionStorage.setItem('sa_hatirlatma_gosterildi', '1')")
             m = mobil.new_page()
             giris(m, adres, 'aylin')
             cek(m, adres, '/panel/', '12-mobil-panel.png')

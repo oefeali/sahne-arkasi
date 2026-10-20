@@ -17,6 +17,32 @@ def kural(secici):
     return eslesme.group(1)
 
 
+def sayfa(c, ad, *args):
+    yanit = c.get(reverse(ad, args=args))
+    assert yanit.status_code == 200
+    return yanit.content.decode()
+
+
+def ana_icerik(html):
+    return html.split('<main', 1)[1].split('</main>', 1)[0]
+
+
+class TestHatirlatmaBirKez:
+    """Yaklaşan provalar ekranda bir kez: zil her sayfada, panelde tek kart; açılış penceresi yok."""
+
+    def test_acilis_penceresi_yok(self, oyuncu_c, prova):
+        assert 'hatirlatmaModal' not in sayfa(oyuncu_c, 'sahne:dashboard')
+        js = (Path(settings.BASE_DIR) / 'sahne' / 'static' / 'sahne' / 'js' / 'main.js').read_text(encoding='utf-8')
+        assert 'otomatikHatirlatma' not in js and 'hatirlatmaModal' not in js
+
+    def test_zil_yaklasan_provayi_listeler(self, oyuncu_c, prova):
+        zil = sayfa(oyuncu_c, 'sahne:prova_listesi').split('class="sa-bildirim-liste"', 1)[1].split('id="bildirimIzin"', 1)[0]
+        assert reverse('sahne:prova_detay', args=[prova.pk]) in zil and prova.baslik in zil
+
+    def test_tarayici_bildirimi_verisi_kalir(self, oyuncu_c, prova):
+        assert 'id="yaklasan-prova-veri"' in sayfa(oyuncu_c, 'sahne:dashboard')
+
+
 class TestYaziSesleri:
     """Cinzel büyük harf yalnızca hiyerarşiyi işaretler; ikincil düğme, rozet, etiket, menü ve alt bilgi Inter'dir."""
 

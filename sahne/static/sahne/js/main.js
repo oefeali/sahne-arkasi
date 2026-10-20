@@ -1,5 +1,4 @@
 /* SAHNE ARKASI — vanilla JS etkileşimleri
-   - Yaklaşan prova hatırlatma modalını oturum başına bir kez açar
    - Provaya kalan süreyi canlı hesaplar
    - Django mesajlarını otomatik kapanan toast'lara dönüştürür
    - Tarayıcı bildirimleri (Web Notifications API) ve Web Push aboneliği; çıkışta cihaz aboneliği bırakılır
@@ -10,7 +9,6 @@
     'use strict';
 
     document.addEventListener('DOMContentLoaded', function () {
-        otomatikHatirlatma();
         geriSayimlariBaslat();
         toastlariBaslat();
         aktifNavIsaretle();
@@ -176,18 +174,6 @@
             bildirim.onclick = function () { window.focus(); window.location.href = p.url; };
             try { localStorage.setItem(anahtar, '1'); } catch (e) { /* yoksay */ }
         });
-    }
-
-    /* --- Hatırlatma modalı: oturum başına yalnızca bir kez aç --- */
-    function otomatikHatirlatma() {
-        var modalEl = document.getElementById('hatirlatmaModal');
-        if (!modalEl || typeof bootstrap === 'undefined') { return; }
-        var anahtar = 'sa_hatirlatma_gosterildi';
-        try {
-            if (sessionStorage.getItem(anahtar)) { return; }
-            sessionStorage.setItem(anahtar, '1');
-        } catch (e) { /* depolama kapalı: modal yine de bir kez açılır */ }
-        new bootstrap.Modal(modalEl).show();
     }
 
     /* --- Provaya kalan süre (canlı) --- */
