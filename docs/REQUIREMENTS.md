@@ -8,7 +8,7 @@ milestone. Status values: `pending` · `in-progress` · `complete`.
 | [GR-01](#gr-01--scene-based-rehearsal-call) | Scene-based rehearsal call | in-progress |
 | [GR-02](#gr-02--troupe-group-chat) | Troupe group chat | in-progress |
 | [GR-03](#gr-03--installable-mobile-app) | Installable mobile app | in-progress |
-| [GR-05](#gr-05--a-calmer-interface) | A calmer interface | pending |
+| [GR-05](#gr-05--a-calmer-interface) | A calmer interface | complete |
 
 ---
 
@@ -297,12 +297,13 @@ the before/after screenshots and every feature is still reachable in at most one
 ### Delivery milestones
 | # | Milestone | Outcome | Status | Plan |
 |---|---|---|---|---|
-| 1 | Calmer pages | Every page simplified, features intact, before/after screenshots signed off | pending | [Sadelik](plans/sadelik.plan.md) |
+| 1 | Calmer pages | Every page simplified, features intact, before/after screenshots signed off | complete (unreleased) | [Sadelik](plans/sadelik.plan.md) |
 
 ### Open questions
-- [ ] Should a reminder still pop up when a rehearsal starts within 24 hours? Default: no — the bell badge, the panel card and
-  phone notifications cover it.
-- [ ] Do actors want to see their own answer on every list row, or only the rows still waiting for an answer? Default: only waiting rows.
+- [x] Should a reminder still pop up when a rehearsal starts within 24 hours? No (maintainer, 2026-10-20) — the bell badge, the
+  panel card and phone notifications cover it.
+- [ ] Do actors want to see their own answer on every list row, or only the rows still waiting for an answer? Default chosen: only
+  waiting rows; needs feedback from real actors.
 
 ### Risks
 | Risk | Likelihood | Impact | Mitigation |
@@ -313,4 +314,7 @@ the before/after screenshots and every feature is still reachable in at most one
 | Merge conflict with the open GR-04 PR (#9) in this table | High | Small manual merge | GR-04 is left free; the conflict is one table row |
 
 ---
-*GR-05 status: requirement drafted from the maintainer's request on 2026-10-20; waiting for plan approval.*
+*GR-05 status: requirement drafted from the maintainer's request on 2026-10-20; plan approved the same day with the default answers
+to both open questions (no reminder dialog; a marker only on unanswered rows). Milestone 1 implemented (unreleased): on the 375 px
+panel Cinzel-capitals elements 23 → 7 (director) and 19 → 5 (actor), countdowns 5 → 1, badges 4–6 → 0, page height 2706 → 1686 px;
+no page overflows at 375 px; Lighthouse mobile accessibility and best practices 100 on `/` and `/panel/`.*

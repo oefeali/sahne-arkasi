@@ -47,23 +47,23 @@ Measured in the browser on the demo (2026-10-20, 375 px and 1280 px, dark, direc
 ## Backlog
 One small commit each; markup and CSS contracts test-first (string checks as in `tests/test_uygulama.py`, new `tests/test_sadelik.py`).
 
-- [ ] 1. Rehearsal form prints a template comment. Done when: test asserts the rendered form has no `{#`.
-- [ ] 2. Type voices in `style.css` (principle 3) and overline tracking. Done when: CSS tests (no `text-transform: uppercase` on `.btn`,
+- [x] 1. Rehearsal form prints a template comment. Done when: test asserts the rendered form has no `{#`.
+- [x] 2. Type voices in `style.css` (principle 3) and overline tracking. Done when: CSS tests (no `text-transform: uppercase` on `.btn`,
   `.badge`, `.sa-chip`, `.form-label`, nav links, footer; Cinzel kept on `.btn-gold`/`.btn-primary`, `.sa-overline`, `.sa-thead th`,
   `.sa-cal-head`); contrast test covers any new text colour.
-- [ ] 3. Reminders once: remove the modal and `otomatikHatirlatma()`. Done when: tests — no `hatirlatmaModal`, bell still lists the
+- [x] 3. Reminders once: remove the modal and `otomatikHatirlatma()`. Done when: tests — no `hatirlatmaModal`, bell still lists the
   rehearsal, `yaklasan-prova-veri` still embedded.
-- [ ] 4. Guest banner one line on phones, nav icons only in the phone menu. Done when: `test_ziyaretci` stays green; touch targets ≥ 44 px.
-- [ ] 5. Panel + shared `_prova_satiri.html`. Done when: tests — one `btn-gold` in `<main>`, no `sa-stat`/`sa-alert-reminder`, summary
+- [x] 4. Guest banner one line on phones, nav icons only in the phone menu. Done when: `test_ziyaretci` stays green; touch targets ≥ 44 px.
+- [x] 5. Panel + shared `_prova_satiri.html`. Done when: tests — one `btn-gold` in `<main>`, no `sa-stat`/`sa-alert-reminder`, summary
   links rendered, exactly one countdown in `<main>`, create links still in the avatar menu; actor: *Yanıt bekliyor* only on unanswered rows.
-- [ ] 6. Provalar list and rehearsal page (RSVP first for actors, cast as text). Done when: tests for order and the removed badges.
-- [ ] 7. Rehearsal form disclosure and calendar legend. Done when: test — the disclosure is open when `aciklama` has a value or an error.
-- [ ] 8. Script pages (list, detail, my lines, versions, diff).
-- [ ] 9. Character tree and character page (+ single toggle in `main.js`).
-- [ ] 10. Task board (next step + *⋯*). Done when: tests — edit/delete links still rendered for the director, one move button outside `<details>`.
-- [ ] 11. Announcements, chat, profile, troupe settings.
-- [ ] 12. Public pages (home, login, sign-up).
-- [ ] 13. Docs: DESIGN.md (type voices, Footlight Rule), CHANGELOG (Unreleased), README rows and screenshots (02, 10, 12), ARCHITECTURE
+- [x] 6. Provalar list and rehearsal page (RSVP first for actors, cast as text). Done when: tests for order and the removed badges.
+- [x] 7. Rehearsal form disclosure and calendar legend. Done when: test — the disclosure is open when `aciklama` has a value or an error.
+- [x] 8. Script pages (list, detail, my lines, versions, diff).
+- [x] 9. Character tree and character page (+ single toggle in `main.js`).
+- [x] 10. Task board (next step + *⋯*). Done when: tests — edit/delete links still rendered for the director, one move button outside `<details>`.
+- [x] 11. Announcements, chat, profile, troupe settings.
+- [x] 12. Public pages (home, login, sign-up).
+- [x] 13. Docs: DESIGN.md (type voices, Footlight Rule), CHANGELOG (Unreleased), README rows and screenshots (02, 10, 12), ARCHITECTURE
   UI notes; GR-05 status.
 
 ## Verification
@@ -73,3 +73,16 @@ One small commit each; markup and CSS contracts test-first (string checks as in 
   after CSS edits.
 - Lighthouse mobile on `/` and `/panel/`: accessibility 100, best practices 100.
 - Metrics from GR-05 re-measured; before/after screenshots in the PR.
+
+## Result (2026-10-20)
+- Plan approved with the defaults (no reminder dialog, one summary line instead of the stat tiles, Cinzel for hierarchy only).
+- Deviations: the summary line leaves out the upcoming-rehearsal count, which already sits in *Tüm provalar (N)* under the list (say
+  it once). A browser sweep at 375 px found older tap targets under 44 px (text buttons, agenda entries, tree headings, announcement
+  and chat icons); they were fixed in an extra commit. The unused `durum_rozet` filter was removed.
+- Measured on the demo at 375 px: director panel Cinzel-capitals elements 23 → 7, actor panel 19 → 5; countdowns 5 → 1; badges
+  4–6 → 0; panel height 2706 → 1686 px (actor 2531 → 1676 px); no page overflows at 375 px or 1280 px; at most one brass button per
+  page; no console errors on the panel, rehearsal form, character tree and chat. Lighthouse mobile: `/` 100/100/100 (accessibility,
+  best practices, SEO), `/panel/` accessibility 100, best practices 100 (SEO 63 by design: app pages are `noindex`).
+- Tests: 760 passed, coverage unchanged at 99 %; `ruff check .` clean. Before/after screenshots: `docs/img/gr05/`.
+- Not done here: the README screenshots in `docs/img/01-…13-` date from 2026-10-03 and predate both the mobile milestone and this
+  change; regenerating them with `scripts/ekran_goruntuleri.py` is a separate step.
