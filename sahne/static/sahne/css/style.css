@@ -725,6 +725,8 @@ a.sa-chip-aktif:hover { color: var(--sa-ink); }
 /* Takvim: mobil ajanda görünümü + gün adı etiketi */
 .sa-cal-gunadi { display: none; }
 .sa-legend-bugun { display: inline-block; width: 14px; height: 14px; box-shadow: inset 0 0 0 2px var(--sa-gold); }
+.sa-lejant { display: inline-block; width: 14px; height: 14px; background: rgba(201, 162, 75, 0.12); border-left: 2px solid var(--sa-gold); }
+.sa-lejant-yakin { background: rgba(184, 49, 63, 0.16); border-left-color: var(--sa-crimson-bright); }
 @media (max-width: 767.98px) {
     .sa-cal-grid { display: block; background: transparent; border: 0; overflow: visible; }
     .sa-cal-head { display: none; }
@@ -764,6 +766,16 @@ a.sa-chip-aktif:hover { color: var(--sa-ink); }
 .sa-yoklama-belki input:checked + span { background: rgba(201, 162, 75, 0.2); border-color: var(--sa-gold); color: var(--sa-gold-soft); }
 .sa-yoklama-hayir input:checked + span { background: rgba(184, 49, 63, 0.22); border-color: var(--sa-crimson-bright); color: #f0c5cb; }
 .sa-yoklama-secenek input:focus-visible + span { outline: 2px solid var(--sa-gold-soft); outline-offset: 2px; }
+/* Kadrodaki yanıtlar: rozet yerine renkli yazı (koyu yüzeylerde ≥ 4.5:1) */
+.sa-durum-evet { color: #6fbf73; }
+.sa-durum-belki { color: var(--sa-gold-soft); }
+.sa-durum-hayir { color: var(--sa-crimson-text); }
+
+/* İsteğe bağlı alanlar: <details> (JS'siz çalışır); hata ya da değer varsa sunucu açık gönderir */
+.sa-daha > summary { list-style: none; cursor: pointer; color: var(--sa-gold); font-weight: 600; }
+.sa-daha > summary::-webkit-details-marker { display: none; }
+.sa-daha > summary .bi { display: inline-block; transition: transform 0.18s ease; }
+.sa-daha[open] > summary .bi { transform: rotate(180deg); }
 .sa-cakisma-kutu { border: 1px dashed var(--sa-crimson-bright); background: rgba(184, 49, 63, 0.06); padding: 0.9rem 1rem 0.2rem; margin-bottom: 1rem; }
 
 /* Karakter ağacı: daraltılabilir dallar */

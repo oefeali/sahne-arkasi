@@ -100,6 +100,47 @@ class TestPanel:
         assert '<span class="badge' not in govde
 
 
+class TestProvalar:
+    """Prova listesi ve sayfası: rozet ve geri sayım kalabalığı yok; oyuncunun yanıtı en üstte."""
+
+    def test_liste_satirlari_sade(self, yonetmen_c, prova, gecmis_prova):
+        govde = ana_icerik(sayfa(yonetmen_c, 'sahne:prova_listesi'))
+        assert '<span class="badge' not in govde and 'data-prova-baslangic' not in govde
+        assert 'sa-avatar' not in govde and '1 kişi' in govde
+        assert 'id="gecmis"' in govde and govde.count('btn-gold') == 1
+
+    def test_oyuncu_yaniti_aciklamadan_ve_kadrodan_once(self, oyuncu_c, oyuncu, prova):
+        prova.aciklama = 'Metinlerle gelin.'
+        prova.save()
+        govde = ana_icerik(sayfa(oyuncu_c, 'sahne:prova_detay', prova.pk))
+        yanit = govde.index(reverse('sahne:yoklama_ver', args=[prova.pk]))
+        assert yanit < govde.index('Metinlerle gelin.') < govde.index('id="kadroBaslik"')
+        # Seçili seçenek yanıtı gösterir; ayrı "mevcut yanıt" rozeti, çipler, @kullanıcı adı yok
+        assert 'Mevcut yanıtın' not in govde and 'sa-chip' not in govde and '<span class="badge' not in govde
+        assert f'@{oyuncu.username}' not in govde and govde.count('data-prova-baslangic') == 1
+
+    def test_yonetmen_ozeti_tek_satir_eylemler_sessiz(self, yonetmen_c, prova):
+        govde = ana_icerik(sayfa(yonetmen_c, 'sahne:prova_detay', prova.pk))
+        assert '0 katılıyor · 0 belki · 0 katılamıyor · 1 bekleniyor' in govde
+        assert reverse('sahne:prova_duzenle', args=[prova.pk]) in govde
+        assert reverse('sahne:prova_sil', args=[prova.pk]) in govde and 'btn-gold' not in govde
+
+    def test_formda_ek_alanlar_acilir_bolumde(self, yonetmen_c, prova):
+        bos = sayfa(yonetmen_c, 'sahne:prova_olustur')
+        assert '<details class="sa-daha mb-3">' in bos and 'Daha fazla seçenek' in bos
+        prova.aciklama = 'Not'
+        prova.save()
+        assert '<details class="sa-daha mb-3" open>' in sayfa(yonetmen_c, 'sahne:prova_duzenle', prova.pk)
+
+    def test_form_hatasi_kapali_bolumde_kalmaz(self, yonetmen_c, senaryo):
+        html = yonetmen_c.post(reverse('sahne:prova_olustur'), {'tekrar_hafta': 'abc'}).content.decode()
+        assert '<details class="sa-daha mb-3" open>' in html
+
+    def test_takvim_lejanti_cip_degil(self, yonetmen_c, prova):
+        govde = ana_icerik(sayfa(yonetmen_c, 'sahne:prova_takvim'))
+        assert 'sa-chip' not in govde and 'sa-lejant' in govde and govde.count('btn-gold') == 1
+
+
 class TestYaziSesleri:
     """Cinzel büyük harf yalnızca hiyerarşiyi işaretler; ikincil düğme, rozet, etiket, menü ve alt bilgi Inter'dir."""
 
