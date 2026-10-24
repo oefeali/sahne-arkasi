@@ -1,4 +1,4 @@
 # Yalnızca README ekran görüntülerini yeniden üretmek için (isteğe bağlı).
 # Kurulu Microsoft Edge/Chrome'u kullanır; ayrı tarayıcı indirmez.
 -r requirements.txt
-playwright>=1.47
+playwright>=1.64.0
