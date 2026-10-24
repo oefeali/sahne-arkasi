@@ -1,8 +1,8 @@
 # Çalışma zamanı bağımlılıkları (üretim + geliştirme)
-Django>=5.1,<5.3
-gunicorn>=22.0
-whitenoise>=6.7
-psycopg[binary]>=3.2
-dj-database-url>=2.2
-python-dotenv>=1.0
-pywebpush>=2.0,<3          # Web Push bildirimleri (GR-02/03 m3)
+Django>=6.1.2,<6.2
+gunicorn>=26.2.0
+whitenoise>=6.12.0
+psycopg[binary]>=3.3.6
+dj-database-url>=3.1.2
+python-dotenv>=1.2.4
+pywebpush>=2.5.0,<3          # Web Push bildirimleri (GR-02/03 m3)
