@@ -11,6 +11,8 @@ __pycache__
 coverage.xml
 htmlcov
 .env
+**/.env
+deploy/
 .env.*
 !.env.example
 db.sqlite3

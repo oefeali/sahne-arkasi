@@ -72,7 +72,8 @@ changes**, **characters**, and a **crew**.
 - **Backend:** Python 3.12+, Django 5.2 LTS, server-rendered templates (no SPA, no build step)
 - **Database:** SQLite for local use, PostgreSQL via `DATABASE_URL` in production
 - **Frontend:** Bootstrap 5 + a custom "theatre playbill" design system, vanilla JavaScript — all assets **self-hosted** (no CDN calls)
-- **Ops:** Gunicorn, WhiteNoise, Docker + Compose, Render blueprint, GitHub Actions CI
+- **Ops:** Gunicorn, WhiteNoise, Docker + Compose, GitHub Actions CI; hosting on an always-on Oracle Cloud Free VM with Caddy
+  ([deploy/oracle](deploy/oracle/README.md)) or the Render blueprint
 - **Quality:** pytest (377 tests, ~98 % coverage), ruff, migration-consistency and `check --deploy` gates in CI
 
 ## Quick start

@@ -1,0 +1,40 @@
+name: Oracle yayını
+
+# main'de CI geçince Oracle sunucusunu günceller (Render'daki otomatik yayının karşılığı).
+# Secret'lar tanımlı değilse hiçbir şey yapmaz. Kurulum: deploy/oracle/README.md
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle-yayin
+  cancel-in-progress: false
+
+jobs:
+  yayinla:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    env:
+      ORACLE_HOST: ${{ secrets.ORACLE_HOST }}
+    steps:
+      - name: Sunucu tanımlı değilse atla
+        if: env.ORACLE_HOST == ''
+        run: echo "ORACLE_HOST secret'ı yok; yayın atlandı."
+
+      - name: SSH ile güncelle
+        if: env.ORACLE_HOST != ''
+        env:
+          SSH_ANAHTAR: ${{ secrets.ORACLE_SSH_KEY }}
+          BILINEN_SUNUCU: ${{ secrets.ORACLE_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_ANAHTAR" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$BILINEN_SUNUCU" > ~/.ssh/known_hosts
+          # Sunucudaki anahtar yalnızca guncelle.sh'yi çalıştırabilir (authorized_keys'te zorunlu komut)
+          ssh -o StrictHostKeyChecking=yes -o BatchMode=yes "ubuntu@$ORACLE_HOST" guncelle

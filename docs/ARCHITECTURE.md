@@ -126,6 +126,15 @@ out unsubscribes the device in the browser so a shared phone stops receiving the
 - **Android app link** (GR-03 m2 preparation): `sayfalar.android_baglantilari` serves `/.well-known/assetlinks.json` from
   `SA_ANDROID_PAKET` and `SA_ANDROID_SHA256`; with either unset it returns `[]`, so no app can claim the site by accident.
 
+## Hosting
+
+Two targets share the same image and environment variables: the Render blueprint (`render.yaml`; free plan sleeps after 15 idle
+minutes and runs in Oregon, far from the Neon database in Frankfurt) and an Oracle Cloud Always Free VM in Frankfurt
+([deploy/oracle](../deploy/oracle/README.md)): `docker compose` runs the app behind Caddy, which obtains and renews the TLS
+certificate and is the single proxy (`SA_VEKIL_SAYISI=1`). Uploaded files live in a named volume. After CI passes on `main`,
+`.github/workflows/oracle-yayin.yml` SSHes in with a key restricted to `guncelle.sh` (forced command in `authorized_keys`).
+`.dockerignore` keeps `deploy/` and every `.env` out of the image.
+
 ## Settings
 
 `settings/base.py` is env-driven; `dev`, `prod`, `test` specialise it. `prod` **fails closed** (missing `DJANGO_SECRET_KEY` or hosts

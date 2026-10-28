@@ -72,7 +72,8 @@ Slack, Trello, Notion gibi genel araçlar *tiyatro dilini* konuşmaz.
 - **Arka uç:** Python 3.12+, Django 5.2 LTS, sunucu taraflı şablonlar (SPA yok, derleme adımı yok)
 - **Veritabanı:** Yerelde SQLite, üretimde `DATABASE_URL` ile PostgreSQL
 - **Ön yüz:** Bootstrap 5 + özel "tiyatro afişi" tasarım sistemi, saf JavaScript — tüm varlıklar **kendi sunucumuzdan** (CDN çağrısı yok)
-- **Operasyon:** Gunicorn, WhiteNoise, Docker + Compose, Render blueprint, GitHub Actions CI
+- **Operasyon:** Gunicorn, WhiteNoise, Docker + Compose, GitHub Actions CI; sürekli açık Oracle Cloud ücretsiz sunucusu + Caddy
+  ([deploy/oracle](deploy/oracle/README.md)) ya da Render blueprint
 - **Kalite:** pytest (377 test, ~%98 kapsama), ruff; CI'da migrasyon tutarlılığı ve `check --deploy` kapıları
 
 ## Hızlı başlangıç
