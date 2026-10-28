@@ -6,6 +6,9 @@ uses [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Oracle Cloud hosting** (`deploy/oracle/`): an always-on free server in Frankfurt next to the database — Docker Compose with
+  Caddy for automatic HTTPS, a one-time setup script, an update script, persistent uploads and automatic deploys from `main`
+  over SSH once CI passes. Measured on Render before the move: first open after idle 30–120 s, busy pages 2.4–3.3 s.
 - **Push notifications** (GR-02/GR-03 milestone 3): *Bu cihazda bildirimleri aç* in the bell menu turns on phone notifications for
   new troupe messages (author and the first 120 characters) and for rehearsal reminders, even when the app is closed. Notifications
   from the same chat are grouped, tapping one opens the chat or the rehearsal, and logging out switches them off on that device. On

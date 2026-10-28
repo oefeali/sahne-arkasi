@@ -1,0 +1,38 @@
+# Oracle Cloud (Always Free) sunucusu: uygulama + otomatik HTTPS (Caddy). Ayarlar aynı klasördeki .env'de.
+# Başlatma: docker compose up -d --build   (deploy/oracle/README.md)
+services:
+  web:
+    build: ../..
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_ALLOWED_HOSTS: ${SITE_HOST:?SITE_HOST .env içinde tanımlı olmalı}
+      DJANGO_CSRF_TRUSTED_ORIGINS: https://${SITE_HOST}
+      SITE_URL: https://${SITE_HOST}
+      SA_VEKIL_SAYISI: "1"          # tek vekil: Caddy
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-3}
+    volumes:
+      - media:/data/media           # yüklenen senaryolar kalıcı (Render'da değildi)
+    expose:
+      - "8000"
+
+  caddy:
+    image: caddy:2.8.4
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_HOST: ${SITE_HOST}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data            # Let's Encrypt sertifikaları
+      - caddy_config:/config
+
+volumes:
+  media:
+  caddy_data:
+  caddy_config:

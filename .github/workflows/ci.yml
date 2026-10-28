@@ -69,6 +69,13 @@ jobs:
       - name: Build image
         run: docker build -t sahne-arkasi:ci .
 
+      - name: Oracle deploy files are valid
+        run: |
+          cp deploy/oracle/.env.example deploy/oracle/.env
+          SITE_HOST=ornek.example docker compose -f deploy/oracle/docker-compose.yml config -q
+          docker run --rm -e SITE_HOST=ornek.example -v "$PWD/deploy/oracle/Caddyfile:/etc/caddy/Caddyfile:ro"             caddy:2.8.4 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+          sh -n deploy/oracle/kurulum.sh && sh -n deploy/oracle/guncelle.sh
+
       - name: Smoke test (/saglik/)
         run: |
           docker run -d --name sa -p 8000:8000 \
